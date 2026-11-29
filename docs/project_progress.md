@@ -71,7 +71,7 @@ python data_tools/audit.py --root data/raw/mvtec-ad --all
 - [x] Audit all 15 categories and verify the bottle inventory, mask overlays, and defect-size results.
 - [x] Verify the category notebooks for bottle, cable, capsule, carpet, grid, and hazelnut.
 - [x] Save the shared split files for all 15 categories and prepare the team guides.
-- [ ] Finish publishing all 15 categories to GitHub `main`.
+- [x] Finish publishing all 15 categories to GitHub `main`.
 - [ ] Run the bottle audit from a fresh clone to verify the team setup.
 - [x] Review the handoff files and document setup from a fresh clone.
 - [ ] Share the team guides and start with the bottle model runs.
