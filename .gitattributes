@@ -1,0 +1,2 @@
+# Keep the distributed MVTec AD files byte-for-byte as provided.
+/data/raw/mvtec-ad/** -text

@@ -1,5 +1,4 @@
-# Local data and experiment outputs
-/data/
+# Local experiment outputs
 /outputs/
 /checkpoints/
 /STUDY_TRACKER.txt
