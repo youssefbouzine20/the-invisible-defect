@@ -1,59 +1,46 @@
 # The Invisible Defect: Beyond Reconstruction
 
-We compare three ways to detect defects using normal training images. Start with bottle, then extend to the remaining categories as time and compute allow. [MVTec AD dataset](https://www.mvtec.com/research-teaching/datasets/mvtec-ad)
-
-## Who does what
-
-| Person | Work folder and guide |
-| --- | --- |
-| Youssef | `data_tools/` and `notebooks/` for data preparation and analysis. [Data guide](docs/data_work.md) |
-| Omar | `models/cae/` for the convolutional autoencoder. [CAE guide](models/cae/README.md) |
-| Rime | `models/vae/` for the variational autoencoder. [VAE guide](models/vae/README.md) |
-| Houssam | `models/patchcore/` for PatchCore. [PatchCore guide](models/patchcore/README.md) |
+We compare CAE, VAE, and PatchCore for detecting and locating defects in industrial images. **Everyone starts with bottle.** The clone includes the original MVTec AD images, masks, and saved splits for all 15 categories. [Browse the dataset](data/)
 
 ## Setup
 
-Clone the repository in Git Bash and open the cloned folder in VS Code.
+In Git Bash on Windows, check that `python --version` shows Python 3.13, then run the commands below. The dataset is about **5 GB**, so the first clone takes longer.
 
 ```bash
 git clone https://github.com/youssefbouzine20/the-invisible-defect.git
 cd the-invisible-defect
-```
-
-Download the original MVTec AD dataset from the link above. Extract it under `data/raw/mvtec-ad/` so the full path from the project root to the bottle training images is `data/raw/mvtec-ad/bottle/train/good/`. Use `python --version` in Git Bash to confirm it points to Python 3.13 before creating the shared data environment.
-
-```bash
 python -m venv .venv
 source .venv/Scripts/activate
 python -m pip install -r requirements.txt
 ```
 
-Install the Python and Jupyter extensions in VS Code and select `.venv` as the notebook kernel. `requirements.txt` covers data exploration and preparation. Each model owner records their framework, package versions, and exact setup and run commands in their model folder. Keep the dataset, generated outputs, and environment local.
+Open that folder in VS Code. For notebooks, install the Python and Jupyter extensions and select the `.venv` kernel. The requirements file installs the shared data tools. Each model guide is where its owner records framework dependencies and run commands.
+
+If you already have a clone with a manually downloaded dataset, make a fresh clone in a separate folder. Keep your old clone if it contains model work you still need.
+
+## Who does what
+
+Create your feature branch from the latest `main` before adding your model code.
+
+| Person | Work |
+| --- | --- |
+| Youssef | Prepares the data and compares the finished models. [Data analysis and preparation](docs/data_work.md) |
+| Omar | Builds the CAE on `feature/cae`. [CAE guide](models/cae/README.md) |
+| Rime | Builds the VAE on `feature/vae`. [VAE guide](models/vae/README.md) |
+| Houssam | Builds PatchCore on `feature/patchcore`. [PatchCore guide](models/patchcore/README.md) |
 
 ## Use the shared data
 
-Start with `splits/bottle.json`, which lists 167 training and 42 validation images. All 15 split files are ready to use. Fit each model or memory bank on its category's training split and fix the settings before scoring the official test images. [Reproduce the audit and preparation notebooks](docs/data_work.md#reproduce-the-notebooks)
-
-```python
-from pathlib import Path
-
-from data_tools.preparation import category_image_ids, prepare_image
-
-dataset_root = Path("data/raw/mvtec-ad")
-image_ids = category_image_ids(dataset_root, Path("splits/bottle.json"), "bottle", "train")
-image = prepare_image(dataset_root / image_ids[0])
-```
-
-Run this from the project root. `prepare_image` returns the full image as 224 × 224 RGB with three channels first and values from 0 to 1. Use `"validation"` or `"test"` for the other lists. When your training script is ready, run it as a module from the project root so it can import `data_tools`. For example, if Omar creates `models/cae/train.py`, run `python -m models.cae.train`.
+Bottle has **167 normal training images**, **42 normal validation images**, and **83 official test images**. Use the saved split and shared 224 × 224 RGB preparation. Fit on the training images, choose settings using the normal validation images, and freeze the model before scoring the test images. [Bottle split](splits/bottle.json) · [Loading example](data/#load-the-data)
 
 ## What to hand back
 
-Put the implementation and run commands in your assigned model folder on your Git branch. If you have read-only access, open a pull request from your fork. Share one local run folder under `outputs/<method>/<run-id>/` for the categories you completed separately from the Git branch.
+Open a pull request with your code and exact setup, training, and export commands. Share your run folder separately under `outputs/<method>/<run-id>/`.
 
-| File | What it contains |
+| File | Required content |
 | --- | --- |
-| `predictions.csv` | One row per validation or official test image. Use `sample_id`, `split`, `anomaly_score`, and `map_path`. The ID is the path relative to the dataset root, including its category. The split is `validation` or `test`. |
-| Heatmap files | One 224 × 224 `float32` NumPy `.npy` file per row. Use category-specific paths relative to the run folder. Higher scores and values mean more unusual. |
-| `run.json` | Model name, Git commit, package versions, and device. For each completed category, record the split version, settings, seed, and model or memory-bank filename. |
+| `predictions.csv` | Header `sample_id,split,anomaly_score,map_path`. Include one finite score per validation or test image in each completed category. For bottle that means **125 rows** (42 validation and 83 test). Use dataset-relative IDs such as `bottle/test/good/000.png` and the split values `validation` and `test`. |
+| Heatmaps | One finite 224 × 224 `float32` NumPy `.npy` file per CSV row. Each `map_path` is relative to the run folder and includes the category. Higher raw values and scores mean more anomalous. |
+| `run.json` | Method, Git commit, package versions, device, and per-category split version, seed, settings, scoring rule, and checkpoint or memory-bank filename. |
 
-Return finite raw scores and heatmaps. Give Youssef the exact checkpoint or memory bank named in `run.json` so he can measure inference time and memory. It can travel with the run folder or be shared separately. Youssef will set thresholds and compare the methods once all three runs arrive. [Progress log](docs/project_progress.md) · [Evaluation plan](docs/experiment_protocol.md)
+Send Youssef the exact checkpoint or memory bank used for the export. Youssef will set thresholds and compare the methods. [Evaluation protocol](docs/experiment_protocol.md) · [Project status](docs/project_progress.md)
