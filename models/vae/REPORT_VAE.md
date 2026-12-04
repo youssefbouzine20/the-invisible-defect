@@ -103,9 +103,9 @@ $$S(x) = \text{Percentile}_{99.5}(M_{\text{smooth}})$$
 ### Positioning Within the Team Benchmark
 | Model | Owner | Pre-trained Backbone? | Image AUROC | Operational Profile |
 | :--- | :--- | :---: | :---: | :--- |
-| **Standard CAE** | Omar | No (from scratch) | `[Insert Omar's AUROC]` | Baseline pixel MSE reconstruction. |
+| **Standard CAE** | Omar | No (from scratch) | `---` | Baseline pixel MSE reconstruction. |
 | **ConvVAE (Ours)** | **Rime** | **No (167 images only)** | **`92.54%`** | Lightweight (~few MB), single-pass real-time inference, pure reconstruction anomaly maps. |
-| **PatchCore** | Houssam | Yes (ImageNet, 1.2M imgs) | `[Insert Houssam's AUROC]` | Near-ceiling accuracy via coreset nearest-neighbor memory bank; high RAM footprint and no generative reconstruction. |
+| **PatchCore** | Houssam | Yes (ImageNet, 1.2M imgs) | `---` | Near-ceiling accuracy via coreset nearest-neighbor memory bank; high RAM footprint and no generative reconstruction. |
 
 ---
 
