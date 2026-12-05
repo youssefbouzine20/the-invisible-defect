@@ -1,0 +1,19 @@
+{
+  "category": "zipper",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision": "float32",
+  "batch_size": 1,
+  "cpu_threads": 8,
+  "parameters": 279987,
+  "scoring": "raw",
+  "warmup_images": 10,
+  "test_passes": 3,
+  "measurements": 453,
+  "median_ms": 1.3498999996954808,
+  "p95_ms": 2.0610599998690304,
+  "peak_process_ram_bytes": 1224159232,
+  "peak_allocated_gpu_bytes": 11456512,
+  "timing_scope": "prepared image in CPU memory to score and map in CPU memory",
+  "ram_scope": "fresh process including prepared test inputs"
+}

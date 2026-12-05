@@ -1,0 +1,19 @@
+{
+  "category": "screw",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision": "float32",
+  "batch_size": 1,
+  "cpu_threads": 8,
+  "parameters": 279987,
+  "scoring": "location-adjusted",
+  "warmup_images": 10,
+  "test_passes": 3,
+  "measurements": 480,
+  "median_ms": 1.8361500001446984,
+  "p95_ms": 8.772629999975832,
+  "peak_process_ram_bytes": 1169772544,
+  "peak_allocated_gpu_bytes": 11456512,
+  "timing_scope": "prepared image in CPU memory to score and map in CPU memory",
+  "ram_scope": "fresh process including prepared test inputs"
+}
