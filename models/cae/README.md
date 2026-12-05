@@ -14,6 +14,8 @@ The fixed 16-channel recipe produced 2,451 predictions across all 15 MVTec AD ca
 
 The two GPU checkpoints came from one training run. Both detected 6 of 21 contamination cases. The additional misses after extended training were four large breaks and one small break. In the notebook, a healthy bottle also shows high reconstruction error around its intact rim. These observations motivate testing whether a location-specific reference for normal reconstruction errors improves scoring.
 
+The bottle follow-up uses the same frozen checkpoint and adjusts its error maps with a reference fitted on the healthy training split. The exploratory results, diagnostic examples, and reproduction command are in the [bottle scoring report](BOTTLE_SCORING.md).
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.
