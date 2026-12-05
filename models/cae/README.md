@@ -16,6 +16,8 @@ The two GPU checkpoints came from one training run. Both detected 6 of 21 contam
 
 The bottle follow-up uses the same frozen checkpoint and adjusts its error maps with a reference fitted on the healthy training split. The exploratory results, diagnostic examples, and reproduction command are in the [bottle scoring report](BOTTLE_SCORING.md).
 
+The cross-category experiment tests the same adjustment across all 15 categories. The [transfer report](SCORING_TRANSFER.md) summarizes the results and explains how to reproduce and share both runs. The [executed notebook](cae_scoring.ipynb) includes paired image and pixel metrics, the seven remaining Bottle misses, and batch-one measurements for both scoring methods.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.
@@ -58,9 +60,11 @@ python -m data_tools.evaluate --run-dir outputs/cae/reference --output outputs/c
 | File | Purpose |
 | --- | --- |
 | [cae_bottle.ipynb](cae_bottle.ipynb) | Walkthrough, figures and end-to-end reproduction |
+| [cae_scoring.ipynb](cae_scoring.ipynb) | Frozen scoring experiment, category results, failure analysis and runtime |
 | [model.py](model.py) | Encoder, decoder and anomaly scoring |
 | [train.py](train.py) | Normal-image loading, training and checkpoint selection |
 | [export.py](export.py) | Checkpoint loading and generation of the evaluator inputs |
+| [normal_error.py](normal_error.py) | Fit category-specific references and export the adjusted predictions |
 | [run_categories.py](run_categories.py) | Training and combined export across categories |
 | [benchmark.py](benchmark.py) | Batch-one latency and peak memory in a fresh process |
 | [evaluate.py](../../data_tools/evaluate.py) | Method-independent evaluation of frozen exports |

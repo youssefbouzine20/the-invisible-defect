@@ -33,9 +33,13 @@ class BottleCAE(nn.Module):
         return self.decoder(self.encoder(images))
 
 
+def reconstruction_error(images, reconstructions):
+    return (images - reconstructions).abs().mean(dim=1)
+
+
 def reconstruction_scores(images, reconstructions):
     """Return one raw image score and one spatial error map per image."""
-    maps = (images - reconstructions).abs().mean(dim=1)
+    maps = reconstruction_error(images, reconstructions)
     pixels = maps.flatten(1)
     k = (pixels.shape[1] + 99) // 100
     scores = pixels.topk(k, dim=1).values.mean(dim=1)

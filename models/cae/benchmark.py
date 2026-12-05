@@ -13,10 +13,11 @@ import torch
 from data_tools.preparation import category_image_ids, prepare_image
 
 from .export import load_checkpoint
-from .model import predict
+from .model import predict, reconstruction_error
+from .normal_error import adjusted_prediction
 
 
-def benchmark(root, checkpoint, device):
+def benchmark(root, checkpoint, device, reference_path=None):
     model, saved = load_checkpoint(checkpoint, device)
     category = saved["metadata"]["category"]
     manifest = Path("splits") / f"{category}.json"
@@ -28,8 +29,18 @@ def benchmark(root, checkpoint, device):
         torch.backends.cudnn.allow_tf32 = False
         torch.cuda.reset_peak_memory_stats(device)
 
+    reference = None
+    if reference_path is not None:
+        with np.load(reference_path, allow_pickle=False) as archive:
+            reference = archive["median"], archive["scale"]
+
+    @torch.inference_mode()
     def score_on_cpu(image):
-        score, heatmap = predict(model, image.to(device))
+        image = image.to(device)
+        if reference is not None:
+            error = reconstruction_error(image, model(image))[0].cpu().numpy()
+            return adjusted_prediction(error, *reference)
+        score, heatmap = predict(model, image)
         return score.cpu(), heatmap.cpu()
 
     for name in validation:
@@ -57,6 +68,7 @@ def benchmark(root, checkpoint, device):
         "category": category, "device": str(device), "gpu": torch.cuda.get_device_name(device) if on_cuda else None,
         "precision": "float32", "batch_size": 1, "cpu_threads": torch.get_num_threads(),
         "parameters": sum(param.numel() for param in model.parameters()),
+        "scoring": "location-adjusted" if reference is not None else "raw",
         "warmup_images": len(validation), "test_passes": 3, "measurements": len(elapsed),
         "median_ms": float(np.median(elapsed)), "p95_ms": float(np.percentile(elapsed, 95)),
         "peak_process_ram_bytes": peak_ram,
@@ -72,10 +84,11 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--root", type=Path, default=Path("data/raw/mvtec-ad"))
     parser.add_argument("--device", choices=("cpu", "cuda"), required=True)
+    parser.add_argument("--reference", type=Path, help="Fitted normal-error reference for the same checkpoint.")
     args = parser.parse_args()
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA was requested but this PyTorch environment cannot access it.")
-    results = benchmark(args.root, args.checkpoint, torch.device(args.device))
+    results = benchmark(args.root, args.checkpoint, torch.device(args.device), args.reference)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(results, stream, indent=2)
         stream.write("\n")

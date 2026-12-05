@@ -1,4 +1,4 @@
-"""Compare raw and location-adjusted errors on frozen bottle predictions."""
+"""Compare raw and location-adjusted errors on frozen CAE predictions."""
 
 import argparse
 import csv
@@ -18,7 +18,6 @@ from data_tools.preparation import category_image_ids, prepare_image
 from .export import load_checkpoint
 from .model import predict
 
-BOTTLE_MANIFEST = Path("splits/bottle.json")
 SCALE_FLOOR = 0.01
 MAD_SCALE = 1.4826
 
@@ -38,6 +37,11 @@ def top_pixels(error):
     pixels = error.ravel()
     count = (pixels.size + 99) // 100
     return np.argpartition(pixels, -count)[-count:]
+
+
+def adjusted_prediction(error, median, scale):
+    heatmap = adjust_error(error, median, scale)
+    return float(heatmap.ravel()[top_pixels(heatmap)].mean()), heatmap
 
 
 def bottle_diagnostics(root, test_ids, raw, adjusted, median, thresholds):
@@ -73,80 +77,119 @@ def bottle_diagnostics(root, test_ids, raw, adjusted, median, thresholds):
     return rows
 
 
-def compare(root, baseline_dir, run_dir, device):
-    if run_dir.exists():
-        raise FileExistsError(f"Choose a new run directory: {run_dir}")
-    raw = {sample_id: row for sample_id, row in load_predictions(baseline_dir).items()
-           if sample_id.startswith("bottle/")}
-    ids = {split: category_image_ids(root, BOTTLE_MANIFEST, "bottle", split)
+def export_category(root, baseline_dir, source, bundle, writer, category, raw, device, single_category):
+    split_manifest = Path("splits") / f"{category}.json"
+    ids = {split: category_image_ids(root, split_manifest, category, split)
            for split in ("train", "validation", "test")}
     expected = {sample_id: split for split in ("validation", "test") for sample_id in ids[split]}
     if {name: row[0] for name, row in raw.items()} != expected:
-        raise ValueError("The baseline must contain the exact bottle validation and test splits.")
+        raise ValueError(f"The baseline must contain the exact {category} validation and test splits.")
 
-    metadata = json.loads((baseline_dir / "run.json").read_text(encoding="utf-8"))
-    checkpoint = (baseline_dir / metadata["categories"]["bottle"]["checkpoint"]).resolve()
+    checkpoint = (baseline_dir / source["checkpoint"]).resolve()
     if not checkpoint.is_relative_to(baseline_dir.resolve()):
         raise ValueError("The checkpoint must be inside the baseline run folder.")
     model, saved = load_checkpoint(checkpoint, device)
-    if saved["metadata"]["category"] != "bottle" or saved["metadata"]["split_sha256"] != hashlib.sha256(
-        BOTTLE_MANIFEST.read_bytes()
+    if saved["metadata"]["category"] != category or saved["metadata"]["split_sha256"] != hashlib.sha256(
+        split_manifest.read_bytes()
     ).hexdigest():
-        raise ValueError("The frozen checkpoint must match the bottle split manifest.")
+        raise ValueError(f"The frozen checkpoint must match the {category} split manifest.")
 
     def predict_error(sample_id):
         image = torch.from_numpy(prepare_image(root / sample_id)).unsqueeze(0).to(device)
         return predict(model, image)[1][0].cpu().numpy()
 
-    validation_example = ids["validation"][0]
-    if not np.allclose(predict_error(validation_example), load_map(raw[validation_example][2]), atol=1e-5, rtol=3e-4):
-        raise ValueError("The frozen checkpoint did not reproduce the baseline validation heatmap.")
     median, scale = fit_reference(np.stack([predict_error(sample_id) for sample_id in ids["train"]]))
-    print(f"Fitted the normal-error reference from {len(ids['train'])} training bottles.", flush=True)
+    print(f"{category}: fitted the reference on {len(ids['train'])} healthy images.", flush=True)
 
+    checkpoint_path = Path("checkpoint.pt") if single_category else Path("checkpoints") / f"{category}.pt"
+    reference_path = Path("normal_reference.npz") if single_category else Path("references") / f"{category}.npz"
+    for path in (checkpoint_path, reference_path):
+        (bundle / path).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(checkpoint, bundle / checkpoint_path)
+    np.savez(bundle / reference_path, median=median, scale=scale)
+    for sample_id, (split, _, raw_path) in raw.items():
+        error = load_map(raw_path)
+        if not np.allclose(predict_error(sample_id), error, atol=1e-5, rtol=3e-4):
+            raise ValueError(f"The checkpoint did not reproduce the baseline heatmap for {sample_id}.")
+        score, heatmap = adjusted_prediction(error, median, scale)
+        path = Path("maps") / Path(sample_id).with_suffix(".npy")
+        (bundle / path).parent.mkdir(parents=True, exist_ok=True)
+        np.save(bundle / path, heatmap)
+        writer.writerow([sample_id, split, score, path.as_posix()])
+    return {
+        **saved["metadata"],
+        "checkpoint": checkpoint_path.as_posix(),
+        "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+        "reference": {"path": reference_path.as_posix(), "split": "train", "count": len(ids["train"]),
+                      "mad_scale": MAD_SCALE, "scale_floor": SCALE_FLOOR},
+        "score_rule": "mean of largest 1% of positive deviations from local median divided by local scale",
+    }
+
+
+def compare(root, baseline_dir, run_dir, device, categories=None):
+    if run_dir.exists():
+        raise FileExistsError(f"Choose a new run directory: {run_dir}")
+    metadata = json.loads((baseline_dir / "run.json").read_text(encoding="utf-8"))
+    available = metadata["categories"]
+    categories = sorted(available) if categories is None else list(dict.fromkeys(categories))
+    if not categories or set(categories) - available.keys():
+        raise ValueError("Choose categories present in the baseline run.")
+    by_category = {category: {} for category in available}
+    for sample_id, row in load_predictions(baseline_dir).items():
+        category = sample_id.split("/", 1)[0]
+        if category not in by_category:
+            raise ValueError(f"Unexpected category in baseline predictions: {sample_id}")
+        by_category[category][sample_id] = row
+
+    single_bottle = categories == ["bottle"]
     run_dir.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=run_dir.parent) as staging:
         bundle = Path(staging) / "run"
         bundle.mkdir()
-        shutil.copyfile(checkpoint, bundle / "checkpoint.pt")
-        np.savez(bundle / "normal_reference.npz", median=median, scale=scale)
         with (bundle / "predictions.csv").open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
             writer.writerow(["sample_id", "split", "anomaly_score", "map_path"])
-            for sample_id, (split, _, raw_path) in raw.items():
-                heatmap = adjust_error(load_map(raw_path), median, scale)
-                score = float(heatmap.ravel()[top_pixels(heatmap)].mean())
-                path = Path("maps") / Path(sample_id).with_suffix(".npy")
-                (bundle / path).parent.mkdir(parents=True, exist_ok=True)
-                np.save(bundle / path, heatmap)
-                writer.writerow([sample_id, split, score, path.as_posix()])
+            entries = {
+                category: export_category(root, baseline_dir, available[category], bundle, writer, category,
+                                          by_category[category], device, len(categories) == 1)
+                for category in categories
+            }
 
         adjusted = load_predictions(bundle)
-        results = {
-            "raw": evaluate_category(root, "bottle", raw),
-            "adjusted": evaluate_category(root, "bottle", adjusted),
-        }
-        thresholds = {name: report["alerts"]["threshold"] for name, report in results.items()}
-        diagnostics = bottle_diagnostics(root, ids["test"], raw, adjusted, median, thresholds)
-        with (bundle / "diagnostics.csv").open("w", newline="", encoding="utf-8") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(diagnostics[0]))
-            writer.writeheader()
-            writer.writerows(diagnostics)
+        results = {}
+        for category in categories:
+            raw = by_category[category]
+            adjusted_category = {sample_id: adjusted[sample_id] for sample_id in raw}
+            results[category] = {
+                "raw": evaluate_category(root, category, raw),
+                "adjusted": evaluate_category(root, category, adjusted_category),
+            }
+            print(f"{category}: evaluated both scoring methods.", flush=True)
+            if category == "bottle":
+                test = category_image_ids(root, Path("splits/bottle.json"), category, "test")
+                thresholds = {name: row["alerts"]["threshold"] for name, row in results[category].items()}
+                with np.load(bundle / entries[category]["reference"]["path"], allow_pickle=False) as reference:
+                    diagnostics = bottle_diagnostics(root, test, raw, adjusted_category, reference["median"], thresholds)
+                with (bundle / "diagnostics.csv").open("w", newline="", encoding="utf-8") as stream:
+                    diagnostics_writer = csv.DictWriter(stream, fieldnames=list(diagnostics[0]))
+                    diagnostics_writer.writeheader()
+                    diagnostics_writer.writerows(diagnostics)
+
         manifest = {
             "model": "CAE with location-adjusted residual scoring",
             "baseline_run": baseline_dir.name,
-            "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+            "git_commit": metadata.get("git_commit"),
+            "scoring_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "versions": {"torch": str(torch.__version__), "numpy": np.__version__},
+            "device": str(device),
             "reference_device": str(device),
-            "reference": {
-                "path": "normal_reference.npz", "split": "train", "count": len(ids["train"]),
-                "mad_scale": MAD_SCALE, "scale_floor": SCALE_FLOOR,
-            },
-            "categories": {"bottle": {
-                **saved["metadata"], "checkpoint": "checkpoint.pt",
-                "score_rule": "mean of largest 1% of positive deviations from local median divided by local scale",
-            }},
+            "categories": entries,
             "prediction_count": len(adjusted),
         }
+        if single_bottle:
+            for key in ("reference", "checkpoint_sha256"):
+                manifest[key] = entries["bottle"][key]
+            results = results["bottle"]
         for filename, document in (("run.json", manifest), ("comparison.json", results)):
             (bundle / filename).write_text(json.dumps(document, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         bundle.rename(run_dir)
@@ -158,10 +201,10 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path("data/raw/mvtec-ad"))
     parser.add_argument("--baseline-dir", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path, required=True)
+    parser.add_argument("--categories", nargs="+", help="Defaults to every category in the baseline run.")
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    results = compare(args.root, args.baseline_dir, args.run_dir, device)
-    for name, result in results.items():
-        alerts = result["alerts"]
-        print(f"{name}: AUROC {result['image_auroc']:.3f}, pixel AP {result['pixel_ap']:.3f}, "
-              f"missed {alerts['false_negatives']}/63, false alarms {alerts['false_positives']}/20")
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA was requested but this PyTorch environment cannot access it.")
+    compare(args.root, args.baseline_dir, args.run_dir, torch.device(args.device), args.categories)
+    print(f"Published paired results to {args.run_dir}")
