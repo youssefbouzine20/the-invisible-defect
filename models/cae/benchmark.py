@@ -12,7 +12,12 @@ import torch
 
 from data_tools.preparation import category_image_ids, prepare_image
 
-from .coarse_scoring import coarse_rgb_kernel, coarse_rgb_map, pooling
+from .coarse_scoring import coarse_rgb_kernel, pooling
+from .combined_scoring import (
+    dual_prediction,
+    fine_coarse_prediction,
+    precise_coarse_rgb_map,
+)
 from .export import load_checkpoint
 from .inpainting import from_metadata
 from .model import predict, reconstruction_error
@@ -21,7 +26,8 @@ from .ssim_scoring import StructuralError
 
 
 def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", clip=True, *,
-              use_ssim=False, use_coarse_rgb=False, reconstruction_tf32=False):
+              use_ssim=False, use_coarse_rgb=False, use_fine_coarse=False, dual_reference_path=None,
+              reconstruction_tf32=False):
     model, saved = load_checkpoint(checkpoint, device)
     category = saved["metadata"]["category"]
     manifest = Path("splits") / f"{category}.json"
@@ -35,14 +41,16 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
 
     reference = None
     masked = from_metadata(saved["metadata"], device)
-    if masked is not None and (use_ssim or use_coarse_rgb or reference_path is not None):
+    uses_grid = use_coarse_rgb or use_fine_coarse or dual_reference_path is not None
+    if masked is not None and (use_ssim or uses_grid or reference_path is not None):
         raise ValueError("The masked-inpainting benchmark uses its checkpoint's raw RGB score.")
     structural_error = StructuralError(device) if use_ssim else None
-    coarse_kernel = coarse_rgb_kernel(device) if use_coarse_rgb else None
-    if reference_path is not None:
-        with np.load(reference_path, allow_pickle=False) as archive:
+    coarse_kernel = coarse_rgb_kernel(device) if uses_grid else None
+    reference_file = dual_reference_path or reference_path
+    if reference_file is not None:
+        with np.load(reference_file, allow_pickle=False) as archive:
             reference = archive["median"], archive["scale"]
-        if backend == "torch":
+        if dual_reference_path is not None or backend == "torch":
             reference = tuple(torch.from_numpy(array).to(device) for array in reference)
 
     @torch.inference_mode()
@@ -52,8 +60,14 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
             score, heatmap = structural_error(image, model(image))
             return score.cpu(), heatmap.cpu()
         if coarse_kernel is not None:
-            heatmap = coarse_rgb_map(reconstruction_error(image, model(image)), coarse_kernel)
-            return pooling(heatmap).cpu(), heatmap.cpu()
+            residual = reconstruction_error(image, model(image))
+            if dual_reference_path is not None:
+                score, heatmap = dual_prediction(residual, coarse_kernel, *reference)
+            else:
+                coarse = precise_coarse_rgb_map(residual, coarse_kernel)
+                score, heatmap = (fine_coarse_prediction(residual, coarse) if use_fine_coarse
+                                  else (pooling(coarse), coarse))
+            return score.cpu(), heatmap.cpu()
         if reference is not None:
             error = reconstruction_error(image, model(image))[0]
             if backend == "torch":
@@ -88,6 +102,10 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
     scoring = "ssim" if use_ssim else "location-adjusted" if reference is not None else "raw"
     if use_coarse_rgb:
         scoring = "coarse-rgb"
+    if use_fine_coarse:
+        scoring = "fine-coarse"
+    if dual_reference_path is not None:
+        scoring = "dual"
     if masked is not None:
         scoring = "masked-inpainting"
     return {
@@ -96,8 +114,9 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
         "parameters": sum(param.numel() for param in model.parameters()),
         "scoring": scoring,
         "reconstruction_cudnn_tf32": on_cuda and reconstruction_tf32,
-        "normalization_backend": backend if reference is not None else None,
-        "clipped": clip if reference is not None else None,
+        "coarse_cudnn_tf32": False if uses_grid else None,
+        "normalization_backend": "torch" if dual_reference_path is not None else backend if reference else None,
+        "clipped": True if dual_reference_path is not None else clip if reference else None,
         "warmup_images": len(validation), "test_passes": 3, "measurements": len(elapsed),
         "median_ms": float(np.median(elapsed)), "p95_ms": float(np.percentile(elapsed, 95)),
         "peak_process_ram_bytes": peak_ram,
@@ -117,6 +136,8 @@ if __name__ == "__main__":
     scoring.add_argument("--reference", type=Path, help="Fitted normal-error reference for the same checkpoint.")
     scoring.add_argument("--ssim", action="store_true", help="Use the fixed RGB structural dissimilarity scorer.")
     scoring.add_argument("--coarse-rgb", action="store_true", help="Average RGB residuals on the fixed coarse grid.")
+    scoring.add_argument("--fine-coarse", action="store_true", help="Pool the equal-weight fine and coarse RGB map.")
+    scoring.add_argument("--dual-reference", type=Path, help="Use adjusted image scores and ungated coarse maps.")
     parser.add_argument("--reconstruction-tf32", action="store_true", help="Match CUDA settings of the frozen exports.")
     parser.add_argument("--backend", choices=("numpy", "torch"), default="numpy")
     parser.add_argument("--signed", action="store_true", help="Preserve negative adjusted errors.")
@@ -127,6 +148,7 @@ if __name__ == "__main__":
         parser.error("Adjusted scoring requires --reference.")
     results = benchmark(args.root, args.checkpoint, torch.device(args.device), args.reference, args.backend,
                         clip=not args.signed, use_ssim=args.ssim, use_coarse_rgb=args.coarse_rgb,
+                        use_fine_coarse=args.fine_coarse, dual_reference_path=args.dual_reference,
                         reconstruction_tf32=args.reconstruction_tf32)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(results, stream, indent=2)

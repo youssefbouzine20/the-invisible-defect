@@ -34,6 +34,8 @@ The [frozen latent study](LATENT_SCORING.md) compares the denoising encoders' Ma
 
 The [coarse RGB transfer experiment](COARSE_RGB_TRANSFER.md) applies the same eight-pixel averaging rule to the original 15 frozen CAEs. Its [executed notebook](cae_coarse_rgb.ipynb) includes native-resolution localization by defect size, paired image AUROC changes, and fresh-process RTX 4050 benchmarks.
 
+The [combined scoring experiment](COMBINED_SCORING.md) evaluates a dual scorer with one output for detection and one for localization, plus a fixed fine–coarse blend. The [executed notebook](cae_combined.ipynb) includes parity checks, per-category metrics, results by defect size, and fresh-process benchmarks.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.

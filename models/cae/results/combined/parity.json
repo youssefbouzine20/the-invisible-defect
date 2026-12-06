@@ -1,0 +1,107 @@
+{
+  "bottle": {
+    "verified_images": 125,
+    "live_checks": 2,
+    "max_score_diff": 7.62939453125e-06,
+    "max_map_diff": 1.4901161193847656e-07,
+    "max_live_residual_diff": 0.0
+  },
+  "cable": {
+    "verified_images": 195,
+    "live_checks": 2,
+    "max_score_diff": 2.86102294921875e-06,
+    "max_map_diff": 1.4901161193847656e-07,
+    "max_live_residual_diff": 0.0
+  },
+  "capsule": {
+    "verified_images": 176,
+    "live_checks": 2,
+    "max_score_diff": 2.86102294921875e-06,
+    "max_map_diff": 8.940696716308594e-08,
+    "max_live_residual_diff": 0.0
+  },
+  "carpet": {
+    "verified_images": 173,
+    "live_checks": 2,
+    "max_score_diff": 4.76837158203125e-07,
+    "max_map_diff": 7.450580596923828e-08,
+    "max_live_residual_diff": 0.0
+  },
+  "grid": {
+    "verified_images": 131,
+    "live_checks": 2,
+    "max_score_diff": 1.430511474609375e-06,
+    "max_map_diff": 8.940696716308594e-08,
+    "max_live_residual_diff": 0.0
+  },
+  "hazelnut": {
+    "verified_images": 188,
+    "live_checks": 2,
+    "max_score_diff": 3.814697265625e-06,
+    "max_map_diff": 1.1920928955078125e-07,
+    "max_live_residual_diff": 0.0
+  },
+  "leather": {
+    "verified_images": 173,
+    "live_checks": 2,
+    "max_score_diff": 9.5367431640625e-07,
+    "max_map_diff": 7.450580596923828e-08,
+    "max_live_residual_diff": 0.0
+  },
+  "metal_nut": {
+    "verified_images": 159,
+    "live_checks": 2,
+    "max_score_diff": 1.9073486328125e-06,
+    "max_map_diff": 7.450580596923828e-08,
+    "max_live_residual_diff": 0.0
+  },
+  "pill": {
+    "verified_images": 220,
+    "live_checks": 2,
+    "max_score_diff": 3.814697265625e-06,
+    "max_map_diff": 8.940696716308594e-08,
+    "max_live_residual_diff": 0.0
+  },
+  "screw": {
+    "verified_images": 224,
+    "live_checks": 2,
+    "max_score_diff": 3.814697265625e-06,
+    "max_map_diff": 8.940696716308594e-08,
+    "max_live_residual_diff": 0.0
+  },
+  "tile": {
+    "verified_images": 163,
+    "live_checks": 2,
+    "max_score_diff": 9.5367431640625e-07,
+    "max_map_diff": 1.043081283569336e-07,
+    "max_live_residual_diff": 0.0
+  },
+  "toothbrush": {
+    "verified_images": 54,
+    "live_checks": 2,
+    "max_score_diff": 1.9073486328125e-06,
+    "max_map_diff": 4.172325134277344e-07,
+    "max_live_residual_diff": 0.0
+  },
+  "transistor": {
+    "verified_images": 143,
+    "live_checks": 2,
+    "max_score_diff": 3.814697265625e-06,
+    "max_map_diff": 1.4901161193847656e-07,
+    "max_live_residual_diff": 0.0
+  },
+  "wood": {
+    "verified_images": 128,
+    "live_checks": 2,
+    "max_score_diff": 1.430511474609375e-06,
+    "max_map_diff": 7.450580596923828e-08,
+    "max_live_residual_diff": 0.0
+  },
+  "zipper": {
+    "verified_images": 199,
+    "live_checks": 2,
+    "max_score_diff": 3.814697265625e-06,
+    "max_map_diff": 1.4901161193847656e-07,
+    "max_live_residual_diff": 0.0
+  }
+}
