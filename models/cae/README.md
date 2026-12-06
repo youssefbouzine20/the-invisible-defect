@@ -30,6 +30,8 @@ The [spatial Carpet pilot](SPATIAL_PILOT.md) compares a 4 × 28 × 28 CAE with t
 
 The [denoising pilot](DENOISING_PILOT.md) compares clean and corrupted-input training on Carpet and Tile. Its [executed notebook](cae_denoising.ipynb) contains paired validation probes, real test results, reconstruction examples and a retraining option.
 
+The [frozen latent study](LATENT_SCORING.md) compares the denoising encoders' Mahalanobis scores with full-resolution and coarse RGB residuals. Its [executed notebook](cae_latent.ipynb) includes paired AUROC intervals, per-defect results and healthy border diagnostics.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.
