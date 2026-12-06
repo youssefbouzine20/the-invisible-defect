@@ -40,12 +40,12 @@ def load_split(root, category, split):
 
 
 def fit(train_images, validation_images, settings, device, on_epoch=None, minimum_epochs=1, *,
-        objective=None, train_loss_key="train_l1"):
+        objective=None, train_loss_key="train_l1", model_factory=BottleCAE):
     """Fit on train_images and retain weights with the lowest validation L1."""
     if min(settings.epochs, settings.patience, settings.batch_size) < 1:
         raise ValueError("Epochs, patience and batch size must be positive.")
     torch.manual_seed(settings.seed)
-    model = BottleCAE().to(device, memory_format=torch.channels_last)
+    model = model_factory().to(device, memory_format=torch.channels_last)
     train_batches = DataLoader(train_images, settings.batch_size, shuffle=True,
                                generator=torch.Generator().manual_seed(settings.seed))
     validation_batches = DataLoader(validation_images, settings.batch_size)

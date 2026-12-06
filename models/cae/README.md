@@ -26,6 +26,8 @@ The [Carpet inpainting pilot](INPAINTING_PILOT.md) tests masked training with th
 
 The [Carpet structural loss pilot](STRUCTURAL_LOSS_PILOT.md) compares matched L1 and L1 + SSIM training with the same RGB scoring rule. The [executed notebook](cae_structural.ipynb) includes validation curves, detection and localization metrics, paired reconstruction crops, and commands to retrain both models.
 
+The [spatial Carpet pilot](SPATIAL_PILOT.md) compares a 4 × 28 × 28 CAE with the saved 16 × 14 × 14 L1 control. Its [executed notebook](cae_spatial.ipynb) measures gradient alignment, defect copying, native-resolution metrics and matched GPU latency.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.

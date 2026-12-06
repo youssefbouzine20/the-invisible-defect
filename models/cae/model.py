@@ -7,19 +7,22 @@ from torch import nn
 class BottleCAE(nn.Module):
     """Compress an RGB image to 16 x 14 x 14 and reconstruct its full frame."""
 
-    def __init__(self):
+    def __init__(self, *, spatial=False):
         super().__init__()
+        encoder_widths = (32, 64, 96) if spatial else (32, 64, 96, 128)
+        decoder_widths = (64, 32, 16) if spatial else (96, 64, 32, 16)
+        latent_channels = 4 if spatial else 16
         encoder = []
         channels = 3
-        for width in (32, 64, 96, 128):
+        for width in encoder_widths:
             encoder.extend([nn.Conv2d(channels, width, 3, stride=2, padding=1), nn.ReLU()])
             channels = width
-        encoder.append(nn.Conv2d(channels, 16, 1))
+        encoder.append(nn.Conv2d(channels, latent_channels, 1))
         self.encoder = nn.Sequential(*encoder)
 
         decoder = []
-        channels = 16
-        for width in (96, 64, 32, 16):
+        channels = latent_channels
+        for width in decoder_widths:
             decoder.extend([
                 nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
                 nn.Conv2d(channels, width, 3, padding=1),

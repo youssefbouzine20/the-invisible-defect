@@ -19,7 +19,7 @@ from .model import BottleCAE, predict
 
 def load_checkpoint(checkpoint, device):
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    model = BottleCAE()
+    model = BottleCAE(spatial=saved["metadata"].get("architecture_id") == "spatial-cae4")
     model.load_state_dict(saved["weights"])
     return model.to(device).eval(), saved
 

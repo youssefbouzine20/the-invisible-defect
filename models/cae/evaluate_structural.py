@@ -25,12 +25,13 @@ VARIANTS = ("l1", "hybrid")
 
 
 @torch.inference_mode()
-def diagnose(root, run, models, predictions, historical, device):
+def diagnose(root, run, models, predictions, historical, device, *,
+             variants=VARIANTS, titles=("L1 reconstruction", "Hybrid reconstruction", "L1 residual", "Hybrid residual")):
     cases = {row["sample_id"] for row in read_json(RESULTS / "ssim/carpet-diagnosis.json")["examples"]}
     plot_order = sorted(cases, key=lambda name: (Path(name).parent.name != "good", name))
     figure, axes = plt.subplots(len(cases), 5, figsize=(13, 8.5), layout="constrained")
     by_type = {"good": [], "color": []}
-    for name, (split, _, _) in predictions["l1"].items():
+    for name, (split, _, _) in predictions[variants[0]].items():
         group = Path(name).parent.name
         if split != "test" or (group not in by_type and name not in cases):
             continue
@@ -50,10 +51,9 @@ def diagnose(root, run, models, predictions, historical, device):
                 for key, value in {"input": image, **restored}.items()
             }})
         if name in cases:
-            render(axes[plot_order.index(name)], name, image, restored["l1"], restored["hybrid"], mask,
-                   load_map(predictions["l1"][name][2]), load_map(predictions["hybrid"][name][2]))
-    for axis, title in zip(axes[0], ("Input crop", "L1 reconstruction", "Hybrid reconstruction",
-                                    "L1 residual", "Hybrid residual"), strict=True):
+            render(axes[plot_order.index(name)], name, image, restored[variants[0]], restored[variants[1]], mask,
+                   load_map(predictions[variants[0]][name][2]), load_map(predictions[variants[1]][name][2]))
+    for axis, title in zip(axes[0], ("Input crop", *titles), strict=True):
         axis.set_title(title)
     figure.savefig(run / "reconstructions.png", dpi=140)
     plt.close(figure)
@@ -66,7 +66,7 @@ def diagnose(root, run, models, predictions, historical, device):
             for key in ("raw", "inpainting"):
                 row[key] = old_rows[row["sample_id"]][f"{key}_{suffix}"]
     summary = {}
-    for key in ("raw", "inpainting", *VARIANTS):
+    for key in ("raw", "inpainting", *variants):
         fractions = [row[key] / row["input"] for row in by_type["color"]]
         summary[key] = {
             "median_healthy_gradient_ratio": median(row[key] for row in by_type["good"]),
