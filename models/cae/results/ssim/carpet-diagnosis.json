@@ -1,0 +1,1288 @@
+{
+  "healthy_images": 28,
+  "examples": [
+    {
+      "sample_id": "carpet/test/color/000.png",
+      "score": 2.860598564147949,
+      "mask_pixels_224": 2945,
+      "healthy_scores_below": 0,
+      "raw_top_in_mask": 2,
+      "raw_pixel_ap_224": 0.04069216654037845,
+      "adjusted_top_in_mask": 2,
+      "adjusted_pixel_ap_224": 0.050582805919861834,
+      "input_contrast_rgb": -0.16156548261642456,
+      "reconstruction_contrast_rgb": -0.11034317314624786
+    },
+    {
+      "sample_id": "carpet/test/thread/008.png",
+      "score": 3.647810220718384,
+      "mask_pixels_224": 1259,
+      "healthy_scores_below": 26,
+      "raw_top_in_mask": 111,
+      "raw_pixel_ap_224": 0.1002505588311049,
+      "adjusted_top_in_mask": 100,
+      "adjusted_pixel_ap_224": 0.08544640456275271
+    },
+    {
+      "sample_id": "carpet/test/good/014.png",
+      "score": 3.802283763885498,
+      "mask_pixels_224": 0,
+      "healthy_scores_below": 27,
+      "raw_top_in_mask": 0,
+      "raw_pixel_ap_224": null,
+      "adjusted_top_in_mask": 0,
+      "adjusted_pixel_ap_224": null,
+      "reconstructed_gradient_ratio": 0.07633361943247716
+    }
+  ],
+  "by_defect": {
+    "color": [
+      {
+        "sample_id": "carpet/test/color/000.png",
+        "score": 2.860598564147949,
+        "mask_pixels_224": 2945,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 2,
+        "raw_pixel_ap_224": 0.04069216654037845,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.050582805919861834,
+        "input_contrast_rgb": -0.16156548261642456,
+        "reconstruction_contrast_rgb": -0.11034317314624786
+      },
+      {
+        "sample_id": "carpet/test/color/001.png",
+        "score": 3.0209410190582275,
+        "mask_pixels_224": 1039,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.014233330676672323,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0175820309098815,
+        "input_contrast_rgb": -0.11017577350139618,
+        "reconstruction_contrast_rgb": -0.08839648962020874
+      },
+      {
+        "sample_id": "carpet/test/color/007.png",
+        "score": 3.231438398361206,
+        "mask_pixels_224": 791,
+        "healthy_scores_below": 1,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.010452904402450884,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.013418215283066928,
+        "input_contrast_rgb": -0.12263518571853638,
+        "reconstruction_contrast_rgb": -0.0899403989315033
+      },
+      {
+        "sample_id": "carpet/test/color/011.png",
+        "score": 3.2446606159210205,
+        "mask_pixels_224": 178,
+        "healthy_scores_below": 2,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.003436589766772123,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0032836359459781465,
+        "input_contrast_rgb": -0.07946905493736267,
+        "reconstruction_contrast_rgb": -0.03298097848892212
+      },
+      {
+        "sample_id": "carpet/test/color/006.png",
+        "score": 3.250249147415161,
+        "mask_pixels_224": 1212,
+        "healthy_scores_below": 2,
+        "raw_top_in_mask": 1,
+        "raw_pixel_ap_224": 0.017243785651148955,
+        "adjusted_top_in_mask": 1,
+        "adjusted_pixel_ap_224": 0.019874602207104797,
+        "input_contrast_rgb": -0.10041174292564392,
+        "reconstruction_contrast_rgb": -0.08453559875488281
+      },
+      {
+        "sample_id": "carpet/test/color/012.png",
+        "score": 3.2548227310180664,
+        "mask_pixels_224": 331,
+        "healthy_scores_below": 2,
+        "raw_top_in_mask": 1,
+        "raw_pixel_ap_224": 0.006167210028342074,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.005736818892605136,
+        "input_contrast_rgb": -0.0695539116859436,
+        "reconstruction_contrast_rgb": -0.0548957884311676
+      },
+      {
+        "sample_id": "carpet/test/color/008.png",
+        "score": 3.3208396434783936,
+        "mask_pixels_224": 3150,
+        "healthy_scores_below": 9,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.041756808251062455,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.054112045434305124,
+        "input_contrast_rgb": -0.18335705995559692,
+        "reconstruction_contrast_rgb": -0.1294373720884323
+      },
+      {
+        "sample_id": "carpet/test/color/014.png",
+        "score": 3.3209898471832275,
+        "mask_pixels_224": 284,
+        "healthy_scores_below": 9,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.004840564748987633,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.004880867775807826,
+        "input_contrast_rgb": -0.09628266096115112,
+        "reconstruction_contrast_rgb": -0.04695144295692444
+      },
+      {
+        "sample_id": "carpet/test/color/017.png",
+        "score": 3.3394265174865723,
+        "mask_pixels_224": 440,
+        "healthy_scores_below": 11,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.008485033447080268,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.00811157252221394,
+        "input_contrast_rgb": -0.08147573471069336,
+        "reconstruction_contrast_rgb": -0.03641501069068909
+      },
+      {
+        "sample_id": "carpet/test/color/013.png",
+        "score": 3.3520872592926025,
+        "mask_pixels_224": 209,
+        "healthy_scores_below": 12,
+        "raw_top_in_mask": 7,
+        "raw_pixel_ap_224": 0.009964302519181095,
+        "adjusted_top_in_mask": 4,
+        "adjusted_pixel_ap_224": 0.008920559840286685,
+        "input_contrast_rgb": -0.09198087453842163,
+        "reconstruction_contrast_rgb": -0.061132609844207764
+      },
+      {
+        "sample_id": "carpet/test/color/009.png",
+        "score": 3.3844873905181885,
+        "mask_pixels_224": 1563,
+        "healthy_scores_below": 17,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.02188020999384052,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.025615036609854848,
+        "input_contrast_rgb": -0.1210000067949295,
+        "reconstruction_contrast_rgb": -0.08882448077201843
+      },
+      {
+        "sample_id": "carpet/test/color/015.png",
+        "score": 3.4002652168273926,
+        "mask_pixels_224": 348,
+        "healthy_scores_below": 17,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.005673649097725737,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.005764545091720753,
+        "input_contrast_rgb": -0.1086740493774414,
+        "reconstruction_contrast_rgb": -0.07673871517181396
+      },
+      {
+        "sample_id": "carpet/test/color/004.png",
+        "score": 3.4144208431243896,
+        "mask_pixels_224": 1048,
+        "healthy_scores_below": 18,
+        "raw_top_in_mask": 3,
+        "raw_pixel_ap_224": 0.01353769293896421,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.017813982284794284,
+        "input_contrast_rgb": -0.13215558230876923,
+        "reconstruction_contrast_rgb": -0.10110007226467133
+      },
+      {
+        "sample_id": "carpet/test/color/010.png",
+        "score": 3.4231109619140625,
+        "mask_pixels_224": 1051,
+        "healthy_scores_below": 18,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.013051991581935613,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.018008628331031055,
+        "input_contrast_rgb": -0.11862681806087494,
+        "reconstruction_contrast_rgb": -0.08810396492481232
+      },
+      {
+        "sample_id": "carpet/test/color/003.png",
+        "score": 3.4611470699310303,
+        "mask_pixels_224": 587,
+        "healthy_scores_below": 20,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.008000210094662973,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.009746033333682411,
+        "input_contrast_rgb": -0.12252646684646606,
+        "reconstruction_contrast_rgb": -0.08939525485038757
+      },
+      {
+        "sample_id": "carpet/test/color/005.png",
+        "score": 3.492142915725708,
+        "mask_pixels_224": 819,
+        "healthy_scores_below": 23,
+        "raw_top_in_mask": 4,
+        "raw_pixel_ap_224": 0.012431564598998648,
+        "adjusted_top_in_mask": 6,
+        "adjusted_pixel_ap_224": 0.013646670542758076,
+        "input_contrast_rgb": -0.10618165135383606,
+        "reconstruction_contrast_rgb": -0.08804360032081604
+      },
+      {
+        "sample_id": "carpet/test/color/018.png",
+        "score": 3.493952751159668,
+        "mask_pixels_224": 222,
+        "healthy_scores_below": 23,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.003418690002242899,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.003589695729443107,
+        "input_contrast_rgb": -0.1475338339805603,
+        "reconstruction_contrast_rgb": -0.09472241997718811
+      },
+      {
+        "sample_id": "carpet/test/color/016.png",
+        "score": 3.5603785514831543,
+        "mask_pixels_224": 451,
+        "healthy_scores_below": 25,
+        "raw_top_in_mask": 1,
+        "raw_pixel_ap_224": 0.008408139349533142,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.008260226327562197,
+        "input_contrast_rgb": -0.1271131932735443,
+        "reconstruction_contrast_rgb": -0.0621982216835022
+      },
+      {
+        "sample_id": "carpet/test/color/002.png",
+        "score": 3.568467855453491,
+        "mask_pixels_224": 1211,
+        "healthy_scores_below": 25,
+        "raw_top_in_mask": 3,
+        "raw_pixel_ap_224": 0.01769267557043116,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.019867081609789422,
+        "input_contrast_rgb": -0.10487955808639526,
+        "reconstruction_contrast_rgb": -0.0894918441772461
+      }
+    ],
+    "metal_contamination": [
+      {
+        "sample_id": "carpet/test/metal_contamination/005.png",
+        "score": 2.9960198402404785,
+        "mask_pixels_224": 472,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 21,
+        "raw_pixel_ap_224": 0.01363899066004128,
+        "adjusted_top_in_mask": 21,
+        "adjusted_pixel_ap_224": 0.013506111873774582
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/010.png",
+        "score": 3.0117220878601074,
+        "mask_pixels_224": 302,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 11,
+        "raw_pixel_ap_224": 0.023368264768224272,
+        "adjusted_top_in_mask": 7,
+        "adjusted_pixel_ap_224": 0.01784657003888129
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/011.png",
+        "score": 3.045835494995117,
+        "mask_pixels_224": 159,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 7,
+        "raw_pixel_ap_224": 0.0052881019220664335,
+        "adjusted_top_in_mask": 8,
+        "adjusted_pixel_ap_224": 0.005197412188001483
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/007.png",
+        "score": 3.0681676864624023,
+        "mask_pixels_224": 677,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 1,
+        "raw_pixel_ap_224": 0.01037597847614876,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.011033899452154886
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/008.png",
+        "score": 3.073040246963501,
+        "mask_pixels_224": 281,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 1,
+        "raw_pixel_ap_224": 0.004600272862709982,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.004781110793994067
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/009.png",
+        "score": 3.086103677749634,
+        "mask_pixels_224": 226,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.003401724725863844,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0037702024436639496
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/001.png",
+        "score": 3.0877437591552734,
+        "mask_pixels_224": 155,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.0025307656904891875,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0026381724287467827
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/012.png",
+        "score": 3.1002919673919678,
+        "mask_pixels_224": 180,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 9,
+        "raw_pixel_ap_224": 0.034793411571935794,
+        "adjusted_top_in_mask": 7,
+        "adjusted_pixel_ap_224": 0.030083924858988247
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/000.png",
+        "score": 3.133528232574463,
+        "mask_pixels_224": 85,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.0014029361225796973,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0014888475229551904
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/016.png",
+        "score": 3.137727737426758,
+        "mask_pixels_224": 162,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 2,
+        "raw_pixel_ap_224": 0.0027541803507377055,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.0027334353822300117
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/015.png",
+        "score": 3.1476707458496094,
+        "mask_pixels_224": 196,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 4,
+        "raw_pixel_ap_224": 0.007824902189507644,
+        "adjusted_top_in_mask": 5,
+        "adjusted_pixel_ap_224": 0.006495442109153801
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/014.png",
+        "score": 3.152174711227417,
+        "mask_pixels_224": 145,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 3,
+        "raw_pixel_ap_224": 0.003182348620589801,
+        "adjusted_top_in_mask": 5,
+        "adjusted_pixel_ap_224": 0.0032701413999412995
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/006.png",
+        "score": 3.176807403564453,
+        "mask_pixels_224": 226,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 9,
+        "raw_pixel_ap_224": 0.025788508944748875,
+        "adjusted_top_in_mask": 7,
+        "adjusted_pixel_ap_224": 0.020375612348182956
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/013.png",
+        "score": 3.1775593757629395,
+        "mask_pixels_224": 153,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 11,
+        "raw_pixel_ap_224": 0.05646215618290205,
+        "adjusted_top_in_mask": 11,
+        "adjusted_pixel_ap_224": 0.05124582952081434
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/004.png",
+        "score": 3.222710371017456,
+        "mask_pixels_224": 278,
+        "healthy_scores_below": 1,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.00468883082748354,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.004731104220046297
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/002.png",
+        "score": 3.2242915630340576,
+        "mask_pixels_224": 290,
+        "healthy_scores_below": 1,
+        "raw_top_in_mask": 3,
+        "raw_pixel_ap_224": 0.006157483538377806,
+        "adjusted_top_in_mask": 4,
+        "adjusted_pixel_ap_224": 0.005733510542344458
+      },
+      {
+        "sample_id": "carpet/test/metal_contamination/003.png",
+        "score": 3.3099851608276367,
+        "mask_pixels_224": 169,
+        "healthy_scores_below": 6,
+        "raw_top_in_mask": 13,
+        "raw_pixel_ap_224": 0.02818081342418121,
+        "adjusted_top_in_mask": 11,
+        "adjusted_pixel_ap_224": 0.010623175382662236
+      }
+    ],
+    "thread": [
+      {
+        "sample_id": "carpet/test/thread/014.png",
+        "score": 3.0134782791137695,
+        "mask_pixels_224": 259,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.004217332496305934,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.004467908375860723
+      },
+      {
+        "sample_id": "carpet/test/thread/015.png",
+        "score": 3.097628593444824,
+        "mask_pixels_224": 316,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.008805171196724627,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.008371744281047807
+      },
+      {
+        "sample_id": "carpet/test/thread/000.png",
+        "score": 3.1726856231689453,
+        "mask_pixels_224": 320,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 36,
+        "raw_pixel_ap_224": 0.048983284182511404,
+        "adjusted_top_in_mask": 27,
+        "adjusted_pixel_ap_224": 0.031296656428700505
+      },
+      {
+        "sample_id": "carpet/test/thread/018.png",
+        "score": 3.173611879348755,
+        "mask_pixels_224": 198,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.002745301355489141,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0033517220621460766
+      },
+      {
+        "sample_id": "carpet/test/thread/016.png",
+        "score": 3.1847984790802,
+        "mask_pixels_224": 244,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 2,
+        "raw_pixel_ap_224": 0.010054607095973106,
+        "adjusted_top_in_mask": 4,
+        "adjusted_pixel_ap_224": 0.009932985540075073
+      },
+      {
+        "sample_id": "carpet/test/thread/001.png",
+        "score": 3.201272964477539,
+        "mask_pixels_224": 149,
+        "healthy_scores_below": 1,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.002338104907676069,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0024593675163257283
+      },
+      {
+        "sample_id": "carpet/test/thread/013.png",
+        "score": 3.2770073413848877,
+        "mask_pixels_224": 2683,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 72,
+        "raw_pixel_ap_224": 0.0678630788687832,
+        "adjusted_top_in_mask": 68,
+        "adjusted_pixel_ap_224": 0.06348123992480553
+      },
+      {
+        "sample_id": "carpet/test/thread/003.png",
+        "score": 3.2880804538726807,
+        "mask_pixels_224": 93,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 20,
+        "raw_pixel_ap_224": 0.04928014632404332,
+        "adjusted_top_in_mask": 16,
+        "adjusted_pixel_ap_224": 0.025069817317927307
+      },
+      {
+        "sample_id": "carpet/test/thread/017.png",
+        "score": 3.3489432334899902,
+        "mask_pixels_224": 496,
+        "healthy_scores_below": 12,
+        "raw_top_in_mask": 13,
+        "raw_pixel_ap_224": 0.015519391924657379,
+        "adjusted_top_in_mask": 12,
+        "adjusted_pixel_ap_224": 0.014161420342441236
+      },
+      {
+        "sample_id": "carpet/test/thread/002.png",
+        "score": 3.36191987991333,
+        "mask_pixels_224": 223,
+        "healthy_scores_below": 15,
+        "raw_top_in_mask": 13,
+        "raw_pixel_ap_224": 0.02107975058010543,
+        "adjusted_top_in_mask": 10,
+        "adjusted_pixel_ap_224": 0.01083358374680379
+      },
+      {
+        "sample_id": "carpet/test/thread/012.png",
+        "score": 3.365074634552002,
+        "mask_pixels_224": 1397,
+        "healthy_scores_below": 15,
+        "raw_top_in_mask": 17,
+        "raw_pixel_ap_224": 0.027478107268212454,
+        "adjusted_top_in_mask": 20,
+        "adjusted_pixel_ap_224": 0.027027033185970842
+      },
+      {
+        "sample_id": "carpet/test/thread/011.png",
+        "score": 3.3857061862945557,
+        "mask_pixels_224": 160,
+        "healthy_scores_below": 17,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.0038295227900786983,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0035350944183220006
+      },
+      {
+        "sample_id": "carpet/test/thread/004.png",
+        "score": 3.490429401397705,
+        "mask_pixels_224": 717,
+        "healthy_scores_below": 23,
+        "raw_top_in_mask": 22,
+        "raw_pixel_ap_224": 0.022605911323536128,
+        "adjusted_top_in_mask": 14,
+        "adjusted_pixel_ap_224": 0.019300589460116563
+      },
+      {
+        "sample_id": "carpet/test/thread/007.png",
+        "score": 3.525808334350586,
+        "mask_pixels_224": 431,
+        "healthy_scores_below": 24,
+        "raw_top_in_mask": 8,
+        "raw_pixel_ap_224": 0.010216934574144907,
+        "adjusted_top_in_mask": 8,
+        "adjusted_pixel_ap_224": 0.008978460174857473
+      },
+      {
+        "sample_id": "carpet/test/thread/009.png",
+        "score": 3.532458543777466,
+        "mask_pixels_224": 96,
+        "healthy_scores_below": 24,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.00167439142572705,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.0016148699428756128
+      },
+      {
+        "sample_id": "carpet/test/thread/010.png",
+        "score": 3.5415730476379395,
+        "mask_pixels_224": 306,
+        "healthy_scores_below": 24,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": 0.008644540656883982,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": 0.008169544009271949
+      },
+      {
+        "sample_id": "carpet/test/thread/006.png",
+        "score": 3.600033760070801,
+        "mask_pixels_224": 1023,
+        "healthy_scores_below": 26,
+        "raw_top_in_mask": 28,
+        "raw_pixel_ap_224": 0.028896617840896817,
+        "adjusted_top_in_mask": 31,
+        "adjusted_pixel_ap_224": 0.029152793700283147
+      },
+      {
+        "sample_id": "carpet/test/thread/005.png",
+        "score": 3.6408512592315674,
+        "mask_pixels_224": 845,
+        "healthy_scores_below": 26,
+        "raw_top_in_mask": 48,
+        "raw_pixel_ap_224": 0.03646612919195863,
+        "adjusted_top_in_mask": 46,
+        "adjusted_pixel_ap_224": 0.03359690311672814
+      },
+      {
+        "sample_id": "carpet/test/thread/008.png",
+        "score": 3.647810220718384,
+        "mask_pixels_224": 1259,
+        "healthy_scores_below": 26,
+        "raw_top_in_mask": 111,
+        "raw_pixel_ap_224": 0.1002505588311049,
+        "adjusted_top_in_mask": 100,
+        "adjusted_pixel_ap_224": 0.08544640456275271
+      }
+    ],
+    "cut": [
+      {
+        "sample_id": "carpet/test/cut/001.png",
+        "score": 3.0544002056121826,
+        "mask_pixels_224": 1698,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 16,
+        "raw_pixel_ap_224": 0.034955902351772206,
+        "adjusted_top_in_mask": 21,
+        "adjusted_pixel_ap_224": 0.034182492467612534
+      },
+      {
+        "sample_id": "carpet/test/cut/013.png",
+        "score": 3.0693488121032715,
+        "mask_pixels_224": 2911,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 19,
+        "raw_pixel_ap_224": 0.05104761585133671,
+        "adjusted_top_in_mask": 13,
+        "adjusted_pixel_ap_224": 0.051355556479265506
+      },
+      {
+        "sample_id": "carpet/test/cut/005.png",
+        "score": 3.078551769256592,
+        "mask_pixels_224": 1592,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 14,
+        "raw_pixel_ap_224": 0.0300563359355011,
+        "adjusted_top_in_mask": 15,
+        "adjusted_pixel_ap_224": 0.030180455407227094
+      },
+      {
+        "sample_id": "carpet/test/cut/007.png",
+        "score": 3.0857129096984863,
+        "mask_pixels_224": 2178,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 15,
+        "raw_pixel_ap_224": 0.041808600740022905,
+        "adjusted_top_in_mask": 14,
+        "adjusted_pixel_ap_224": 0.040856675860609544
+      },
+      {
+        "sample_id": "carpet/test/cut/002.png",
+        "score": 3.106022596359253,
+        "mask_pixels_224": 1965,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 16,
+        "raw_pixel_ap_224": 0.039384436607953294,
+        "adjusted_top_in_mask": 19,
+        "adjusted_pixel_ap_224": 0.03778479697175581
+      },
+      {
+        "sample_id": "carpet/test/cut/003.png",
+        "score": 3.108397960662842,
+        "mask_pixels_224": 2034,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 24,
+        "raw_pixel_ap_224": 0.039203643358528814,
+        "adjusted_top_in_mask": 21,
+        "adjusted_pixel_ap_224": 0.03816627316275629
+      },
+      {
+        "sample_id": "carpet/test/cut/008.png",
+        "score": 3.1236119270324707,
+        "mask_pixels_224": 1923,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 24,
+        "raw_pixel_ap_224": 0.038817606647721194,
+        "adjusted_top_in_mask": 22,
+        "adjusted_pixel_ap_224": 0.03831063149382426
+      },
+      {
+        "sample_id": "carpet/test/cut/006.png",
+        "score": 3.1549296379089355,
+        "mask_pixels_224": 2298,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 9,
+        "raw_pixel_ap_224": 0.042318787815246006,
+        "adjusted_top_in_mask": 10,
+        "adjusted_pixel_ap_224": 0.04204492893896339
+      },
+      {
+        "sample_id": "carpet/test/cut/004.png",
+        "score": 3.1889939308166504,
+        "mask_pixels_224": 1596,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 30,
+        "raw_pixel_ap_224": 0.035163588002378364,
+        "adjusted_top_in_mask": 18,
+        "adjusted_pixel_ap_224": 0.033484562907086804
+      },
+      {
+        "sample_id": "carpet/test/cut/010.png",
+        "score": 3.195124387741089,
+        "mask_pixels_224": 2722,
+        "healthy_scores_below": 1,
+        "raw_top_in_mask": 22,
+        "raw_pixel_ap_224": 0.05091431107428256,
+        "adjusted_top_in_mask": 17,
+        "adjusted_pixel_ap_224": 0.05076539229832103
+      },
+      {
+        "sample_id": "carpet/test/cut/012.png",
+        "score": 3.223515033721924,
+        "mask_pixels_224": 3670,
+        "healthy_scores_below": 1,
+        "raw_top_in_mask": 38,
+        "raw_pixel_ap_224": 0.07350517734661413,
+        "adjusted_top_in_mask": 32,
+        "adjusted_pixel_ap_224": 0.07135930875644975
+      },
+      {
+        "sample_id": "carpet/test/cut/000.png",
+        "score": 3.242934465408325,
+        "mask_pixels_224": 2889,
+        "healthy_scores_below": 2,
+        "raw_top_in_mask": 15,
+        "raw_pixel_ap_224": 0.05993355906366666,
+        "adjusted_top_in_mask": 17,
+        "adjusted_pixel_ap_224": 0.05758438397740563
+      },
+      {
+        "sample_id": "carpet/test/cut/009.png",
+        "score": 3.3198447227478027,
+        "mask_pixels_224": 4024,
+        "healthy_scores_below": 9,
+        "raw_top_in_mask": 82,
+        "raw_pixel_ap_224": 0.0899100053671898,
+        "adjusted_top_in_mask": 62,
+        "adjusted_pixel_ap_224": 0.08489177688478887
+      },
+      {
+        "sample_id": "carpet/test/cut/014.png",
+        "score": 3.336852788925171,
+        "mask_pixels_224": 1939,
+        "healthy_scores_below": 11,
+        "raw_top_in_mask": 31,
+        "raw_pixel_ap_224": 0.042553362396745176,
+        "adjusted_top_in_mask": 34,
+        "adjusted_pixel_ap_224": 0.04092960429681507
+      },
+      {
+        "sample_id": "carpet/test/cut/011.png",
+        "score": 3.3686892986297607,
+        "mask_pixels_224": 2598,
+        "healthy_scores_below": 15,
+        "raw_top_in_mask": 32,
+        "raw_pixel_ap_224": 0.05183191920170346,
+        "adjusted_top_in_mask": 26,
+        "adjusted_pixel_ap_224": 0.050018039278698655
+      },
+      {
+        "sample_id": "carpet/test/cut/016.png",
+        "score": 3.4315028190612793,
+        "mask_pixels_224": 2125,
+        "healthy_scores_below": 19,
+        "raw_top_in_mask": 32,
+        "raw_pixel_ap_224": 0.045906122348527964,
+        "adjusted_top_in_mask": 31,
+        "adjusted_pixel_ap_224": 0.04446064636951295
+      },
+      {
+        "sample_id": "carpet/test/cut/015.png",
+        "score": 3.5039258003234863,
+        "mask_pixels_224": 3508,
+        "healthy_scores_below": 23,
+        "raw_top_in_mask": 33,
+        "raw_pixel_ap_224": 0.06597280593023867,
+        "adjusted_top_in_mask": 26,
+        "adjusted_pixel_ap_224": 0.06494900836559817
+      }
+    ],
+    "good": [
+      {
+        "sample_id": "carpet/test/good/001.png",
+        "score": 3.191502571105957,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 0,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08947506494775503
+      },
+      {
+        "sample_id": "carpet/test/good/021.png",
+        "score": 3.2330849170684814,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 1,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08761288232210547
+      },
+      {
+        "sample_id": "carpet/test/good/024.png",
+        "score": 3.2581918239593506,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 2,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.091439687457837
+      },
+      {
+        "sample_id": "carpet/test/good/025.png",
+        "score": 3.2660183906555176,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 3,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.0912213102864577
+      },
+      {
+        "sample_id": "carpet/test/good/019.png",
+        "score": 3.291922092437744,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.0916022892754419
+      },
+      {
+        "sample_id": "carpet/test/good/003.png",
+        "score": 3.307143449783325,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 5,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.07530149747672522
+      },
+      {
+        "sample_id": "carpet/test/good/000.png",
+        "score": 3.311027765274048,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 6,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.09148226363137857
+      },
+      {
+        "sample_id": "carpet/test/good/018.png",
+        "score": 3.312995433807373,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 7,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08045883671896796
+      },
+      {
+        "sample_id": "carpet/test/good/023.png",
+        "score": 3.3172993659973145,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 8,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08124463865696532
+      },
+      {
+        "sample_id": "carpet/test/good/020.png",
+        "score": 3.3289592266082764,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 9,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08453730886534769
+      },
+      {
+        "sample_id": "carpet/test/good/017.png",
+        "score": 3.3293724060058594,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 10,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.09207730322198585
+      },
+      {
+        "sample_id": "carpet/test/good/027.png",
+        "score": 3.34725022315979,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 11,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.09228190206084903
+      },
+      {
+        "sample_id": "carpet/test/good/010.png",
+        "score": 3.3554089069366455,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 12,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08830549586592215
+      },
+      {
+        "sample_id": "carpet/test/good/022.png",
+        "score": 3.3557188510894775,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 13,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.0855089903786776
+      },
+      {
+        "sample_id": "carpet/test/good/004.png",
+        "score": 3.357326030731201,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 14,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08744982574035967
+      },
+      {
+        "sample_id": "carpet/test/good/005.png",
+        "score": 3.371744394302368,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 15,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.09437627018400538
+      },
+      {
+        "sample_id": "carpet/test/good/026.png",
+        "score": 3.3794710636138916,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 16,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.0890432096119872
+      },
+      {
+        "sample_id": "carpet/test/good/006.png",
+        "score": 3.4104177951812744,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 17,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08189131791130735
+      },
+      {
+        "sample_id": "carpet/test/good/007.png",
+        "score": 3.4311816692352295,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 18,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.07962725121264237
+      },
+      {
+        "sample_id": "carpet/test/good/016.png",
+        "score": 3.4432761669158936,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 19,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.09373149371569835
+      },
+      {
+        "sample_id": "carpet/test/good/009.png",
+        "score": 3.476642370223999,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 20,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08769211841193746
+      },
+      {
+        "sample_id": "carpet/test/good/011.png",
+        "score": 3.481081008911133,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 21,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08411307883391757
+      },
+      {
+        "sample_id": "carpet/test/good/002.png",
+        "score": 3.4826550483703613,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 22,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.09401375625028958
+      },
+      {
+        "sample_id": "carpet/test/good/008.png",
+        "score": 3.516932725906372,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 23,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08388541287680538
+      },
+      {
+        "sample_id": "carpet/test/good/015.png",
+        "score": 3.5571200847625732,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 24,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.0880917977574302
+      },
+      {
+        "sample_id": "carpet/test/good/013.png",
+        "score": 3.5877275466918945,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 25,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.07523950235499885
+      },
+      {
+        "sample_id": "carpet/test/good/012.png",
+        "score": 3.657784938812256,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 26,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.08395784661653201
+      },
+      {
+        "sample_id": "carpet/test/good/014.png",
+        "score": 3.802283763885498,
+        "mask_pixels_224": 0,
+        "healthy_scores_below": 27,
+        "raw_top_in_mask": 0,
+        "raw_pixel_ap_224": null,
+        "adjusted_top_in_mask": 0,
+        "adjusted_pixel_ap_224": null,
+        "reconstructed_gradient_ratio": 0.07633361943247716
+      }
+    ],
+    "hole": [
+      {
+        "sample_id": "carpet/test/hole/005.png",
+        "score": 3.2130067348480225,
+        "mask_pixels_224": 1424,
+        "healthy_scores_below": 1,
+        "raw_top_in_mask": 16,
+        "raw_pixel_ap_224": 0.026449604620623332,
+        "adjusted_top_in_mask": 10,
+        "adjusted_pixel_ap_224": 0.02611865302277524
+      },
+      {
+        "sample_id": "carpet/test/hole/016.png",
+        "score": 3.26613712310791,
+        "mask_pixels_224": 1238,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 20,
+        "raw_pixel_ap_224": 0.026467100062052808,
+        "adjusted_top_in_mask": 13,
+        "adjusted_pixel_ap_224": 0.02574045647471081
+      },
+      {
+        "sample_id": "carpet/test/hole/013.png",
+        "score": 3.2689714431762695,
+        "mask_pixels_224": 921,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 6,
+        "raw_pixel_ap_224": 0.01715888835220558,
+        "adjusted_top_in_mask": 5,
+        "adjusted_pixel_ap_224": 0.017169357615149372
+      },
+      {
+        "sample_id": "carpet/test/hole/002.png",
+        "score": 3.2723281383514404,
+        "mask_pixels_224": 898,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 18,
+        "raw_pixel_ap_224": 0.018657671183810915,
+        "adjusted_top_in_mask": 11,
+        "adjusted_pixel_ap_224": 0.017616115144867727
+      },
+      {
+        "sample_id": "carpet/test/hole/007.png",
+        "score": 3.278024435043335,
+        "mask_pixels_224": 1661,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 23,
+        "raw_pixel_ap_224": 0.038195105009140265,
+        "adjusted_top_in_mask": 23,
+        "adjusted_pixel_ap_224": 0.03526462262748446
+      },
+      {
+        "sample_id": "carpet/test/hole/001.png",
+        "score": 3.281919240951538,
+        "mask_pixels_224": 336,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 2,
+        "raw_pixel_ap_224": 0.006102842084691137,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.006270350724511375
+      },
+      {
+        "sample_id": "carpet/test/hole/012.png",
+        "score": 3.2888684272766113,
+        "mask_pixels_224": 1025,
+        "healthy_scores_below": 4,
+        "raw_top_in_mask": 8,
+        "raw_pixel_ap_224": 0.01872987143610998,
+        "adjusted_top_in_mask": 5,
+        "adjusted_pixel_ap_224": 0.01875870254120962
+      },
+      {
+        "sample_id": "carpet/test/hole/006.png",
+        "score": 3.2933521270751953,
+        "mask_pixels_224": 1430,
+        "healthy_scores_below": 5,
+        "raw_top_in_mask": 30,
+        "raw_pixel_ap_224": 0.03432242692148384,
+        "adjusted_top_in_mask": 31,
+        "adjusted_pixel_ap_224": 0.03307798130645802
+      },
+      {
+        "sample_id": "carpet/test/hole/015.png",
+        "score": 3.3401665687561035,
+        "mask_pixels_224": 645,
+        "healthy_scores_below": 11,
+        "raw_top_in_mask": 6,
+        "raw_pixel_ap_224": 0.012684534629224826,
+        "adjusted_top_in_mask": 5,
+        "adjusted_pixel_ap_224": 0.01248547967907119
+      },
+      {
+        "sample_id": "carpet/test/hole/014.png",
+        "score": 3.381340742111206,
+        "mask_pixels_224": 620,
+        "healthy_scores_below": 17,
+        "raw_top_in_mask": 16,
+        "raw_pixel_ap_224": 0.018188698946875723,
+        "adjusted_top_in_mask": 14,
+        "adjusted_pixel_ap_224": 0.0157566231321634
+      },
+      {
+        "sample_id": "carpet/test/hole/011.png",
+        "score": 3.39064884185791,
+        "mask_pixels_224": 741,
+        "healthy_scores_below": 17,
+        "raw_top_in_mask": 38,
+        "raw_pixel_ap_224": 0.02655054804877215,
+        "adjusted_top_in_mask": 29,
+        "adjusted_pixel_ap_224": 0.021358034335941554
+      },
+      {
+        "sample_id": "carpet/test/hole/000.png",
+        "score": 3.4591281414031982,
+        "mask_pixels_224": 586,
+        "healthy_scores_below": 20,
+        "raw_top_in_mask": 3,
+        "raw_pixel_ap_224": 0.009896846837745398,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.010105206201855833
+      },
+      {
+        "sample_id": "carpet/test/hole/010.png",
+        "score": 3.462669849395752,
+        "mask_pixels_224": 756,
+        "healthy_scores_below": 20,
+        "raw_top_in_mask": 10,
+        "raw_pixel_ap_224": 0.015352809938360792,
+        "adjusted_top_in_mask": 12,
+        "adjusted_pixel_ap_224": 0.015082760236838022
+      },
+      {
+        "sample_id": "carpet/test/hole/009.png",
+        "score": 3.495567560195923,
+        "mask_pixels_224": 2840,
+        "healthy_scores_below": 23,
+        "raw_top_in_mask": 19,
+        "raw_pixel_ap_224": 0.05148403755919417,
+        "adjusted_top_in_mask": 12,
+        "adjusted_pixel_ap_224": 0.051297865391079195
+      },
+      {
+        "sample_id": "carpet/test/hole/008.png",
+        "score": 3.5548501014709473,
+        "mask_pixels_224": 1882,
+        "healthy_scores_below": 24,
+        "raw_top_in_mask": 59,
+        "raw_pixel_ap_224": 0.05186780788115892,
+        "adjusted_top_in_mask": 53,
+        "adjusted_pixel_ap_224": 0.047131293407615384
+      },
+      {
+        "sample_id": "carpet/test/hole/004.png",
+        "score": 3.584893226623535,
+        "mask_pixels_224": 774,
+        "healthy_scores_below": 25,
+        "raw_top_in_mask": 1,
+        "raw_pixel_ap_224": 0.014527979807580645,
+        "adjusted_top_in_mask": 2,
+        "adjusted_pixel_ap_224": 0.01426223658404991
+      },
+      {
+        "sample_id": "carpet/test/hole/003.png",
+        "score": 3.6356351375579834,
+        "mask_pixels_224": 1427,
+        "healthy_scores_below": 26,
+        "raw_top_in_mask": 14,
+        "raw_pixel_ap_224": 0.02870164835514543,
+        "adjusted_top_in_mask": 8,
+        "adjusted_pixel_ap_224": 0.027685267162590278
+      }
+    ]
+  }
+}

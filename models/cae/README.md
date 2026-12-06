@@ -20,6 +20,8 @@ The cross-category experiment tests the same adjustment across all 15 categories
 
 Youssef can evaluate either frozen export directly from a checkout of `Omar-CAE`. The [raw run](../../outputs/cae/reference-cae16) and [location-adjusted run](../../outputs/cae/adjusted-cae16) include every checkpoint, score and heatmap. The [clipping ablation](CLIPPING_ABLATION.md) studies signed residuals and GPU-native scoring on the same checkpoints.
 
+The [SSIM experiment](SSIM_EXPERIMENT.md) diagnoses Carpet's ranking failures and compares structural dissimilarity with both frozen scoring baselines. Its [executed notebook](cae_ssim.ipynb) includes all 15 categories, native-resolution localization metrics, and matched RTX 4050 timings.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.

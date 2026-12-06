@@ -15,9 +15,11 @@ from data_tools.preparation import category_image_ids, prepare_image
 from .export import load_checkpoint
 from .model import predict, reconstruction_error
 from .normal_error import adjusted_prediction, adjusted_prediction_torch
+from .ssim_scoring import StructuralError
 
 
-def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", clip=True):
+def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", clip=True, *,
+              use_ssim=False, reconstruction_tf32=False):
     model, saved = load_checkpoint(checkpoint, device)
     category = saved["metadata"]["category"]
     manifest = Path("splits") / f"{category}.json"
@@ -26,10 +28,11 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
     inputs = [torch.from_numpy(prepare_image(root / name)).unsqueeze(0) for name in test]
     on_cuda = device.type == "cuda"
     if on_cuda:
-        torch.backends.cudnn.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = reconstruction_tf32
         torch.cuda.reset_peak_memory_stats(device)
 
     reference = None
+    structural_error = StructuralError(device) if use_ssim else None
     if reference_path is not None:
         with np.load(reference_path, allow_pickle=False) as archive:
             reference = archive["median"], archive["scale"]
@@ -39,6 +42,9 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
     @torch.inference_mode()
     def score_on_cpu(image):
         image = image.to(device)
+        if structural_error is not None:
+            score, heatmap = structural_error(image, model(image))
+            return score.cpu(), heatmap.cpu()
         if reference is not None:
             error = reconstruction_error(image, model(image))[0]
             if backend == "torch":
@@ -73,7 +79,8 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
         "category": category, "device": str(device), "gpu": torch.cuda.get_device_name(device) if on_cuda else None,
         "precision": "float32", "batch_size": 1, "cpu_threads": torch.get_num_threads(),
         "parameters": sum(param.numel() for param in model.parameters()),
-        "scoring": "location-adjusted" if reference is not None else "raw",
+        "scoring": "ssim" if use_ssim else "location-adjusted" if reference is not None else "raw",
+        "reconstruction_cudnn_tf32": on_cuda and reconstruction_tf32,
         "normalization_backend": backend if reference is not None else None,
         "clipped": clip if reference is not None else None,
         "warmup_images": len(validation), "test_passes": 3, "measurements": len(elapsed),
@@ -91,7 +98,10 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--root", type=Path, default=Path("data/raw/mvtec-ad"))
     parser.add_argument("--device", choices=("cpu", "cuda"), required=True)
-    parser.add_argument("--reference", type=Path, help="Fitted normal-error reference for the same checkpoint.")
+    scoring = parser.add_mutually_exclusive_group()
+    scoring.add_argument("--reference", type=Path, help="Fitted normal-error reference for the same checkpoint.")
+    scoring.add_argument("--ssim", action="store_true", help="Use the fixed RGB structural dissimilarity scorer.")
+    parser.add_argument("--reconstruction-tf32", action="store_true", help="Match CUDA settings of the frozen exports.")
     parser.add_argument("--backend", choices=("numpy", "torch"), default="numpy")
     parser.add_argument("--signed", action="store_true", help="Preserve negative adjusted errors.")
     args = parser.parse_args()
@@ -100,7 +110,7 @@ if __name__ == "__main__":
     if args.reference is None and (args.signed or args.backend == "torch"):
         parser.error("Adjusted scoring requires --reference.")
     results = benchmark(args.root, args.checkpoint, torch.device(args.device), args.reference, args.backend,
-                        clip=not args.signed)
+                        clip=not args.signed, use_ssim=args.ssim, reconstruction_tf32=args.reconstruction_tf32)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(results, stream, indent=2)
         stream.write("\n")
