@@ -7,21 +7,22 @@ import sys
 from pathlib import Path
 
 
-def run(root, adjusted_dir, output):
+def run(root, adjusted_dir, output, *, candidate="ssim", reconstruction_tf32=True):
     entries = json.loads((adjusted_dir / "run.json").read_text(encoding="utf-8"))["categories"]
     output.mkdir(parents=True, exist_ok=False)
+    precision_options = ["--reconstruction-tf32"] if reconstruction_tf32 else []
     for index, (category, entry) in enumerate(sorted(entries.items())):
         modes = [
             ("raw", []),
             ("adjusted", ["--reference", str(adjusted_dir / entry["reference"]["path"]), "--backend", "torch"]),
-            ("ssim", ["--ssim"]),
+            (candidate, [f"--{candidate}"]),
         ]
         first = index % len(modes)
         for mode, options in modes[first:] + modes[:first]:
             target = output / mode / f"{category}.json"
             target.parent.mkdir(exist_ok=True)
             subprocess.run([
-                sys.executable, "-m", "models.cae.benchmark", "--device", "cuda", "--reconstruction-tf32",
+                sys.executable, "-m", "models.cae.benchmark", "--device", "cuda", *precision_options,
                 "--root", str(root), "--checkpoint", str(adjusted_dir / entry["checkpoint"]),
                 "--output", str(target), *options,
             ], check=True)

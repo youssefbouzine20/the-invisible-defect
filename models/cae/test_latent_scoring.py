@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 import torch
 
+from .coarse_scoring import coarse_rgb_kernel
 from .latent_scoring import (
     coarse_rgb_map,
     gaussian,
@@ -24,11 +25,13 @@ class LatentScoringTests(unittest.TestCase):
         self.assertEqual(heat[0, 96, 140].item(), 0.5)
         grid[0, -1, -1] = 2
         torch.testing.assert_close(upsample_grid(grid)[0, 216:, 216:], torch.full((8, 8), 2.0))
-        weights = torch.ones(9) / 8
-        weights[[0, 8]] *= 0.5
         residual = torch.arange(224.0)[None, None].expand(1, 224, 224)
-        coarse = coarse_rgb_map(residual, torch.outer(weights, weights)[None, None])
+        coarse = coarse_rgb_map(residual, coarse_rgb_kernel(residual.device))
         self.assertEqual(coarse[0, 96, 136].item(), 136.0)
+
+    def test_coarse_rgb_preserves_constant_maps_at_borders(self):
+        residual = torch.stack([torch.full((224, 224), level) for level in (0.25, 0.5)])
+        torch.testing.assert_close(coarse_rgb_map(residual, coarse_rgb_kernel(residual.device)), residual)
 
     def test_whitening_matches_quadratic_distance_for_correlated_channels(self):
         vectors = torch.rand(32, 4, generator=torch.Generator().manual_seed(42))

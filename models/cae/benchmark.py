@@ -12,6 +12,7 @@ import torch
 
 from data_tools.preparation import category_image_ids, prepare_image
 
+from .coarse_scoring import coarse_rgb_kernel, coarse_rgb_map, pooling
 from .export import load_checkpoint
 from .inpainting import from_metadata
 from .model import predict, reconstruction_error
@@ -20,7 +21,7 @@ from .ssim_scoring import StructuralError
 
 
 def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", clip=True, *,
-              use_ssim=False, reconstruction_tf32=False):
+              use_ssim=False, use_coarse_rgb=False, reconstruction_tf32=False):
     model, saved = load_checkpoint(checkpoint, device)
     category = saved["metadata"]["category"]
     manifest = Path("splits") / f"{category}.json"
@@ -34,9 +35,10 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
 
     reference = None
     masked = from_metadata(saved["metadata"], device)
-    if masked is not None and (use_ssim or reference_path is not None):
+    if masked is not None and (use_ssim or use_coarse_rgb or reference_path is not None):
         raise ValueError("The masked-inpainting benchmark uses its checkpoint's raw RGB score.")
     structural_error = StructuralError(device) if use_ssim else None
+    coarse_kernel = coarse_rgb_kernel(device) if use_coarse_rgb else None
     if reference_path is not None:
         with np.load(reference_path, allow_pickle=False) as archive:
             reference = archive["median"], archive["scale"]
@@ -49,6 +51,9 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
         if structural_error is not None:
             score, heatmap = structural_error(image, model(image))
             return score.cpu(), heatmap.cpu()
+        if coarse_kernel is not None:
+            heatmap = coarse_rgb_map(reconstruction_error(image, model(image)), coarse_kernel)
+            return pooling(heatmap).cpu(), heatmap.cpu()
         if reference is not None:
             error = reconstruction_error(image, model(image))[0]
             if backend == "torch":
@@ -81,6 +86,8 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
         if sys.platform == "linux":
             peak_ram *= 1024
     scoring = "ssim" if use_ssim else "location-adjusted" if reference is not None else "raw"
+    if use_coarse_rgb:
+        scoring = "coarse-rgb"
     if masked is not None:
         scoring = "masked-inpainting"
     return {
@@ -109,6 +116,7 @@ if __name__ == "__main__":
     scoring = parser.add_mutually_exclusive_group()
     scoring.add_argument("--reference", type=Path, help="Fitted normal-error reference for the same checkpoint.")
     scoring.add_argument("--ssim", action="store_true", help="Use the fixed RGB structural dissimilarity scorer.")
+    scoring.add_argument("--coarse-rgb", action="store_true", help="Average RGB residuals on the fixed coarse grid.")
     parser.add_argument("--reconstruction-tf32", action="store_true", help="Match CUDA settings of the frozen exports.")
     parser.add_argument("--backend", choices=("numpy", "torch"), default="numpy")
     parser.add_argument("--signed", action="store_true", help="Preserve negative adjusted errors.")
@@ -118,7 +126,8 @@ if __name__ == "__main__":
     if args.reference is None and (args.signed or args.backend == "torch"):
         parser.error("Adjusted scoring requires --reference.")
     results = benchmark(args.root, args.checkpoint, torch.device(args.device), args.reference, args.backend,
-                        clip=not args.signed, use_ssim=args.ssim, reconstruction_tf32=args.reconstruction_tf32)
+                        clip=not args.signed, use_ssim=args.ssim, use_coarse_rgb=args.coarse_rgb,
+                        reconstruction_tf32=args.reconstruction_tf32)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(results, stream, indent=2)
         stream.write("\n")

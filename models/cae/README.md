@@ -32,6 +32,8 @@ The [denoising pilot](DENOISING_PILOT.md) compares clean and corrupted-input tra
 
 The [frozen latent study](LATENT_SCORING.md) compares the denoising encoders' Mahalanobis scores with full-resolution and coarse RGB residuals. Its [executed notebook](cae_latent.ipynb) includes paired AUROC intervals, per-defect results and healthy border diagnostics.
 
+The [coarse RGB transfer experiment](COARSE_RGB_TRANSFER.md) applies the same eight-pixel averaging rule to the original 15 frozen CAEs. Its [executed notebook](cae_coarse_rgb.ipynb) includes native-resolution localization by defect size, paired image AUROC changes, and fresh-process RTX 4050 benchmarks.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.

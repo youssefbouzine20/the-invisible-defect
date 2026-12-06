@@ -12,11 +12,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score
-from torch.nn import functional as F
 
 from data_tools.evaluate import evaluate_category, load_map, load_predictions
 from data_tools.preparation import category_image_ids, prepare_image
 
+from .coarse_scoring import coarse_rgb_kernel, coarse_rgb_map, pooling, upsample_grid
 from .evaluate_denoising import VALIDATION_SEEDS, model_grid_mask, real_residuals
 from .export import load_checkpoint
 from .model import reconstruction_error
@@ -25,21 +25,6 @@ from .train_denoising import CATEGORIES, TextureCorruption
 
 METHODS = ("rgb", "coarse_rgb", "latent")
 CHECKPOINTS = Path("models/cae/results/denoising")
-
-
-def upsample_grid(grid):
-    """Interpolate centers at coordinates 0, 8, ..., 216."""
-    interior = F.interpolate(grid[:, None], size=(217, 217), mode="bilinear", align_corners=True)
-    return F.pad(interior, (0, 7, 0, 7), mode="replicate")[:, 0]
-
-
-def coarse_rgb_map(residual, kernel):
-    grid = F.conv2d(F.pad(residual[:, None], (4, 4, 4, 4), mode="replicate"), kernel, stride=8)
-    return upsample_grid(grid[:, 0])
-
-
-def pooling(heatmaps):
-    return heatmaps.flatten(1).topk(502, dim=1).values.mean(dim=1)
 
 
 def gaussian(vectors):
@@ -95,9 +80,7 @@ def run_category(root, run, category, device, saved_rgb):
         "condition_number": torch.linalg.cond(covariance).item(),
     }
     mean, whitening = (tensor.to(device, dtype=torch.float32) for tensor in (mean, whitening))
-    weights = torch.ones(9, device=device)
-    weights[[0, 8]] = 0.5
-    kernel = torch.outer(weights / 8, weights / 8)[None, None]
+    kernel = coarse_rgb_kernel(device)
 
     def score_map(image, method):
         encoded = model.encoder(image)
