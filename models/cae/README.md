@@ -28,6 +28,8 @@ The [Carpet structural loss pilot](STRUCTURAL_LOSS_PILOT.md) compares matched L1
 
 The [spatial Carpet pilot](SPATIAL_PILOT.md) compares a 4 × 28 × 28 CAE with the saved 16 × 14 × 14 L1 control. Its [executed notebook](cae_spatial.ipynb) measures gradient alignment, defect copying, native-resolution metrics and matched GPU latency.
 
+The [denoising pilot](DENOISING_PILOT.md) compares clean and corrupted-input training on Carpet and Tile. Its [executed notebook](cae_denoising.ipynb) contains paired validation probes, real test results, reconstruction examples and a retraining option.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.
