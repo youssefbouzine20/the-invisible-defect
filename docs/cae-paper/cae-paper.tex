@@ -1,0 +1,204 @@
+% Compile from this directory with pdflatex twice, or with tectonic.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=22mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,hyperref}
+\definecolor{ink}{RGB}{28,64,77}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+ pdftitle={Detecting and localizing industrial defects with a convolutional autoencoder},
+ pdfauthor={Omar Jebbari}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\newcommand{\panel}[3]{\par\begin{center}\includegraphics[width=\linewidth,height=#2,keepaspectratio]{figures/#1.png}\par
+ \refstepcounter{figure}\small\textbf{Figure \thefigure.} #3\end{center}}
+\newcommand{\repo}{https://github.com/youssefbouzine20/the-invisible-defect/blob/2d5812d8ae634fff039349adff1659cca33e8120}
+\newcommand{\file}[2]{\href{\repo/models/cae/#1}{#2}}
+\begin{document}
+{\small\color{ink}\textsc{The Invisible Defect \quad / \quad Experimental research report}}\par
+\vspace{5pt}
+{\LARGE\bfseries Detecting and localizing industrial defects\\with a convolutional autoencoder\par}
+\vspace{4pt}{\large Reconstruction, failure analysis, and dual scoring on MVTec AD\par}
+\vspace{5pt}\textbf{Omar Jebbari}\quad December 2026
+
+\subsection*{Abstract}
+An autoencoder can reproduce a defect and still give a healthy product a large reconstruction error. We studied both failure modes using a convolutional autoencoder (CAE) trained on normal images for each of the 15 MVTec AD categories. We compared scoring rules on identical frozen reconstructions and used controlled Carpet and Tile experiments to investigate changes to training. A location-specific healthy reference raised mean image AUROC from 0.6312 to 0.7316. Spatial averaging of RGB residuals increased native-resolution pixel average precision (AP) in every category, raising the mean from 0.1397 to 0.2001. A dual scorer retained the adjusted image score and returned the coarse heatmap from the same reconstruction. Its median category latency was 1.65\,ms per image on an RTX 4050 Laptop GPU. A fixed equal-weight blend of fine and coarse residuals reduced pixel AP in all 15 categories relative to coarse scoring. The results support different uses of the same residual for image ranking and localization. Repeated inspection of the official test splits makes these comparisons exploratory.
+
+\section{Research question}
+For an inspector, deciding whether a part needs attention and locating suspicious material are distinct tasks. A bright error along the rim of a healthy bottle can trigger an alarm. A faint error spread across a genuinely damaged patch can disappear among the highest individual pixel errors. Both problems occur downstream of the same reconstruction.
+
+We asked three questions. Can the healthy training images identify locations where large errors are ordinary? Can a change in training prevent a CAE from copying defective material? Finally, can a fixed spatial averaging rule improve localization across categories without changing a single checkpoint? We began with Bottle, tested failure mechanisms on textures, and returned to the original 15 checkpoints for the final comparisons.
+
+The study is one component of a team comparison. Omar developed the CAE, Rime the variational autoencoder, and Houssam the PatchCore method. Youssef's data and evaluation pipeline defines the common splits, preprocessing, and measures. All numerical comparisons in this paper concern CAE variants. A comparison among the three model families requires their outputs on the same categories under that protocol.
+
+\newpage
+\section{From healthy images to a reconstruction model}
+MVTec AD contains normal training images and official test images with image labels and native-resolution masks for defects \cite{mvtec}. Its ten object categories include Bottle and Screw. Carpet, Grid, Leather, Tile, and Wood are textures. For each category, the team sorted the healthy training IDs, shuffled them with seed 42, and reserved the first 20\% (rounded) for validation. Across categories this gave 2,903 healthy fitting images, 726 healthy validation images, and 1,725 official test images. Bottle contributed 167 fitting images, 42 validation images, 20 healthy test images, and 63 defective test images.
+
+The common loader converts the full frame to RGB, resizes it bilinearly to $224\times224$, scales intensity to $[0,1]$, and returns a channel-first float32 tensor. Each category has its own model. A convolution applies the same learned filter across neighboring pixels. Strided convolutions reduce spatial resolution so a small set of activations must represent recurring structure in a healthy product.
+
+\begin{center}\small
+\begin{tabular}{lll}\toprule Stage & Operation & Output channels and spatial extent\\\midrule
+Input & Full frame & $3\times224\times224$\\
+Encoder & Four $3\times3$ stride-2 convolutions, ReLU & $32@112,\ 64@56,\ 96@28,\ 128@14$\\
+Bottleneck & $1\times1$ convolution & $16\times14\times14$\\
+Decoder & Four bilinear doublings, $3\times3$ conv., ReLU & $96@28,\ 64@56,\ 32@112,\ 16@224$\\
+Output & $1\times1$ convolution, sigmoid & $3\times224\times224$\\\bottomrule
+\end{tabular}\end{center}
+Here $c@s$ denotes $c$ feature maps of size $s\times s$. The reference CAE has 279,987 parameters. Its bottleneck contains 3,136 values for 150,528 input values, a $48{:}1$ ratio of activation counts. The network learns a reconstruction $\hat{x}=g_\phi(f_\theta(x))$ by minimizing the mean absolute deviation on healthy images $\mathcal H$,
+\[
+ \mathcal L(\theta,\phi)=\frac{1}{|\mathcal H|\,3HW}
+ \sum_{x\in\mathcal H}\sum_{c,i,j}|x_{cij}-\hat x_{cij}|.
+\]
+The reference recipe uses Adam with learning rate $10^{-3}$, batches of 16, and seed 42. For the extended sweep the budget was 100 epochs with patience 12. Model selection retained the lowest healthy-validation L1. This objective rewards accurate normal reconstruction. It gives no direct penalty for accurately reconstructing a defect.
+
+\panel{bottle-8}{.215\textheight}{Training and healthy-validation reconstruction loss on Bottle. The selected checkpoint follows the validation curve. Detection requires a separate test on defective images.}
+
+\newpage
+\section{Scoring a reconstruction and evaluating its alarms}
+The raw residual at pixel $p$ is $R(p)=\frac13\sum_c |x_c(p)-\hat x_c(p)|$. For a map $M$, define $T(M)$ as the mean of its largest $\lceil0.01HW\rceil=502$ pixels. A small damaged area can have little influence on full-image mean error. Top-tail pooling gives a concentrated response more influence, including high responses at ordinary edges.
+
+\textbf{Location adjustment.} Reconstruct the healthy fitting images. At each image coordinate compute the median residual $m(p)$ and median absolute deviation $d(p)$. The normalized map is
+\[
+ A(p)=\frac{\max(R(p)-m(p),0)}{\max(1.4826\,d(p),\,0.01)} .
+\]
+The median estimates typical error, and the denominator measures its local variability. The floor limits amplification where healthy errors are nearly constant. This model uses a coordinate as a reference for the same coordinate across healthy images. Alignment and repeatable object boundaries can therefore affect its value.
+
+\textbf{Coarse scoring.} Average $R$ on a grid with centers $0,8,\ldots,216$ along each axis. The separable weights are $(0.5,1,1,1,1,1,1,1,0.5)/8$ with replicated boundary pixels. Bilinear interpolation between centers and replication through pixel 223 produce the coarse map $C$. This operation gives spatially persistent error greater influence relative to isolated peaks. It can also attenuate narrow anomalies.
+
+\textbf{Final two variants.} The dual scorer returns $(T(A),C)$ from one reconstruction. It supplies $C$ for every image, including images below the alert threshold. The fixed blend uses $F=(R+C)/2$ and returns $(T(F),F)$. Computing $T$ after blending matters because the two maps can have different top-ranked pixels.
+
+\textbf{Evaluation.} Image AUROC estimates the probability that a randomly chosen defective image outranks a healthy one, counting ties as one half. Image AP sums precision weighted by successive recall increments. For localization, the evaluator resizes the continuous map to each image's native resolution, pools all pixels within the category, and computes pixel AUROC and AP against binary masks. Healthy images contribute background pixels. Each category receives equal weight in group means. Large native images and large defects can contribute more pixels within a category. AP depends on defect prevalence, so comparisons on identical test samples are especially informative.
+
+The Bottle threshold was the 41st of 42 sorted healthy validation scores. An alert required a score strictly above it. Accordingly, the Bottle counts describe one operating point, while the ranking metrics summarize many thresholds. Other categories are compared by ranking. Localization by size uses the median per-image AP on defective images within a native mask-area band, a different quantity from pooled pixel AP.
+
+\newpage
+\section{Why the baseline missed defects}
+Bottle supplied an early warning against using the training curve as the sole measure of progress. The original CPU baseline reached image AUROC 0.691. For one GPU training trajectory, selection through epoch 20 gave 0.669 and selection over the full run gave 0.665. Both GPU selections detected six of 21 contamination cases. The full-run checkpoint missed 30 of 63 defects and raised five false alarms. The shared weights generate errors on a healthy rim as well as on damaged material. Figure~\ref{fig:bottle} shows the four quantities needed to inspect that ambiguity.
+
+\panel{bottle-13}{.33\textheight}{Bottle test examples from the baseline notebook. The reference mask indicates where the evaluator expects an anomaly response. Residuals at undamaged structures also enter the image score.\label{fig:bottle}}
+
+Applying the location adjustment to those frozen Bottle reconstructions raised image AUROC to 0.916. At its validation threshold, adjusted scoring detected 56 of 63 defects with three false alarms. This corresponds to 94.9\% precision, 88.9\% recall, and 88.0\% accuracy on these 83 Bottle test images. The seven remaining misses included three small breaks and four contaminations. Some had high spatial overlap with the mask but fell below the image threshold. Location and alert strength could disagree even in the same example.
+
+\textbf{Did clipping cause the localization cost?} Across 15 categories adjustment improved image ranking, yet mean pixel AUROC fell from 0.7458 to 0.6733. To test one explanation, the clipping ablation retained negative deviations while fixing the checkpoints, medians, denominator floor, and pooling. Clipping suppressed 47.11\% of test pixels. Every image had at least 502 nonnegative deviations, so the sorted top values agreed across both variants. Floating-point summation changed some last digits. Image AUROC and AP agreed in every category. Signed pixel AUROC fell further to 0.6506 and pixel AP to 0.1558. Removing the floor at zero did not recover the lost pixel ranking.
+
+\newpage
+\section{Carpet as a diagnostic case}
+On healthy Carpet test images, the original CAE retained a median 8.8\% of input RGB gradient magnitude. On 19 color defects, the reconstruction retained a median 73.0\% of the contrast between the mask interior and its surrounding ring. Together these diagnostics explain how a healthy weave could produce substantial residuals while a copied color defect produced a weak signal. The measurements describe this category and motivated the following exploratory pilots.
+
+Structural similarity (SSIM) measures local agreement in brightness and structure \cite{ssim}. We first scored frozen reconstructions with channel-mean $1-\mathrm{SSIM}$ in an $11\times11$ Gaussian window ($\sigma=1.5$). Carpet image AUROC increased from 0.324 to 0.517, but mean texture pixel AP fell from 0.106 to 0.098. The change failed the texture-localization objective.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule Carpet experiment & Image AUROC & Pixel AP & Color contrast retained\\\midrule
+Original checkpoint, raw RGB & .324 & .0158 & 73.0\%\\
+Masked inpainting & .342 & .0199 & 5.3\%\\
+Matched 100-epoch L1 control & .307 & .0162 & 85.0\%\\
+L1 plus structural loss & .295 & .0187 & 60.8\%\\
+Higher spatial resolution, L1 & .285 & .0164 & 91.0\%\\\bottomrule
+\end{tabular}\end{center}
+
+\textbf{Hiding the target.} Four complementary masks partitioned an $8\times8$ grid of tiles. Training replaced one quarter of each input with the healthy training RGB mean and computed L1 on hidden pixels. Inference stitched four reconstructions, each contributing its hidden regions. Abnormal color copying fell sharply, but healthy gradient retention also fell to 1.7\%. Removing visible evidence made both normal texture and defects difficult to predict.
+
+\textbf{Rewarding structure.} A matched pair used the same seed, batch order, architecture, and 100-epoch budget. One objective added 0.5 times mean structural dissimilarity to L1. Healthy gradient retention rose from 15.4\% to 54.0\%. Pixel AP improved modestly while image AUROC fell. The matched L1 checkpoint is the correct control for this loss intervention.
+
+\textbf{Preserving spatial detail.} A $4\times28\times28$ bottleneck kept the same activation count as $16\times14\times14$ while changing stride depth, widths, and parameter count (100,679). Healthy validation L1 improved from 0.08123 to 0.06943. The model also retained 91\% of abnormal color contrast. This pilot estimates the effect of the complete spatial architecture. Several architectural properties changed together.
+
+\newpage
+\section{Denoising and latent-space evidence}
+The next hypothesis was that learning to remove artificial defects could suppress copying. Two categories used the spatial architecture. Each healthy target generated a clean input (25\%), a soft local RGB alteration (37.5\%), or a patch blended with shifted texture from the same image (37.5\%). Full-image L1 trained the network to recover the clean target. Each category had a matched clean control. Checkpoint selection used healthy validation L1. A synthetic scratch family probed transfer beyond the training corruptions.
+
+Carpet synthetic color copying fell from 83.9\% to 36.7\%. On actual defects, image AUROC moved from 0.2853 to 0.2817 and pixel AP from 0.0164 to 0.0199. Tile moved from 0.6093 to 0.6172 image AUROC and from 0.0800 to 0.0951 pixel AP. Stratified paired image bootstrap intervals for the AUROC differences crossed zero on both categories. Suppression of a training-like color change was measurable, while evidence for improved real-image detection was weak.
+
+\textbf{Testing the encoder directly.} For each frozen denoising encoder, a four-dimensional Gaussian was fitted to spatial latent vectors pooled across healthy training images. Covariance shrinkage and a diagonal floor stabilized the inverse. The distance at location $p$ was
+\[
+ D(p)=\sqrt{(z(p)-\mu)^\top\Sigma_{\mathrm{reg}}^{-1}(z(p)-\mu)}.
+\]
+The latent grid had stride eight. Interpolation aligned its centers with input coordinates. A coarse RGB control used the same footprint and upsampling, so the comparison could distinguish feature information from the benefit of spatial averaging.
+
+\begin{center}\small
+\begin{tabular}{llrr}\toprule Category & Frozen denoising score & Image AUROC & Pixel AP\\\midrule
+Carpet & Full RGB / coarse RGB / latent & .282 / .369 / .567 & .020 / .067 / .046\\
+Tile & Full RGB / coarse RGB / latent & .617 / .781 / .733 & .095 / .177 / .089\\\bottomrule
+\end{tabular}\end{center}
+On Carpet, the latent-minus-coarse image AUROC difference was +0.198 (paired 95\% bootstrap interval +0.083 to +0.311, 5,000 resamples). The absolute latent AUROC interval was 0.450 to 0.678, which still included chance. Tile's corresponding difference was $-0.049$ (interval $-0.158$ to $+0.067$). Coarse RGB had the highest pixel AP on both. This control suggested a cheaper experiment with broader coverage. We could keep the original checkpoints and transfer its fixed scoring rule to every category.
+
+\panel{latent-5}{.215\textheight}{Pilot outputs on the denoising checkpoints. White contours mark annotated defects. Each heatmap has its own display scale. Numerical rankings use the exported scores.}
+
+\newpage
+\section{Transfer across all 15 original checkpoints}
+For this comparison the source residual for each image was identical across scorers. The 15-category results therefore isolate score processing conditional on the reference checkpoints. Table entries are unweighted category means. AP values are on a zero-to-one scale.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule Scoring rule & Image AUROC & Image AP & Pixel AUROC & Pixel AP\\\midrule
+Raw RGB & .6312 & .8194 & .7458 & .1397\\
+Location-adjusted & .7316 & .8811 & .6733 & .1573\\
+Signed adjustment & .7316 & .8811 & .6506 & .1558\\
+SSIM & .5877 & .8102 & .7492 & .1353\\
+Coarse RGB & .6320 & .8226 & .7898 & .2001\\
+Equal fine--coarse blend & .6319 & .8213 & .7759 & .1705\\
+\textbf{Dual output} & \textbf{.7316} & \textbf{.8811} & \textbf{.7898} & \textbf{.2001}\\\bottomrule
+\end{tabular}\end{center}
+
+Coarse RGB increased pooled pixel AP over raw on all 15 categories. Leather contributed the largest absolute change (0.282 to 0.534). Across the 13 categories outside Carpet and Tile, mean raw pixel AP was 0.1546 and coarse AP was 0.2228. Coarse localization transferred beyond the two categories that motivated the experiment.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule Group and metric & Raw & Adjusted & Coarse\\\midrule
+10 objects, image AUROC & .6046 & .7646 & .5800\\
+5 textures, image AUROC & .6843 & .6654 & .7358\\
+10 objects, pixel AP & .1567 & .1829 & .2026\\
+5 textures, pixel AP & .1058 & .1060 & .1950\\\bottomrule
+\end{tabular}\end{center}
+
+The same global mean can conceal opposite movements. Coarse scoring improved image ranking on Leather by 0.143 and reduced it on Screw by 0.142. The exploratory paired 95\% intervals were $[0.087,0.204]$ and $[-0.209,-0.085]$, respectively. These category-specific intervals are unadjusted for multiple comparisons. Dual scoring fixes one rule across categories. This retains the adjusted detector's strong object ranking and its weaker texture ranking.
+
+\textbf{What the dual result establishes.} Each of 2,451 adjusted scores and coarse maps was paired by sample ID after numerical verification of the GPU scorer. The shared evaluator reproduced the source metrics for every category. Thirty live reconstructions, one validation and one test image per category, reproduced the frozen residuals exactly. The implementation demonstrates compatibility of both outputs in one pipeline. Their reproduced metric values are expected from the branch definitions.
+
+\newpage
+\section{Small defects, latency, and limits}
+The 50/50 fusion tested whether retaining fine detail would improve localization relative to coarse RGB. Its pooled pixel AP fell in every category. The largest-defect band also favored coarse RGB. The smallest band contained only 17 defective images from four categories. Seven tiny Pill examples improved from 0.064 to 0.560 median per-image AP, yet overall Pill pixel AP fell by 0.052. A striking subgroup result can coexist with an unfavorable category-wide result.
+
+\panel{combined-5}{.235\textheight}{Fine--coarse minus coarse median per-image AP, grouped by native mask area. Each circle is one category within the band. Diamonds indicate the median category change.}
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule Scorer & Median ms & p95 ms & Peak host MiB & Peak GPU MiB\\\midrule
+Location-adjusted & 1.453 & 1.860 & 1213.1 & 20.51\\
+Coarse RGB & 1.546 & 1.990 & 1269.5 & 20.13\\
+Dual & 1.654 & 2.058 & 1269.6 & 20.51\\
+Fine--coarse & 1.624 & 2.040 & 1268.6 & 20.13\\\bottomrule
+\end{tabular}\end{center}
+Sixty fresh processes measured four scorers across the 15 categories on an RTX 4050 Laptop GPU. Batch size was one, with ten validation warm-ups and three synchronized test passes. Timing started with prepared input in CPU memory and ended with the score and map available in CPU memory. Table values summarize the median of category latencies or percentiles and the largest memory peak. Host RAM includes prepared inputs. Reconstruction used the original cuDNN TF32 setting and coarse averaging used full float32. Camera acquisition, decoding, and resizing fall outside this timing interval.
+
+\textbf{Limitations and conclusion.} Checkpoints used healthy validation, but test observations influenced the sequence of later experiments. The final numbers are exploratory, with one training seed per recipe and no independent production test set. Native-mask evaluation preserves the ground truth, while interpolation cannot restore evidence lost at $224\times224$. Bottle is the only category with a settled team operating point. Future confirmation should freeze the scoring design before evaluating fresh samples and choose thresholds using healthy validation data. For the present team comparison, the dual CAE is the enhanced candidate if the group accepts separate image and localization outputs.
+
+\newpage
+\section{Implementation and reproduction}
+The experiment repository contains the trained reference exports, package pins, category splits, and executed notebooks \cite{implementation}. The following core operations reproduce the semantics of the implementation. The second listing is the dual scorer from \file{combined_scoring.py}{combined\_scoring.py}, with its docstring omitted.
+\begin{verbatim}
+def reconstruction_error(images, reconstructions):
+    return (images - reconstructions).abs().mean(dim=1)
+
+def dual_prediction(residual, kernel, median, scale):
+    score, _ = adjusted_prediction_torch(residual[0], median, scale)
+    return score, precise_coarse_rgb_map(residual, kernel)
+\end{verbatim}
+The \file{model.py}{encoder and decoder} produce one RGB reconstruction. The \file{train.py}{training loop} shuffles healthy fitting images with the saved seed, calls Adam on minibatch loss, and retains the best validation weights. The \file{normal_error.py}{reference fitter} computes per-location medians and scales. The \file{combined_experiment.py}{exporter} joins samples by ID, verifies the checkpoint hashes, writes each variant into a fresh run directory, and invokes the shared evaluator. Its \file{cae_combined.ipynb}{executed notebook} reads the committed snapshot by default.
+
+From the repository root, install the CAE environment described in \file{README.md}{the CAE README} and select its Python kernel. To regenerate the enhanced exports from the two tracked baseline directories, run the commands below. Each command uses the same shared dataset and split manifests. Choose a fresh output directory for a replay of an existing run.
+\begin{verbatim}
+python -m models.cae.coarse_transfer
+python -m models.cae.combined_experiment
+python -m models.cae.combined_experiment --benchmark
+\end{verbatim}
+To retrain the 15 category models from scratch, use the following single command (line breaks shown in POSIX shell syntax). On Windows, enter it on one line without continuation characters.
+\begin{verbatim}
+python -m models.cae.run_categories --categories all --device cuda \
+  --epochs 100 --checkpoint-dir checkpoints/paper-retrain \
+  --run-dir outputs/cae/paper-retrain
+\end{verbatim}
+A fresh checkpoint directory starts a new fit. Existing compatible checkpoints are reused. Training a fresh run and replaying scores from frozen residuals answer different reproducibility questions. For Youssef, each evaluator input needs the full run directory with its prediction CSV, float32 maps and manifest. Git tracks the raw and location-adjusted exports. Later experimental runs publish compact results with commands that regenerate their full maps.
+
+\begin{thebibliography}{3}\small
+\bibitem{mvtec} P. Bergmann, M. Fauser, D. Sattlegger, and C. Steger. \href{https://openaccess.thecvf.com/content_CVPR_2019/html/Bergmann_MVTec_AD_--_A_Comprehensive_Real-World_Dataset_for_Unsupervised_Anomaly_CVPR_2019_paper.html}{MVTec AD---A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection}. CVPR, 2019.
+\bibitem{ssim} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli. \href{https://doi.org/10.1109/TIP.2003.819861}{Image quality assessment: From error visibility to structural similarity}. IEEE Transactions on Image Processing 13(4), 600--612, 2004.
+\bibitem{implementation} O. Jebbari and project collaborators. \href{https://github.com/youssefbouzine20/the-invisible-defect/tree/2d5812d8ae634fff039349adff1659cca33e8120}{The Invisible Defect, CAE experiment snapshot}, commit \texttt{2d5812d}, 2026.
+\end{thebibliography}
+\newpage\appendix
+\input{supplement}
+\end{document}

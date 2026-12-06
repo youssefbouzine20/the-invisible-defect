@@ -1,0 +1,85 @@
+\section{Category-level results and sample counts}
+Counts come from the team's split manifests and evaluator. The dual image AUROC uses location adjustment and dual pixel AP uses the coarse RGB map. Individual category rows are rounded after evaluation.
+\begin{center}\small\begin{tabular}{lrrrrrrr}\toprule
+&\multicolumn{3}{c}{Images}&\multicolumn{2}{c}{Image AUROC}&\multicolumn{2}{c}{Native pixel AP}\\
+Category & Train & Val. & Test & Raw & Dual & Raw & Dual\\\midrule
+Bottle & 167 & 42 & 83 & 0.665 & 0.916 & 0.135 & 0.166\\
+Cable & 179 & 45 & 150 & 0.531 & 0.638 & 0.042 & 0.058\\
+Capsule & 175 & 44 & 132 & 0.562 & 0.578 & 0.081 & 0.120\\
+Carpet & 224 & 56 & 117 & 0.324 & 0.312 & 0.016 & 0.022\\
+Grid & 211 & 53 & 78 & 0.845 & 0.812 & 0.051 & 0.124\\
+Hazelnut & 313 & 78 & 110 & 0.945 & 0.961 & 0.583 & 0.668\\
+Leather & 196 & 49 & 124 & 0.736 & 0.725 & 0.282 & 0.534\\
+Metal Nut & 176 & 44 & 115 & 0.379 & 0.558 & 0.269 & 0.318\\
+Pill & 214 & 53 & 167 & 0.715 & 0.721 & 0.194 & 0.291\\
+Screw & 256 & 64 & 160 & 0.949 & 0.952 & 0.046 & 0.081\\
+Tile & 184 & 46 & 117 & 0.576 & 0.540 & 0.071 & 0.083\\
+Toothbrush & 48 & 12 & 42 & 0.283 & 0.781 & 0.040 & 0.044\\
+Transistor & 170 & 43 & 100 & 0.443 & 0.742 & 0.096 & 0.125\\
+Wood & 198 & 49 & 79 & 0.940 & 0.938 & 0.109 & 0.211\\
+Zipper & 192 & 48 & 151 & 0.574 & 0.799 & 0.081 & 0.156\\
+\bottomrule\end{tabular}\end{center}
+Carpet illustrates a limit of the overall mean. Its adjusted image AUROC is below chance, and its coarse pixel AP remains low despite improving over raw. Hazelnut ranks well at both levels. Numerical ordering also depends on prevalence, especially for pixel AP, so within-category comparisons provide the clearest evidence for changes to scoring.
+
+\newpage
+\section{Code walkthrough for independent reproduction}
+The following excerpts show how to trace one training update and one prediction. Run the full modules for checkpoint selection, export, and evaluation. Source paths below are relative to the repository root.
+
+\textbf{One optimization step.} The \file{train.py}{training module} creates the Adam optimizer once per model. Its baseline objective reconstructs the same healthy batch used as the input. The four lines below run inside the minibatch loop after moving the batch to the training device.
+\begin{verbatim}
+optimizer.zero_grad()
+loss = objective(model, batch, training=True)
+loss.backward()
+optimizer.step()
+\end{verbatim}
+After each epoch, the code calls \texttt{model.eval()}, disables gradients, and evaluates the held-out healthy images. It copies the parameters on an improvement in validation loss, then reloads the selected parameters before export. Bottle's extended GPU run selected epoch 43.
+
+\textbf{One image at inference.} This abbreviated example uses the repository functions with a prepared batch of one image, a loaded model in evaluation mode, and the category's median and scale tensors on the same GPU. The input tensor has shape $1\times3\times224\times224$. The coarse kernel is constructed once per scorer. For numerical replay, use the precision settings in the combined experiment module.
+\begin{verbatim}
+import torch
+from models.cae.model import reconstruction_error
+from models.cae.coarse_scoring import coarse_rgb_kernel
+from models.cae.combined_scoring import dual_prediction
+
+kernel = coarse_rgb_kernel(image.device)
+with torch.inference_mode():
+    residual = reconstruction_error(image, model(image))
+    score, heatmap = dual_prediction(residual, kernel, median, scale)
+    image_score = score.item()
+    pixel_map = heatmap[0].cpu().numpy()
+\end{verbatim}
+The evaluator reads one row per sample with \texttt{sample\_id}, \texttt{split}, \texttt{anomaly\_score}, and \texttt{map\_path}. Each map is an unthresholded $224\times224$ float32 array. Exact equality of IDs keeps images and ground truth aligned. Across all archived residuals, the maximum absolute deviation between the GPU dual implementation and the respective frozen reference was $7.63\times10^{-6}$ for image scores and $4.18\times10^{-7}$ or less for map values. The export preserves the frozen adjusted scores and coarse maps exactly. To evaluate that export independently, run the shared evaluator from the repository root:
+\begin{verbatim}
+python -m data_tools.evaluate --run-dir outputs/cae/combined-cae16/dual \
+  --output outputs/cae/dual-evaluation-replay.json
+\end{verbatim}
+
+\newpage\section{Notebook figures}
+These plates and the figures in the main text reproduce all 22 embedded PNG outputs from the 11 executed CAE notebooks at commit \texttt{2d5812d}. The file names in the editable source identify the notebook and the zero-based cell index. Each plot preserves the notebook's scales and image selection. The linked source notebooks contain the underlying plotting code and run metadata.
+\subsection*{Bottle reconstruction checks}
+\panel{bottle-5}{.36\textheight}{Four healthy fitting images in the small overfit check. The rows show the input, reconstructed image, and RGB error.}
+\panel{bottle-9}{.36\textheight}{Healthy validation bottles from the baseline notebook. Residuals on normal boundaries motivated learning a location-specific reference.}
+\newpage\subsection*{Ranking performance of the baseline}
+\panel{bottle-16}{.36\textheight}{Bottle ROC and precision--recall curves for the recorded baseline runs. An operating threshold selects one point on a curve.}
+\panel{bottle-19}{.36\textheight}{Per-category ranking metrics for the reference CAE. Detection and localization vary substantially across categories.}
+\newpage\subsection*{Location adjustment and clipping}
+\panel{scoring-4}{.36\textheight}{Changes in image AUROC and native pixel AP after location adjustment. Object and texture rankings respond differently.}
+\panel{clipping-5}{.36\textheight}{Per-category pixel metric changes after retaining signed deviations. Removing clipping leaves image rankings unchanged.}
+\newpage\subsection*{Where adjusted scores succeed and fail}
+\panel{scoring-6}{.36\textheight}{The seven remaining missed Bottle defects at the validation threshold. A visible heatmap peak may still yield an image score below the threshold.}
+\panel{scoring-8}{.36\textheight}{Selected cross-category examples comparing raw and adjusted heatmaps. The displayed intensities use the notebook scaling.}
+\newpage\subsection*{Structural similarity and hidden-pixel prediction}
+\panel{ssim-4}{.36\textheight}{Frozen-checkpoint SSIM comparisons on the predeclared texture localization and Carpet detection outcomes.}
+\panel{inpainting-2}{.36\textheight}{Four complementary masking phases and the hidden-pixel training and validation curves. Each pixel is predicted from context once.}
+\newpage\subsection*{Changing the reconstruction objective}
+\panel{structural-3}{.36\textheight}{Clean validation L1 and training objectives in the matched structural-loss experiment. The two training objectives have different scales.}
+\panel{structural-7}{.36\textheight}{Reconstruction examples from the matched Carpet comparison. Improved texture reproduction coexists with weak image ranking.}
+\newpage\subsection*{Changing bottleneck geometry}
+\panel{spatial-3}{.36\textheight}{Validation curves for equal-size latent representations with different spatial geometry.}
+\panel{spatial-7}{.36\textheight}{Carpet reconstructions from the matched spatial comparison. Finer spatial representation can preserve abnormal color along with healthy structure.}
+\newpage\subsection*{Training with synthetic corruption}
+\panel{denoising-3}{.36\textheight}{Clean validation loss for the spatial control and denoising runs on Carpet and Tile.}
+\panel{denoising-7}{.36\textheight}{Denoising pilot examples on real defects. Synthetic corruption and real anomalies need separate evaluation.}
+\newpage\subsection*{Transfer of eight-pixel averaging}
+\panel{coarse-rgb-6}{.36\textheight}{Per-category changes in median per-image AP from coarse scoring relative to raw, stratified by native defect area.}
+\panel{coarse-rgb-8}{.36\textheight}{First defective test ID alphabetically on Carpet and Tile. Both heatmaps in a row share a display scale. White contours mark the reference defect.}

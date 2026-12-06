@@ -1,5 +1,7 @@
 # Omar’s convolutional autoencoder
 
+The [research paper (PDF)](../../docs/cae-paper/cae-paper.pdf) covers the CAE architecture, experiments, failure analysis, and all 22 notebook figures. The [LaTeX source](../../docs/cae-paper/cae-paper.tex) and its supplement compile from the same directory.
+
 The baseline learns to reconstruct healthy MVTec AD bottles. The mean absolute RGB error gives a pixel heatmap. The mean of the 502 largest pixel errors gives the image score. All model runs use the team’s saved splits and full-frame 224 × 224 preprocessing.
 
 ## Baseline results
