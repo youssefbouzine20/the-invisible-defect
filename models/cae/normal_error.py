@@ -29,8 +29,11 @@ def fit_reference(errors):
     return median, scale
 
 
-def adjust_error(error, median, scale):
-    return np.maximum(error - median, 0) / scale
+def adjust_error(error, median, scale, *, clip=True):
+    excess = error - median
+    if clip:
+        excess = np.maximum(excess, 0)
+    return excess / scale
 
 
 def top_pixels(error):
@@ -39,9 +42,19 @@ def top_pixels(error):
     return np.argpartition(pixels, -count)[-count:]
 
 
-def adjusted_prediction(error, median, scale):
-    heatmap = adjust_error(error, median, scale)
+def adjusted_prediction(error, median, scale, *, clip=True):
+    heatmap = adjust_error(error, median, scale, clip=clip)
     return float(heatmap.ravel()[top_pixels(heatmap)].mean()), heatmap
+
+
+def adjusted_prediction_torch(error, median, scale, *, clip=True):
+    """Normalize a single residual map and pool on its existing device."""
+    excess = error - median
+    if clip:
+        excess = excess.clamp_min(0)
+    heatmap = excess / scale
+    count = (heatmap.numel() + 99) // 100
+    return heatmap.flatten().topk(count).values.mean(), heatmap
 
 
 def bottle_diagnostics(root, test_ids, raw, adjusted, median, thresholds):

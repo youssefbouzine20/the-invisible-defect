@@ -18,6 +18,8 @@ The bottle follow-up uses the same frozen checkpoint and adjusts its error maps 
 
 The cross-category experiment tests the same adjustment across all 15 categories. The [transfer report](SCORING_TRANSFER.md) summarizes the results and explains how to reproduce and share both runs. The [executed notebook](cae_scoring.ipynb) includes paired image and pixel metrics, the seven remaining Bottle misses, and batch-one measurements for both scoring methods.
 
+Youssef can evaluate either frozen export directly from a checkout of `Omar-CAE`. The [raw run](../../outputs/cae/reference-cae16) and [location-adjusted run](../../outputs/cae/adjusted-cae16) include every checkpoint, score and heatmap. The [clipping ablation](CLIPPING_ABLATION.md) studies signed residuals and GPU-native scoring on the same checkpoints.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.
@@ -72,6 +74,6 @@ python -m data_tools.evaluate --run-dir outputs/cae/reference --output outputs/c
 
 ## Hand off a run
 
-Share the complete `outputs/cae/<run-id>/` folder. For bottle it contains `predictions.csv` with 42 validation and 83 test rows, `maps/` with one raw float32 map per row, `checkpoint.pt` and `run.json`. A combined run names one checkpoint per category under `checkpoints/` and includes every completed category in the CSV. The manifest records training settings, split, package versions, base Git commit and source hashes. Training history and selected epoch are stored in each checkpoint. Generated runs and the local environment are ignored by Git.
+Share the complete `outputs/cae/<run-id>/` folder. For bottle it contains `predictions.csv` with 42 validation and 83 test rows, `maps/` with one raw float32 map per row, `checkpoint.pt` and `run.json`. A combined run names one checkpoint per category under `checkpoints/` and includes every completed category in the CSV. The manifest records training settings, split, package versions, base Git commit and source hashes. Training history and selected epoch are stored in each checkpoint. Git tracks the two published team exports. Other generated runs and the local environment are ignored.
 
 The evaluator produces image and native-resolution pixel AUROC/AP per category. Bottle also includes alert counts, failure IDs and results by defect type and size at the 41st normal-validation score. Other categories currently report ranking metrics until the group confirms their alert threshold rules. Use the same evaluator and benchmark boundaries for all three methods when the group assembles the final comparison. [Team evaluation protocol](../../docs/experiment_protocol.md)

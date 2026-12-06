@@ -14,10 +14,10 @@ from data_tools.preparation import category_image_ids, prepare_image
 
 from .export import load_checkpoint
 from .model import predict, reconstruction_error
-from .normal_error import adjusted_prediction
+from .normal_error import adjusted_prediction, adjusted_prediction_torch
 
 
-def benchmark(root, checkpoint, device, reference_path=None):
+def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", clip=True):
     model, saved = load_checkpoint(checkpoint, device)
     category = saved["metadata"]["category"]
     manifest = Path("splits") / f"{category}.json"
@@ -33,13 +33,18 @@ def benchmark(root, checkpoint, device, reference_path=None):
     if reference_path is not None:
         with np.load(reference_path, allow_pickle=False) as archive:
             reference = archive["median"], archive["scale"]
+        if backend == "torch":
+            reference = tuple(torch.from_numpy(array).to(device) for array in reference)
 
     @torch.inference_mode()
     def score_on_cpu(image):
         image = image.to(device)
         if reference is not None:
-            error = reconstruction_error(image, model(image))[0].cpu().numpy()
-            return adjusted_prediction(error, *reference)
+            error = reconstruction_error(image, model(image))[0]
+            if backend == "torch":
+                score, heatmap = adjusted_prediction_torch(error, *reference, clip=clip)
+                return score.cpu(), heatmap.cpu()
+            return adjusted_prediction(error.cpu().numpy(), *reference, clip=clip)
         score, heatmap = predict(model, image)
         return score.cpu(), heatmap.cpu()
 
@@ -69,6 +74,8 @@ def benchmark(root, checkpoint, device, reference_path=None):
         "precision": "float32", "batch_size": 1, "cpu_threads": torch.get_num_threads(),
         "parameters": sum(param.numel() for param in model.parameters()),
         "scoring": "location-adjusted" if reference is not None else "raw",
+        "normalization_backend": backend if reference is not None else None,
+        "clipped": clip if reference is not None else None,
         "warmup_images": len(validation), "test_passes": 3, "measurements": len(elapsed),
         "median_ms": float(np.median(elapsed)), "p95_ms": float(np.percentile(elapsed, 95)),
         "peak_process_ram_bytes": peak_ram,
@@ -85,10 +92,15 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path("data/raw/mvtec-ad"))
     parser.add_argument("--device", choices=("cpu", "cuda"), required=True)
     parser.add_argument("--reference", type=Path, help="Fitted normal-error reference for the same checkpoint.")
+    parser.add_argument("--backend", choices=("numpy", "torch"), default="numpy")
+    parser.add_argument("--signed", action="store_true", help="Preserve negative adjusted errors.")
     args = parser.parse_args()
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA was requested but this PyTorch environment cannot access it.")
-    results = benchmark(args.root, args.checkpoint, torch.device(args.device), args.reference)
+    if args.reference is None and (args.signed or args.backend == "torch"):
+        parser.error("Adjusted scoring requires --reference.")
+    results = benchmark(args.root, args.checkpoint, torch.device(args.device), args.reference, args.backend,
+                        clip=not args.signed)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(results, stream, indent=2)
         stream.write("\n")
