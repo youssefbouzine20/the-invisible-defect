@@ -1,0 +1,1741 @@
+{
+  "exploratory": true,
+  "metrics": {
+    "raw": {
+      "image_auroc": 0.3238362760834671,
+      "image_ap": 0.6921752737053467,
+      "pixel_auroc": 0.4648618755650152,
+      "pixel_ap": 0.015816970581774357
+    },
+    "adjusted": {
+      "image_auroc": 0.31179775280898875,
+      "image_ap": 0.6868564993853539,
+      "pixel_auroc": 0.4446314760085293,
+      "pixel_ap": 0.014890134562194152
+    },
+    "ssim": {
+      "image_auroc": 0.5168539325842696,
+      "image_ap": 0.7653101103783797,
+      "pixel_auroc": 0.43190907131293316,
+      "pixel_ap": 0.01504545122887666
+    },
+    "inpainting": {
+      "image_auroc": 0.3418940609951846,
+      "image_ap": 0.7050412668640329,
+      "pixel_auroc": 0.5154165029213441,
+      "pixel_ap": 0.019871859473654455
+    },
+    "l1": {
+      "image_auroc": 0.30658105939004815,
+      "image_ap": 0.6796841839542496,
+      "pixel_auroc": 0.4675928846861601,
+      "pixel_ap": 0.016225622067327073
+    },
+    "hybrid": {
+      "image_auroc": 0.29534510433386835,
+      "image_ap": 0.6626185890845269,
+      "pixel_auroc": 0.501387302898238,
+      "pixel_ap": 0.018725099337466963
+    },
+    "spatial": {
+      "image_auroc": 0.28531300160513645,
+      "image_ap": 0.6689147755038617,
+      "pixel_auroc": 0.4768055411998811,
+      "pixel_ap": 0.016406811523133585
+    }
+  },
+  "healthy_rgb_l1": {
+    "raw": {
+      "validation": {
+        "images": 56,
+        "median_rgb_l1": 0.08292991667985916
+      },
+      "test": {
+        "images": 28,
+        "median_rgb_l1": 0.08341026306152344
+      }
+    },
+    "inpainting": {
+      "validation": {
+        "images": 56,
+        "median_rgb_l1": 0.08738267049193382
+      },
+      "test": {
+        "images": 28,
+        "median_rgb_l1": 0.08723924681544304
+      }
+    },
+    "l1": {
+      "validation": {
+        "images": 56,
+        "median_rgb_l1": 0.08057518303394318
+      },
+      "test": {
+        "images": 28,
+        "median_rgb_l1": 0.0822351835668087
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "images": 56,
+        "median_rgb_l1": 0.07634714618325233
+      },
+      "test": {
+        "images": 28,
+        "median_rgb_l1": 0.07853752002120018
+      }
+    },
+    "spatial": {
+      "validation": {
+        "images": 56,
+        "median_rgb_l1": 0.06866367161273956
+      },
+      "test": {
+        "images": 28,
+        "median_rgb_l1": 0.0708121508359909
+      }
+    }
+  },
+  "diagnosis": {
+    "samples": {
+      "good": [
+        {
+          "sample_id": "carpet/test/good/000.png",
+          "l1": 0.16581295682829003,
+          "spatial": 0.41887116416102027,
+          "raw": 0.09148226363137857,
+          "inpainting": 0.015876870589739463
+        },
+        {
+          "sample_id": "carpet/test/good/001.png",
+          "l1": 0.15029667263569993,
+          "spatial": 0.41177179387504964,
+          "raw": 0.08947506494775503,
+          "inpainting": 0.016041949452272164
+        },
+        {
+          "sample_id": "carpet/test/good/002.png",
+          "l1": 0.1320631818880452,
+          "spatial": 0.16520881432437678,
+          "raw": 0.09401375625028958,
+          "inpainting": 0.01764295856668054
+        },
+        {
+          "sample_id": "carpet/test/good/003.png",
+          "l1": 0.13555285858977584,
+          "spatial": 0.16674692981939596,
+          "raw": 0.07530149747672522,
+          "inpainting": 0.01900439901138439
+        },
+        {
+          "sample_id": "carpet/test/good/004.png",
+          "l1": 0.15028991120163387,
+          "spatial": 0.16420792343935225,
+          "raw": 0.08744982574035967,
+          "inpainting": 0.017998115156570054
+        },
+        {
+          "sample_id": "carpet/test/good/005.png",
+          "l1": 0.14459589728724273,
+          "spatial": 0.1739149255120102,
+          "raw": 0.09437627018400538,
+          "inpainting": 0.0169926368141059
+        },
+        {
+          "sample_id": "carpet/test/good/006.png",
+          "l1": 0.16481409089313986,
+          "spatial": 0.1757231074422474,
+          "raw": 0.08189131791130735,
+          "inpainting": 0.017280717100469203
+        },
+        {
+          "sample_id": "carpet/test/good/007.png",
+          "l1": 0.13132373377333284,
+          "spatial": 0.17134067147589588,
+          "raw": 0.07962725121264237,
+          "inpainting": 0.018034830990868105
+        },
+        {
+          "sample_id": "carpet/test/good/008.png",
+          "l1": 0.1507125971665033,
+          "spatial": 0.17229600826124286,
+          "raw": 0.08388541287680538,
+          "inpainting": 0.01772871926158091
+        },
+        {
+          "sample_id": "carpet/test/good/009.png",
+          "l1": 0.1362734626189774,
+          "spatial": 0.17250974826882365,
+          "raw": 0.08769211841193746,
+          "inpainting": 0.01626181603757408
+        },
+        {
+          "sample_id": "carpet/test/good/010.png",
+          "l1": 0.1648654050853706,
+          "spatial": 0.3945790946600896,
+          "raw": 0.08830549586592215,
+          "inpainting": 0.01530393895392909
+        },
+        {
+          "sample_id": "carpet/test/good/011.png",
+          "l1": 0.15690585925598766,
+          "spatial": 0.39882877140941386,
+          "raw": 0.08411307883391757,
+          "inpainting": 0.015078721793876121
+        },
+        {
+          "sample_id": "carpet/test/good/012.png",
+          "l1": 0.1527586956073934,
+          "spatial": 0.17094710247472053,
+          "raw": 0.08395784661653201,
+          "inpainting": 0.016543754884981637
+        },
+        {
+          "sample_id": "carpet/test/good/013.png",
+          "l1": 0.14800707387428583,
+          "spatial": 0.16809487536131962,
+          "raw": 0.07523950235499885,
+          "inpainting": 0.017669576699705876
+        },
+        {
+          "sample_id": "carpet/test/good/014.png",
+          "l1": 0.13487899333629147,
+          "spatial": 0.1717107191374356,
+          "raw": 0.07633361943247716,
+          "inpainting": 0.01754772560078175
+        },
+        {
+          "sample_id": "carpet/test/good/015.png",
+          "l1": 0.11968318642125608,
+          "spatial": 0.16691718143130407,
+          "raw": 0.0880917977574302,
+          "inpainting": 0.017259658591817863
+        },
+        {
+          "sample_id": "carpet/test/good/016.png",
+          "l1": 0.16456893677087434,
+          "spatial": 0.4151549826877706,
+          "raw": 0.09373149371569835,
+          "inpainting": 0.01744970239513001
+        },
+        {
+          "sample_id": "carpet/test/good/017.png",
+          "l1": 0.16727140165611734,
+          "spatial": 0.41980625394205007,
+          "raw": 0.09207730322198585,
+          "inpainting": 0.01719926911095743
+        },
+        {
+          "sample_id": "carpet/test/good/018.png",
+          "l1": 0.15659153866177983,
+          "spatial": 0.41842033620923,
+          "raw": 0.08045883671896796,
+          "inpainting": 0.015844299439651283
+        },
+        {
+          "sample_id": "carpet/test/good/019.png",
+          "l1": 0.1637376368509647,
+          "spatial": 0.42487735805250604,
+          "raw": 0.0916022892754419,
+          "inpainting": 0.014893024344186224
+        },
+        {
+          "sample_id": "carpet/test/good/020.png",
+          "l1": 0.1593652316457688,
+          "spatial": 0.4151553037176072,
+          "raw": 0.08453730886534769,
+          "inpainting": 0.01705252532745701
+        },
+        {
+          "sample_id": "carpet/test/good/021.png",
+          "l1": 0.1609159135032045,
+          "spatial": 0.4166367508646782,
+          "raw": 0.08761288232210547,
+          "inpainting": 0.01694966492896863
+        },
+        {
+          "sample_id": "carpet/test/good/022.png",
+          "l1": 0.14266741141479197,
+          "spatial": 0.4131984924165271,
+          "raw": 0.0855089903786776,
+          "inpainting": 0.01631285647181734
+        },
+        {
+          "sample_id": "carpet/test/good/023.png",
+          "l1": 0.15481811557610917,
+          "spatial": 0.4121033014540381,
+          "raw": 0.08124463865696532,
+          "inpainting": 0.015569312734273207
+        },
+        {
+          "sample_id": "carpet/test/good/024.png",
+          "l1": 0.16730209929319292,
+          "spatial": 0.4205321343107286,
+          "raw": 0.091439687457837,
+          "inpainting": 0.0151270724278604
+        },
+        {
+          "sample_id": "carpet/test/good/025.png",
+          "l1": 0.16140543671737695,
+          "spatial": 0.41981062623171983,
+          "raw": 0.0912213102864577,
+          "inpainting": 0.01655059586968922
+        },
+        {
+          "sample_id": "carpet/test/good/026.png",
+          "l1": 0.14843295499569353,
+          "spatial": 0.4193779105044738,
+          "raw": 0.0890432096119872,
+          "inpainting": 0.01633642671153218
+        },
+        {
+          "sample_id": "carpet/test/good/027.png",
+          "l1": 0.1626253711150382,
+          "spatial": 0.41247695317297167,
+          "raw": 0.09228190206084903,
+          "inpainting": 0.01648087073798949
+        }
+      ],
+      "color": [
+        {
+          "sample_id": "carpet/test/color/000.png",
+          "input": -0.16156548261642456,
+          "l1": -0.1477351188659668,
+          "spatial": -0.13909301161766052,
+          "raw": -0.11034317314624786,
+          "inpainting": -0.031714022159576416
+        },
+        {
+          "sample_id": "carpet/test/color/001.png",
+          "input": -0.11017577350139618,
+          "l1": -0.10974009335041046,
+          "spatial": -0.1097443699836731,
+          "raw": -0.08839648962020874,
+          "inpainting": -0.0037095248699188232
+        },
+        {
+          "sample_id": "carpet/test/color/002.png",
+          "input": -0.10487955808639526,
+          "l1": -0.08917891979217529,
+          "spatial": -0.11146071553230286,
+          "raw": -0.0894918441772461,
+          "inpainting": -0.0021499991416931152
+        },
+        {
+          "sample_id": "carpet/test/color/003.png",
+          "input": -0.12252646684646606,
+          "l1": -0.10562388598918915,
+          "spatial": -0.12134383618831635,
+          "raw": -0.08939525485038757,
+          "inpainting": 0.011387109756469727
+        },
+        {
+          "sample_id": "carpet/test/color/004.png",
+          "input": -0.13215558230876923,
+          "l1": -0.12877489626407623,
+          "spatial": -0.12408797442913055,
+          "raw": -0.10110007226467133,
+          "inpainting": -0.042730480432510376
+        },
+        {
+          "sample_id": "carpet/test/color/005.png",
+          "input": -0.10618165135383606,
+          "l1": -0.08284184336662292,
+          "spatial": -0.10115382075309753,
+          "raw": -0.08804360032081604,
+          "inpainting": -0.014316082000732422
+        },
+        {
+          "sample_id": "carpet/test/color/006.png",
+          "input": -0.10041174292564392,
+          "l1": -0.09963268041610718,
+          "spatial": -0.09526452422142029,
+          "raw": -0.08453559875488281,
+          "inpainting": -0.005210757255554199
+        },
+        {
+          "sample_id": "carpet/test/color/007.png",
+          "input": -0.12263518571853638,
+          "l1": -0.11872370541095734,
+          "spatial": -0.1099342554807663,
+          "raw": -0.0899403989315033,
+          "inpainting": -0.03149142861366272
+        },
+        {
+          "sample_id": "carpet/test/color/008.png",
+          "input": -0.18335705995559692,
+          "l1": -0.1558132916688919,
+          "spatial": -0.15141531825065613,
+          "raw": -0.1294373720884323,
+          "inpainting": -0.05563679337501526
+        },
+        {
+          "sample_id": "carpet/test/color/009.png",
+          "input": -0.1210000067949295,
+          "l1": -0.10521633923053741,
+          "spatial": -0.11818541586399078,
+          "raw": -0.08882448077201843,
+          "inpainting": 0.013432025909423828
+        },
+        {
+          "sample_id": "carpet/test/color/010.png",
+          "input": -0.11862681806087494,
+          "l1": -0.1130056381225586,
+          "spatial": -0.1052185446023941,
+          "raw": -0.08810396492481232,
+          "inpainting": -0.02468171715736389
+        },
+        {
+          "sample_id": "carpet/test/color/011.png",
+          "input": -0.07946905493736267,
+          "l1": -0.046341150999069214,
+          "spatial": -0.05244597792625427,
+          "raw": -0.03298097848892212,
+          "inpainting": 0.004195809364318848
+        },
+        {
+          "sample_id": "carpet/test/color/012.png",
+          "input": -0.0695539116859436,
+          "l1": -0.057921379804611206,
+          "spatial": -0.050093233585357666,
+          "raw": -0.0548957884311676,
+          "inpainting": -0.0013290643692016602
+        },
+        {
+          "sample_id": "carpet/test/color/013.png",
+          "input": -0.09198087453842163,
+          "l1": -0.0662488043308258,
+          "spatial": -0.09127521514892578,
+          "raw": -0.061132609844207764,
+          "inpainting": -0.0017371177673339844
+        },
+        {
+          "sample_id": "carpet/test/color/014.png",
+          "input": -0.09628266096115112,
+          "l1": -0.07563170790672302,
+          "spatial": -0.08486515283584595,
+          "raw": -0.04695144295692444,
+          "inpainting": -0.004743307828903198
+        },
+        {
+          "sample_id": "carpet/test/color/015.png",
+          "input": -0.1086740493774414,
+          "l1": -0.092204749584198,
+          "spatial": -0.09153962135314941,
+          "raw": -0.07673871517181396,
+          "inpainting": 0.014188975095748901
+        },
+        {
+          "sample_id": "carpet/test/color/016.png",
+          "input": -0.1271131932735443,
+          "l1": -0.0591682493686676,
+          "spatial": -0.11573046445846558,
+          "raw": -0.0621982216835022,
+          "inpainting": -0.0011872351169586182
+        },
+        {
+          "sample_id": "carpet/test/color/017.png",
+          "input": -0.08147573471069336,
+          "l1": -0.04305073618888855,
+          "spatial": -0.07415667176246643,
+          "raw": -0.03641501069068909,
+          "inpainting": 0.0004375576972961426
+        },
+        {
+          "sample_id": "carpet/test/color/018.png",
+          "input": -0.1475338339805603,
+          "l1": -0.07678890228271484,
+          "spatial": -0.13568970561027527,
+          "raw": -0.09472241997718811,
+          "inpainting": -0.0072869062423706055
+        }
+      ]
+    },
+    "summary": {
+      "raw": {
+        "median_healthy_gradient_ratio": 0.08765250036702146,
+        "median_color_contrast_ratio": 0.7295995481727704,
+        "color_direction_retained": 19
+      },
+      "inpainting": {
+        "median_healthy_gradient_ratio": 0.016750130399328926,
+        "median_color_contrast_ratio": 0.05279802770557641,
+        "color_direction_retained": 14
+      },
+      "l1": {
+        "median_healthy_gradient_ratio": 0.15378840559175128,
+        "median_color_contrast_ratio": 0.8497807049623548,
+        "color_direction_retained": 19
+      },
+      "spatial": {
+        "median_healthy_gradient_ratio": 0.4053002826422317,
+        "median_color_contrast_ratio": 0.9104520268751065,
+        "color_direction_retained": 19
+      }
+    }
+  },
+  "validation_gradient_alignment": {
+    "l1": {
+      "images": 56,
+      "samples": [
+        {
+          "sample_id": "carpet/train/good/203.png",
+          "horizontal": {
+            "cosine": 0.09687679347641169,
+            "gradient_mae": 0.07664702069394158
+          },
+          "vertical": {
+            "cosine": 0.38553911876593133,
+            "gradient_mae": 0.06511557596109604
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/005.png",
+          "horizontal": {
+            "cosine": 0.07895906113918001,
+            "gradient_mae": 0.07388028514749678
+          },
+          "vertical": {
+            "cosine": 0.4044992970451557,
+            "gradient_mae": 0.06253081033688047
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/205.png",
+          "horizontal": {
+            "cosine": 0.08252520445400936,
+            "gradient_mae": 0.07816799140722037
+          },
+          "vertical": {
+            "cosine": 0.38907739421304793,
+            "gradient_mae": 0.06289204634955149
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/252.png",
+          "horizontal": {
+            "cosine": 0.10441119948798634,
+            "gradient_mae": 0.07916342227845213
+          },
+          "vertical": {
+            "cosine": 0.3924356876568562,
+            "gradient_mae": 0.06257922571810122
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/243.png",
+          "horizontal": {
+            "cosine": 0.1000073139409878,
+            "gradient_mae": 0.07594891593110603
+          },
+          "vertical": {
+            "cosine": 0.3805728977593792,
+            "gradient_mae": 0.06371639401308067
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/194.png",
+          "horizontal": {
+            "cosine": 0.10869758378022965,
+            "gradient_mae": 0.0793394912823302
+          },
+          "vertical": {
+            "cosine": 0.41470391750739494,
+            "gradient_mae": 0.06602466964591855
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/082.png",
+          "horizontal": {
+            "cosine": 0.08942320108753793,
+            "gradient_mae": 0.07746514057388167
+          },
+          "vertical": {
+            "cosine": 0.3947678605070091,
+            "gradient_mae": 0.06191770192537001
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/009.png",
+          "horizontal": {
+            "cosine": 0.08221863442787918,
+            "gradient_mae": 0.07494830149785718
+          },
+          "vertical": {
+            "cosine": 0.4059846008683381,
+            "gradient_mae": 0.06062278414477031
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/006.png",
+          "horizontal": {
+            "cosine": 0.08997781243632884,
+            "gradient_mae": 0.07440249439382207
+          },
+          "vertical": {
+            "cosine": 0.4162977625640717,
+            "gradient_mae": 0.06080110904535137
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/048.png",
+          "horizontal": {
+            "cosine": 0.08006323529826169,
+            "gradient_mae": 0.07591398698316552
+          },
+          "vertical": {
+            "cosine": 0.41905319291696824,
+            "gradient_mae": 0.06336801616508198
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/244.png",
+          "horizontal": {
+            "cosine": 0.07566258171513944,
+            "gradient_mae": 0.07691677929009202
+          },
+          "vertical": {
+            "cosine": 0.36804400916057917,
+            "gradient_mae": 0.06159177979964706
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/113.png",
+          "horizontal": {
+            "cosine": 0.07772797754531895,
+            "gradient_mae": 0.07620161375818015
+          },
+          "vertical": {
+            "cosine": 0.39867680399222294,
+            "gradient_mae": 0.0635178673641226
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/251.png",
+          "horizontal": {
+            "cosine": 0.10275206011328307,
+            "gradient_mae": 0.07501233327820994
+          },
+          "vertical": {
+            "cosine": 0.3790205251618978,
+            "gradient_mae": 0.061731428879935844
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/148.png",
+          "horizontal": {
+            "cosine": 0.08401427237895653,
+            "gradient_mae": 0.07342112153093763
+          },
+          "vertical": {
+            "cosine": 0.3581537742343391,
+            "gradient_mae": 0.0633583556828468
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/089.png",
+          "horizontal": {
+            "cosine": 0.06613669246172223,
+            "gradient_mae": 0.07529358301500064
+          },
+          "vertical": {
+            "cosine": 0.40705003673795964,
+            "gradient_mae": 0.06224954697753325
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/124.png",
+          "horizontal": {
+            "cosine": 0.0970488571944518,
+            "gradient_mae": 0.0727205186551399
+          },
+          "vertical": {
+            "cosine": 0.38548621798119975,
+            "gradient_mae": 0.061503619596977824
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/133.png",
+          "horizontal": {
+            "cosine": 0.07910519576907867,
+            "gradient_mae": 0.07355329164433305
+          },
+          "vertical": {
+            "cosine": 0.4135624514008346,
+            "gradient_mae": 0.062160588191560055
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/231.png",
+          "horizontal": {
+            "cosine": 0.08135161488491235,
+            "gradient_mae": 0.07925075915184276
+          },
+          "vertical": {
+            "cosine": 0.37566328267201954,
+            "gradient_mae": 0.0672303209017255
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/139.png",
+          "horizontal": {
+            "cosine": 0.08006682857905138,
+            "gradient_mae": 0.07603702753561126
+          },
+          "vertical": {
+            "cosine": 0.37897768683936633,
+            "gradient_mae": 0.06349835559590926
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/138.png",
+          "horizontal": {
+            "cosine": 0.08267759738083753,
+            "gradient_mae": 0.07530668499790444
+          },
+          "vertical": {
+            "cosine": 0.3919353041736857,
+            "gradient_mae": 0.06462688865420492
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/104.png",
+          "horizontal": {
+            "cosine": 0.09545421253341042,
+            "gradient_mae": 0.07613226635300638
+          },
+          "vertical": {
+            "cosine": 0.3929666062210282,
+            "gradient_mae": 0.06218058652659755
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/110.png",
+          "horizontal": {
+            "cosine": 0.09176102110639066,
+            "gradient_mae": 0.07389114483860414
+          },
+          "vertical": {
+            "cosine": 0.3849755682621873,
+            "gradient_mae": 0.061847963490850144
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/061.png",
+          "horizontal": {
+            "cosine": 0.09155721042039885,
+            "gradient_mae": 0.07679505999273231
+          },
+          "vertical": {
+            "cosine": 0.4194802512881048,
+            "gradient_mae": 0.06183320243816848
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/050.png",
+          "horizontal": {
+            "cosine": 0.08473032605145464,
+            "gradient_mae": 0.07669461050886003
+          },
+          "vertical": {
+            "cosine": 0.3795881689321064,
+            "gradient_mae": 0.061946077184592926
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/073.png",
+          "horizontal": {
+            "cosine": 0.07361962661721833,
+            "gradient_mae": 0.07744469540949395
+          },
+          "vertical": {
+            "cosine": 0.40159214373268465,
+            "gradient_mae": 0.05990621557753766
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/131.png",
+          "horizontal": {
+            "cosine": 0.08101641779972711,
+            "gradient_mae": 0.07437169724003836
+          },
+          "vertical": {
+            "cosine": 0.3921964970517426,
+            "gradient_mae": 0.06315680831556807
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/219.png",
+          "horizontal": {
+            "cosine": 0.083414980283981,
+            "gradient_mae": 0.07957817907103071
+          },
+          "vertical": {
+            "cosine": 0.41318930296145095,
+            "gradient_mae": 0.06367213546005902
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/273.png",
+          "horizontal": {
+            "cosine": 0.09880751895391522,
+            "gradient_mae": 0.07547315761981722
+          },
+          "vertical": {
+            "cosine": 0.3962506079134214,
+            "gradient_mae": 0.06300679806192504
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/275.png",
+          "horizontal": {
+            "cosine": 0.09089574369316142,
+            "gradient_mae": 0.07402307917883
+          },
+          "vertical": {
+            "cosine": 0.38146025823261576,
+            "gradient_mae": 0.06240918631940848
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/078.png",
+          "horizontal": {
+            "cosine": 0.07740115565057336,
+            "gradient_mae": 0.07656573627013638
+          },
+          "vertical": {
+            "cosine": 0.4096656604935308,
+            "gradient_mae": 0.06199229110240938
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/210.png",
+          "horizontal": {
+            "cosine": 0.0862198721200832,
+            "gradient_mae": 0.08195513510677233
+          },
+          "vertical": {
+            "cosine": 0.41631633481028746,
+            "gradient_mae": 0.06760096287796027
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/223.png",
+          "horizontal": {
+            "cosine": 0.07059283050082032,
+            "gradient_mae": 0.07943989593675768
+          },
+          "vertical": {
+            "cosine": 0.40571126955721526,
+            "gradient_mae": 0.06630603556246593
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/248.png",
+          "horizontal": {
+            "cosine": 0.06019166974534415,
+            "gradient_mae": 0.08700382890592018
+          },
+          "vertical": {
+            "cosine": 0.39658851905624765,
+            "gradient_mae": 0.07334543723469239
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/213.png",
+          "horizontal": {
+            "cosine": 0.0867914252512205,
+            "gradient_mae": 0.08082034299662208
+          },
+          "vertical": {
+            "cosine": 0.4093272499682816,
+            "gradient_mae": 0.06581890477098647
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/272.png",
+          "horizontal": {
+            "cosine": 0.0832504578704578,
+            "gradient_mae": 0.07886617360327344
+          },
+          "vertical": {
+            "cosine": 0.38111890589793584,
+            "gradient_mae": 0.06458752814615903
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/204.png",
+          "horizontal": {
+            "cosine": 0.06147328573876654,
+            "gradient_mae": 0.07793689963593561
+          },
+          "vertical": {
+            "cosine": 0.38166067291754163,
+            "gradient_mae": 0.06362310785501113
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/156.png",
+          "horizontal": {
+            "cosine": 0.07273952060415628,
+            "gradient_mae": 0.07282995519323937
+          },
+          "vertical": {
+            "cosine": 0.42380811702707233,
+            "gradient_mae": 0.06103807354115026
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/166.png",
+          "horizontal": {
+            "cosine": 0.07345847290165557,
+            "gradient_mae": 0.07445830886257991
+          },
+          "vertical": {
+            "cosine": 0.4067845209313747,
+            "gradient_mae": 0.06166399915504961
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/161.png",
+          "horizontal": {
+            "cosine": 0.08967733469313285,
+            "gradient_mae": 0.07208005525484981
+          },
+          "vertical": {
+            "cosine": 0.3879211649070402,
+            "gradient_mae": 0.05997094297307275
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/034.png",
+          "horizontal": {
+            "cosine": 0.08619125384189069,
+            "gradient_mae": 0.08917775778151601
+          },
+          "vertical": {
+            "cosine": 0.4265940035996751,
+            "gradient_mae": 0.070921928338335
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/198.png",
+          "horizontal": {
+            "cosine": 0.07745107409027036,
+            "gradient_mae": 0.07689773452555919
+          },
+          "vertical": {
+            "cosine": 0.39726859964177436,
+            "gradient_mae": 0.06415042063936682
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/065.png",
+          "horizontal": {
+            "cosine": 0.08823175439770564,
+            "gradient_mae": 0.08636253151379684
+          },
+          "vertical": {
+            "cosine": 0.2699396595158147,
+            "gradient_mae": 0.0730583248517774
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/042.png",
+          "horizontal": {
+            "cosine": 0.07999672641500692,
+            "gradient_mae": 0.07515765739816233
+          },
+          "vertical": {
+            "cosine": 0.36631655350075587,
+            "gradient_mae": 0.06173856637928656
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/225.png",
+          "horizontal": {
+            "cosine": 0.06301853917763572,
+            "gradient_mae": 0.07900110493623816
+          },
+          "vertical": {
+            "cosine": 0.40766500089785696,
+            "gradient_mae": 0.06366514482824484
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/084.png",
+          "horizontal": {
+            "cosine": 0.08922799255539257,
+            "gradient_mae": 0.07753737744025667
+          },
+          "vertical": {
+            "cosine": 0.37018653840565974,
+            "gradient_mae": 0.06340101072217688
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/032.png",
+          "horizontal": {
+            "cosine": 0.09520128550739212,
+            "gradient_mae": 0.07496014701404567
+          },
+          "vertical": {
+            "cosine": 0.4155212495768816,
+            "gradient_mae": 0.06031697004371842
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/222.png",
+          "horizontal": {
+            "cosine": 0.06711372777347731,
+            "gradient_mae": 0.07731776679670126
+          },
+          "vertical": {
+            "cosine": 0.4058509777829028,
+            "gradient_mae": 0.0655099575996169
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/249.png",
+          "horizontal": {
+            "cosine": 0.10074254167591822,
+            "gradient_mae": 0.07889209749534473
+          },
+          "vertical": {
+            "cosine": 0.4001485688281882,
+            "gradient_mae": 0.06244149174050615
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/233.png",
+          "horizontal": {
+            "cosine": 0.08561113620714038,
+            "gradient_mae": 0.07638938232219515
+          },
+          "vertical": {
+            "cosine": 0.4092869111660965,
+            "gradient_mae": 0.06418881043367675
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/241.png",
+          "horizontal": {
+            "cosine": 0.11817424201695301,
+            "gradient_mae": 0.08275466514049293
+          },
+          "vertical": {
+            "cosine": 0.3937188694225055,
+            "gradient_mae": 0.0627679753508745
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/215.png",
+          "horizontal": {
+            "cosine": 0.08337602801963057,
+            "gradient_mae": 0.07795234149285221
+          },
+          "vertical": {
+            "cosine": 0.3922282387880803,
+            "gradient_mae": 0.06471380517314786
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/265.png",
+          "horizontal": {
+            "cosine": 0.09947296536296753,
+            "gradient_mae": 0.0761893385553507
+          },
+          "vertical": {
+            "cosine": 0.3969472792054241,
+            "gradient_mae": 0.06341527841915422
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/129.png",
+          "horizontal": {
+            "cosine": 0.09841508561324541,
+            "gradient_mae": 0.08584790217639258
+          },
+          "vertical": {
+            "cosine": 0.40175368857823635,
+            "gradient_mae": 0.06874769417388664
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/045.png",
+          "horizontal": {
+            "cosine": 0.10462395460425399,
+            "gradient_mae": 0.07702211422132563
+          },
+          "vertical": {
+            "cosine": 0.4136820584827826,
+            "gradient_mae": 0.0631881407123479
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/004.png",
+          "horizontal": {
+            "cosine": 0.09123053408588329,
+            "gradient_mae": 0.07549989373380799
+          },
+          "vertical": {
+            "cosine": 0.42382760255156304,
+            "gradient_mae": 0.0619158665565569
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/100.png",
+          "horizontal": {
+            "cosine": 0.09470806959438133,
+            "gradient_mae": 0.07355474542569669
+          },
+          "vertical": {
+            "cosine": 0.41089211260003355,
+            "gradient_mae": 0.05968002643341331
+          }
+        }
+      ],
+      "median": {
+        "horizontal": {
+          "cosine": 0.08517073112929752,
+          "gradient_mae": 0.07660637848203898
+        },
+        "vertical": {
+          "cosine": 0.39710793942359923,
+          "gradient_mae": 0.06308180318874655
+        }
+      }
+    },
+    "spatial": {
+      "images": 56,
+      "samples": [
+        {
+          "sample_id": "carpet/train/good/203.png",
+          "horizontal": {
+            "cosine": 0.09120089420939075,
+            "gradient_mae": 0.07673115317586243
+          },
+          "vertical": {
+            "cosine": 0.7095045281492581,
+            "gradient_mae": 0.05119272731344995
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/005.png",
+          "horizontal": {
+            "cosine": 0.10697822577977359,
+            "gradient_mae": 0.07367210305385775
+          },
+          "vertical": {
+            "cosine": 0.6887289188698349,
+            "gradient_mae": 0.051275997686937864
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/205.png",
+          "horizontal": {
+            "cosine": 0.0916079754301892,
+            "gradient_mae": 0.07813851081800195
+          },
+          "vertical": {
+            "cosine": 0.689750168418857,
+            "gradient_mae": 0.051027189561957585
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/252.png",
+          "horizontal": {
+            "cosine": 0.09982666490402681,
+            "gradient_mae": 0.07919965151145723
+          },
+          "vertical": {
+            "cosine": 0.6786623666519632,
+            "gradient_mae": 0.05176169117140028
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/243.png",
+          "horizontal": {
+            "cosine": 0.09686923750505602,
+            "gradient_mae": 0.07593398773500797
+          },
+          "vertical": {
+            "cosine": 0.6921837196018861,
+            "gradient_mae": 0.05120413841334846
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/194.png",
+          "horizontal": {
+            "cosine": 0.09518186231114456,
+            "gradient_mae": 0.07954765107026655
+          },
+          "vertical": {
+            "cosine": 0.7109641383369636,
+            "gradient_mae": 0.052945536791008684
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/082.png",
+          "horizontal": {
+            "cosine": 0.08802864265598233,
+            "gradient_mae": 0.07750242761352774
+          },
+          "vertical": {
+            "cosine": 0.6931651337411963,
+            "gradient_mae": 0.05010935785514371
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/009.png",
+          "horizontal": {
+            "cosine": 0.09393781088366296,
+            "gradient_mae": 0.07484315129409828
+          },
+          "vertical": {
+            "cosine": 0.7004917434926909,
+            "gradient_mae": 0.048992232255132113
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/006.png",
+          "horizontal": {
+            "cosine": 0.09119356539278525,
+            "gradient_mae": 0.07436442560383649
+          },
+          "vertical": {
+            "cosine": 0.6954786036483945,
+            "gradient_mae": 0.04980044389960358
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/048.png",
+          "horizontal": {
+            "cosine": 0.08541809593586157,
+            "gradient_mae": 0.07588291957192067
+          },
+          "vertical": {
+            "cosine": 0.7173533384396795,
+            "gradient_mae": 0.050506282479798784
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/244.png",
+          "horizontal": {
+            "cosine": 0.10190029890302352,
+            "gradient_mae": 0.0766980099027307
+          },
+          "vertical": {
+            "cosine": 0.6890543193890261,
+            "gradient_mae": 0.04945871154808531
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/113.png",
+          "horizontal": {
+            "cosine": 0.09088530592575199,
+            "gradient_mae": 0.07611990880842408
+          },
+          "vertical": {
+            "cosine": 0.7097484631529378,
+            "gradient_mae": 0.050446130539623324
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/251.png",
+          "horizontal": {
+            "cosine": 0.09875052311299785,
+            "gradient_mae": 0.07508604480563193
+          },
+          "vertical": {
+            "cosine": 0.6933090939848165,
+            "gradient_mae": 0.04967549709297324
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/148.png",
+          "horizontal": {
+            "cosine": 0.09858280204537458,
+            "gradient_mae": 0.07325797887685459
+          },
+          "vertical": {
+            "cosine": 0.7029042316965147,
+            "gradient_mae": 0.049408201844585185
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/089.png",
+          "horizontal": {
+            "cosine": 0.08603520078748637,
+            "gradient_mae": 0.07513198039765717
+          },
+          "vertical": {
+            "cosine": 0.7076967532328411,
+            "gradient_mae": 0.049604579562658596
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/124.png",
+          "horizontal": {
+            "cosine": 0.09313015243868235,
+            "gradient_mae": 0.07274630457534154
+          },
+          "vertical": {
+            "cosine": 0.7034294218011435,
+            "gradient_mae": 0.048985668639416766
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/133.png",
+          "horizontal": {
+            "cosine": 0.08663217702280428,
+            "gradient_mae": 0.0735148103110621
+          },
+          "vertical": {
+            "cosine": 0.7108028611436612,
+            "gradient_mae": 0.04988830641429921
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/231.png",
+          "horizontal": {
+            "cosine": 0.10742392748549526,
+            "gradient_mae": 0.0790744385263518
+          },
+          "vertical": {
+            "cosine": 0.7000461194673421,
+            "gradient_mae": 0.05263042670928981
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/139.png",
+          "horizontal": {
+            "cosine": 0.09570529082365174,
+            "gradient_mae": 0.07589488767684874
+          },
+          "vertical": {
+            "cosine": 0.6992365540483088,
+            "gradient_mae": 0.05060134013009401
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/138.png",
+          "horizontal": {
+            "cosine": 0.08993838490137977,
+            "gradient_mae": 0.0751716281062546
+          },
+          "vertical": {
+            "cosine": 0.7062144514913815,
+            "gradient_mae": 0.05128827874846844
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/104.png",
+          "horizontal": {
+            "cosine": 0.08630177199423497,
+            "gradient_mae": 0.07623697993343172
+          },
+          "vertical": {
+            "cosine": 0.7118940774526591,
+            "gradient_mae": 0.04934294386957769
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/110.png",
+          "horizontal": {
+            "cosine": 0.09081906501138128,
+            "gradient_mae": 0.07397053398179201
+          },
+          "vertical": {
+            "cosine": 0.7067054615262441,
+            "gradient_mae": 0.04880058847093518
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/061.png",
+          "horizontal": {
+            "cosine": 0.0857307586922693,
+            "gradient_mae": 0.07683841994018542
+          },
+          "vertical": {
+            "cosine": 0.704237681089803,
+            "gradient_mae": 0.050199005554326576
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/050.png",
+          "horizontal": {
+            "cosine": 0.08959761031794455,
+            "gradient_mae": 0.0766931383688772
+          },
+          "vertical": {
+            "cosine": 0.7091612311342039,
+            "gradient_mae": 0.04903266891869337
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/073.png",
+          "horizontal": {
+            "cosine": 0.11047987788365513,
+            "gradient_mae": 0.07721869455302023
+          },
+          "vertical": {
+            "cosine": 0.686152360621046,
+            "gradient_mae": 0.049161209710673795
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/131.png",
+          "horizontal": {
+            "cosine": 0.08619946807694379,
+            "gradient_mae": 0.07429903984030448
+          },
+          "vertical": {
+            "cosine": 0.715327465447739,
+            "gradient_mae": 0.049398720569356944
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/219.png",
+          "horizontal": {
+            "cosine": 0.07636525954857808,
+            "gradient_mae": 0.07969596222272338
+          },
+          "vertical": {
+            "cosine": 0.7027012585932215,
+            "gradient_mae": 0.05153802468912955
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/273.png",
+          "horizontal": {
+            "cosine": 0.09023175236888317,
+            "gradient_mae": 0.07555436751882409
+          },
+          "vertical": {
+            "cosine": 0.693720547007287,
+            "gradient_mae": 0.05095370748756879
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/275.png",
+          "horizontal": {
+            "cosine": 0.10178577212584766,
+            "gradient_mae": 0.0739539069231057
+          },
+          "vertical": {
+            "cosine": 0.6868382426342994,
+            "gradient_mae": 0.05073823257829312
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/078.png",
+          "horizontal": {
+            "cosine": 0.09327689415613126,
+            "gradient_mae": 0.07644800632225937
+          },
+          "vertical": {
+            "cosine": 0.7041097080987955,
+            "gradient_mae": 0.049888376554592766
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/210.png",
+          "horizontal": {
+            "cosine": 0.08392171341925059,
+            "gradient_mae": 0.0819721952940455
+          },
+          "vertical": {
+            "cosine": 0.7001668931856653,
+            "gradient_mae": 0.054722214364621706
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/223.png",
+          "horizontal": {
+            "cosine": 0.0839769475632805,
+            "gradient_mae": 0.07941817079676992
+          },
+          "vertical": {
+            "cosine": 0.7039670395159267,
+            "gradient_mae": 0.05340890693320182
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/248.png",
+          "horizontal": {
+            "cosine": 0.09215605815072038,
+            "gradient_mae": 0.0868248308616699
+          },
+          "vertical": {
+            "cosine": 0.7051778869974913,
+            "gradient_mae": 0.058546088819829346
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/213.png",
+          "horizontal": {
+            "cosine": 0.0900305593488174,
+            "gradient_mae": 0.08080958891034519
+          },
+          "vertical": {
+            "cosine": 0.6986165790537088,
+            "gradient_mae": 0.05343322624035177
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/272.png",
+          "horizontal": {
+            "cosine": 0.10324075794734072,
+            "gradient_mae": 0.0786577949290763
+          },
+          "vertical": {
+            "cosine": 0.6801931548484964,
+            "gradient_mae": 0.05236036275811183
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/204.png",
+          "horizontal": {
+            "cosine": 0.09072873142338495,
+            "gradient_mae": 0.07778066379505764
+          },
+          "vertical": {
+            "cosine": 0.7031382183612541,
+            "gradient_mae": 0.050554976346555515
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/156.png",
+          "horizontal": {
+            "cosine": 0.07990618578445102,
+            "gradient_mae": 0.07278942488049983
+          },
+          "vertical": {
+            "cosine": 0.7136444822384557,
+            "gradient_mae": 0.04878631084442446
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/166.png",
+          "horizontal": {
+            "cosine": 0.08553221457852213,
+            "gradient_mae": 0.07438284072117332
+          },
+          "vertical": {
+            "cosine": 0.6939213158005509,
+            "gradient_mae": 0.05032369925649672
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/161.png",
+          "horizontal": {
+            "cosine": 0.08733351149782846,
+            "gradient_mae": 0.07209537361464924
+          },
+          "vertical": {
+            "cosine": 0.7069095515560821,
+            "gradient_mae": 0.04780280786141246
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/034.png",
+          "horizontal": {
+            "cosine": 0.10247171797167072,
+            "gradient_mae": 0.08915108126406594
+          },
+          "vertical": {
+            "cosine": 0.6906825117813101,
+            "gradient_mae": 0.05830616390680806
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/198.png",
+          "horizontal": {
+            "cosine": 0.0867286284603291,
+            "gradient_mae": 0.07683347716701609
+          },
+          "vertical": {
+            "cosine": 0.7008499298575778,
+            "gradient_mae": 0.05112910208836422
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/065.png",
+          "horizontal": {
+            "cosine": 0.11135580257901789,
+            "gradient_mae": 0.0862026678129226
+          },
+          "vertical": {
+            "cosine": 0.6849028726969947,
+            "gradient_mae": 0.05723698162828727
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/042.png",
+          "horizontal": {
+            "cosine": 0.10679181766378143,
+            "gradient_mae": 0.0749530552311385
+          },
+          "vertical": {
+            "cosine": 0.6977880479649358,
+            "gradient_mae": 0.04895927957981028
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/225.png",
+          "horizontal": {
+            "cosine": 0.09081381498051237,
+            "gradient_mae": 0.07878933939931147
+          },
+          "vertical": {
+            "cosine": 0.6995965474133256,
+            "gradient_mae": 0.05156697202495258
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/084.png",
+          "horizontal": {
+            "cosine": 0.09858620630185229,
+            "gradient_mae": 0.07748491400356611
+          },
+          "vertical": {
+            "cosine": 0.6891109874414207,
+            "gradient_mae": 0.05103696713120838
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/032.png",
+          "horizontal": {
+            "cosine": 0.10844439832380776,
+            "gradient_mae": 0.07482994499153149
+          },
+          "vertical": {
+            "cosine": 0.6935449487574127,
+            "gradient_mae": 0.04944394453438231
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/222.png",
+          "horizontal": {
+            "cosine": 0.09701836731639187,
+            "gradient_mae": 0.07714262805068112
+          },
+          "vertical": {
+            "cosine": 0.7115740947993658,
+            "gradient_mae": 0.0521162230840234
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/249.png",
+          "horizontal": {
+            "cosine": 0.08484247677488993,
+            "gradient_mae": 0.07905086918291322
+          },
+          "vertical": {
+            "cosine": 0.6903600725680229,
+            "gradient_mae": 0.05109861919330443
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/233.png",
+          "horizontal": {
+            "cosine": 0.09757852100805314,
+            "gradient_mae": 0.07636576611521317
+          },
+          "vertical": {
+            "cosine": 0.708005879082352,
+            "gradient_mae": 0.05160674541720199
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/241.png",
+          "horizontal": {
+            "cosine": 0.11049251246911565,
+            "gradient_mae": 0.08287256586325827
+          },
+          "vertical": {
+            "cosine": 0.6680272292963415,
+            "gradient_mae": 0.052452219183493694
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/215.png",
+          "horizontal": {
+            "cosine": 0.08546463400652024,
+            "gradient_mae": 0.07795130416785015
+          },
+          "vertical": {
+            "cosine": 0.7002265469267481,
+            "gradient_mae": 0.051780941903125995
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/265.png",
+          "horizontal": {
+            "cosine": 0.10423533221681477,
+            "gradient_mae": 0.07613538135043575
+          },
+          "vertical": {
+            "cosine": 0.7017330159509125,
+            "gradient_mae": 0.050719975545704475
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/129.png",
+          "horizontal": {
+            "cosine": 0.11261282846458201,
+            "gradient_mae": 0.08572462859970026
+          },
+          "vertical": {
+            "cosine": 0.6987784382518156,
+            "gradient_mae": 0.05484195366389843
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/045.png",
+          "horizontal": {
+            "cosine": 0.08884177544584576,
+            "gradient_mae": 0.07712620901983584
+          },
+          "vertical": {
+            "cosine": 0.6983246276977273,
+            "gradient_mae": 0.05164356399167424
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/004.png",
+          "horizontal": {
+            "cosine": 0.10203660530874568,
+            "gradient_mae": 0.07543012857114562
+          },
+          "vertical": {
+            "cosine": 0.6975485649731687,
+            "gradient_mae": 0.05085012909330622
+          }
+        },
+        {
+          "sample_id": "carpet/train/good/100.png",
+          "horizontal": {
+            "cosine": 0.09322676977124658,
+            "gradient_mae": 0.0735958331153087
+          },
+          "vertical": {
+            "cosine": 0.7105926792402263,
+            "gradient_mae": 0.04776027730106074
+          }
+        }
+      ],
+      "median": {
+        "horizontal": {
+          "cosine": 0.0918820167904548,
+          "gradient_mae": 0.07657057234556829
+        },
+        "vertical": {
+          "cosine": 0.7001967200562067,
+          "gradient_mae": 0.050794180835799674
+        }
+      }
+    }
+  }
+}

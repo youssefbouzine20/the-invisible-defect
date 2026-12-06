@@ -1,0 +1,212 @@
+[
+  {
+    "category": "bottle",
+    "clipped": true,
+    "images": 125,
+    "max_abs_score_difference": 7.62939453125e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "bottle",
+    "clipped": false,
+    "images": 125,
+    "max_abs_score_difference": 7.62939453125e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "cable",
+    "clipped": true,
+    "images": 195,
+    "max_abs_score_difference": 2.86102294921875e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "cable",
+    "clipped": false,
+    "images": 195,
+    "max_abs_score_difference": 2.86102294921875e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "capsule",
+    "clipped": true,
+    "images": 176,
+    "max_abs_score_difference": 2.86102294921875e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "capsule",
+    "clipped": false,
+    "images": 176,
+    "max_abs_score_difference": 2.86102294921875e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "carpet",
+    "clipped": true,
+    "images": 173,
+    "max_abs_score_difference": 4.76837158203125e-07,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "carpet",
+    "clipped": false,
+    "images": 173,
+    "max_abs_score_difference": 4.76837158203125e-07,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "grid",
+    "clipped": true,
+    "images": 131,
+    "max_abs_score_difference": 1.430511474609375e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "grid",
+    "clipped": false,
+    "images": 131,
+    "max_abs_score_difference": 1.430511474609375e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "hazelnut",
+    "clipped": true,
+    "images": 188,
+    "max_abs_score_difference": 3.814697265625e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "hazelnut",
+    "clipped": false,
+    "images": 188,
+    "max_abs_score_difference": 3.814697265625e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "leather",
+    "clipped": true,
+    "images": 173,
+    "max_abs_score_difference": 9.5367431640625e-07,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "leather",
+    "clipped": false,
+    "images": 173,
+    "max_abs_score_difference": 9.5367431640625e-07,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "metal_nut",
+    "clipped": true,
+    "images": 159,
+    "max_abs_score_difference": 1.9073486328125e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "metal_nut",
+    "clipped": false,
+    "images": 159,
+    "max_abs_score_difference": 1.9073486328125e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "pill",
+    "clipped": true,
+    "images": 220,
+    "max_abs_score_difference": 3.814697265625e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "pill",
+    "clipped": false,
+    "images": 220,
+    "max_abs_score_difference": 1.9073486328125e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "screw",
+    "clipped": true,
+    "images": 224,
+    "max_abs_score_difference": 3.814697265625e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "screw",
+    "clipped": false,
+    "images": 224,
+    "max_abs_score_difference": 3.814697265625e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "tile",
+    "clipped": true,
+    "images": 163,
+    "max_abs_score_difference": 9.5367431640625e-07,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "tile",
+    "clipped": false,
+    "images": 163,
+    "max_abs_score_difference": 9.5367431640625e-07,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "toothbrush",
+    "clipped": true,
+    "images": 54,
+    "max_abs_score_difference": 1.9073486328125e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "toothbrush",
+    "clipped": false,
+    "images": 54,
+    "max_abs_score_difference": 1.9073486328125e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "transistor",
+    "clipped": true,
+    "images": 143,
+    "max_abs_score_difference": 3.814697265625e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "transistor",
+    "clipped": false,
+    "images": 143,
+    "max_abs_score_difference": 3.814697265625e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "wood",
+    "clipped": true,
+    "images": 128,
+    "max_abs_score_difference": 1.430511474609375e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "wood",
+    "clipped": false,
+    "images": 128,
+    "max_abs_score_difference": 1.9073486328125e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "zipper",
+    "clipped": true,
+    "images": 199,
+    "max_abs_score_difference": 3.814697265625e-06,
+    "max_abs_pixel_difference": 0.0
+  },
+  {
+    "category": "zipper",
+    "clipped": false,
+    "images": 199,
+    "max_abs_score_difference": 2.86102294921875e-06,
+    "max_abs_pixel_difference": 0.0
+  }
+]

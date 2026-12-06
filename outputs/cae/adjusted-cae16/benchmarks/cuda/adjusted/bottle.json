@@ -1,0 +1,19 @@
+{
+  "category": "bottle",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision": "float32",
+  "batch_size": 1,
+  "cpu_threads": 8,
+  "parameters": 279987,
+  "scoring": "location-adjusted",
+  "warmup_images": 10,
+  "test_passes": 3,
+  "measurements": 249,
+  "median_ms": 6.943200000023353,
+  "p95_ms": 9.244860000580957,
+  "peak_process_ram_bytes": 1124528128,
+  "peak_allocated_gpu_bytes": 11456512,
+  "timing_scope": "prepared image in CPU memory to score and map in CPU memory",
+  "ram_scope": "fresh process including prepared test inputs"
+}

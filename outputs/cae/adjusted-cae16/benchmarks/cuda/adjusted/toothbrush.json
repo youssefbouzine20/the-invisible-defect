@@ -1,0 +1,19 @@
+{
+  "category": "toothbrush",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "precision": "float32",
+  "batch_size": 1,
+  "cpu_threads": 8,
+  "parameters": 279987,
+  "scoring": "location-adjusted",
+  "warmup_images": 10,
+  "test_passes": 3,
+  "measurements": 126,
+  "median_ms": 2.2236499999053194,
+  "p95_ms": 7.889274999570262,
+  "peak_process_ram_bytes": 1101361152,
+  "peak_allocated_gpu_bytes": 11456512,
+  "timing_scope": "prepared image in CPU memory to score and map in CPU memory",
+  "ram_scope": "fresh process including prepared test inputs"
+}

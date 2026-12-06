@@ -1,0 +1,584 @@
+{
+  "model": "CAE with coarse RGB residual scoring",
+  "exploratory": true,
+  "git_commit": "58a12ab95c0ead0c17482e2a7a6c02b08ea7ffbf",
+  "scoring_sha256": {
+    "coarse_transfer.py": "4ea5b2ef9f5da1cea025751eeb59b03c8918825ba5c33e994c61b822d77517ab",
+    "coarse_scoring.py": "d4326e9d2a54f85b57e281971beb69747dd5631653039af9539dbcc9fb72a0d5"
+  },
+  "sources": {
+    "reference-cae16": {
+      "run.json": "410db7d36279c535ace2640f31e7503953e2f8aba51c30e198297202b7d3b70d",
+      "predictions.csv": "c1a845fbe6940bb3ec90b0cd50f3c10d4067c92b3d8683142ca49fe11181c06a"
+    },
+    "adjusted-cae16": {
+      "run.json": "13d0e9f6cc3ce3c50d0c3523736f7d850640e47a6a57c55c055b6ed0efb8fa4d",
+      "predictions.csv": "449997d1e65e5cdbaf0e8e095c312f5b23d0bbf383a0fba4fa4a8a938aa3c9c9"
+    }
+  },
+  "versions": {
+    "torch": "2.15.0+cu132",
+    "numpy": "2.3.3"
+  },
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "scoring_tf32": false,
+  "categories": {
+    "bottle": {
+      "method": "CAE",
+      "category": "bottle",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "2af6b1f025e071668c13947ff0caa73e283b14efac9a3e58111b8b53326acb3b",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 43,
+      "selection_window": 55,
+      "training_seconds": 30.312338600168005,
+      "checkpoint": "checkpoints/bottle.pt",
+      "checkpoint_sha256": "179ecbbc64b0574937e6a6768731f6e7e576c25a2fa998ceb72c02389eb058cd"
+    },
+    "hazelnut": {
+      "method": "CAE",
+      "category": "hazelnut",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "e83f0671f28b2933a616e67b07e7fb0a796d400357474460593fc8ec93eaa1c0",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 90,
+      "selection_window": 100,
+      "training_seconds": 106.12804009998217,
+      "checkpoint": "checkpoints/hazelnut.pt",
+      "checkpoint_sha256": "956d7b11a5759f9325f0e3231a5ff05e1c1bef4e7f1b8e40db99481f634425dd"
+    },
+    "tile": {
+      "method": "CAE",
+      "category": "tile",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "0d3b4e0633be88e87881e172a58c5aa43c44cb4a8d19cf515b3ad856a7369a19",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 98,
+      "selection_window": 100,
+      "training_seconds": 60.47293270006776,
+      "checkpoint": "checkpoints/tile.pt",
+      "checkpoint_sha256": "d797d9cada945dda29a172fbcd158aa3fd231a98ab8f784bf57892a46c2f7b10"
+    },
+    "cable": {
+      "method": "CAE",
+      "category": "cable",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "e1582a6ecde6e13dcb24d67b30f19967439f4d0d3746b1dd61fd95ab024c0ff9",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 100,
+      "selection_window": 100,
+      "training_seconds": 59.610041399952024,
+      "checkpoint": "checkpoints/cable.pt",
+      "checkpoint_sha256": "51a6005fa9c8710ee7bbd5ce4126cee28b46628ed7b5f05f912bd818aa32401e"
+    },
+    "capsule": {
+      "method": "CAE",
+      "category": "capsule",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "c3367603474888a276ba256cf03733effc04785d9f287d5f7c826c6d83e980e6",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 50,
+      "selection_window": 62,
+      "training_seconds": 36.28050039988011,
+      "checkpoint": "checkpoints/capsule.pt",
+      "checkpoint_sha256": "c4f2c801a830480ea53e0a2b945242cd0ce56ce0ecee83b677051543bccbf1a2"
+    },
+    "carpet": {
+      "method": "CAE",
+      "category": "carpet",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "448b84d1fac1d15594913baa592d6fca8a682a9bbb047a98ffdaf8850ce8e530",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 99,
+      "selection_window": 100,
+      "training_seconds": 74.56272359983996,
+      "checkpoint": "checkpoints/carpet.pt",
+      "checkpoint_sha256": "cd3f8ec79993856aebe848155868eeea580786a4b7fac777cad37f5d3a153761"
+    },
+    "grid": {
+      "method": "CAE",
+      "category": "grid",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "0bd721dda749fcd34eebbeaba338a0aa4472c2f7343cb283ec53eca29eb712b8",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 100,
+      "selection_window": 100,
+      "training_seconds": 70.2313417000696,
+      "checkpoint": "checkpoints/grid.pt",
+      "checkpoint_sha256": "f9b6495f03d481af72e7ca0f5231734efdbe97f28d5733d39177326649b3ea99"
+    },
+    "leather": {
+      "method": "CAE",
+      "category": "leather",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "d252324e797a671ec0c7e6ec7136e44b9a9eaaff26b01ef04904013813906d2f",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 94,
+      "selection_window": 100,
+      "training_seconds": 65.11154989991337,
+      "checkpoint": "checkpoints/leather.pt",
+      "checkpoint_sha256": "14d2428a4532cfa8287631a01d56f0ccb95eb64a0c228af47f811660620be744"
+    },
+    "metal_nut": {
+      "method": "CAE",
+      "category": "metal_nut",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "d81a3981dbe9317c5f418733fd3e7b3f638c173067c25f96772f493e8d4c2821",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 98,
+      "selection_window": 100,
+      "training_seconds": 58.482377300038934,
+      "checkpoint": "checkpoints/metal_nut.pt",
+      "checkpoint_sha256": "de880a97703104ead351f1d3b9809f0e68b00bb9f7282af668da710f6098d9f4"
+    },
+    "pill": {
+      "method": "CAE",
+      "category": "pill",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "8fa96e7f06dda3bdd56a8b3caf372c2e7667ac2ef17ce7daa7678fa52d95fc7b",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 86,
+      "selection_window": 98,
+      "training_seconds": 69.33836710010655,
+      "checkpoint": "checkpoints/pill.pt",
+      "checkpoint_sha256": "88cd401807b83c345ab221234a502c6a93a9f320523c0d6d90f4a4785792ef9a"
+    },
+    "screw": {
+      "method": "CAE",
+      "category": "screw",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "97bd55a072d84beb637ae3011da4801fb72c6048e12d49b10ddfe867bc59dd74",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 59,
+      "selection_window": 71,
+      "training_seconds": 60.76327070011757,
+      "checkpoint": "checkpoints/screw.pt",
+      "checkpoint_sha256": "0a7aaf5642b4be70b9a0042220df7b5a5d0720c54e33c8856b0b8c492fe34066"
+    },
+    "toothbrush": {
+      "method": "CAE",
+      "category": "toothbrush",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "4a5610b653e266e218684e56430e9086319035e5dd18a1c280ddaeeef21a8356",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 4,
+      "selection_window": 16,
+      "training_seconds": 2.7762813000008464,
+      "checkpoint": "checkpoints/toothbrush.pt",
+      "checkpoint_sha256": "777947aea13651c6388c37c15699b668ba13c456aa659d3e9d627d7b63210293"
+    },
+    "transistor": {
+      "method": "CAE",
+      "category": "transistor",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "d40ace66af06824d11a4a6b8505be2391b830c455d80cac9b117830f40d20253",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 98,
+      "selection_window": 100,
+      "training_seconds": 55.453388900030404,
+      "checkpoint": "checkpoints/transistor.pt",
+      "checkpoint_sha256": "70e866b2c4a188aaa2013157761647d60e760d4f3f7e60d4d74674eeb1fd284d"
+    },
+    "wood": {
+      "method": "CAE",
+      "category": "wood",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "dd9859df8f72009e3a751a8da2e25405a8abf87bd6c091c43c4012ebd0ada3bb",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 100,
+      "selection_window": 100,
+      "training_seconds": 65.28583860001527,
+      "checkpoint": "checkpoints/wood.pt",
+      "checkpoint_sha256": "87f3338f0aacb80ee5a9d7316f387b4ab556bea2eabca6540585fd1984d2ad78"
+    },
+    "zipper": {
+      "method": "CAE",
+      "category": "zipper",
+      "settings": {
+        "seed": 42,
+        "epochs": 100,
+        "batch_size": 16,
+        "learning_rate": 0.001,
+        "patience": 12
+      },
+      "seed": 42,
+      "loss": "mean absolute error",
+      "split_version": 1,
+      "split_sha256": "01ce410ae21309b6807e6ccd71c24aeb386201f4c0f69c35d1a62b48cdd2b844",
+      "git_commit": "78c85543e319e29c2d3bdf903049c5a3f42f8dc7",
+      "source_sha256": {
+        "train.py": "408a9c40ca97f5611dbce69f6243384fcedfdf392c2ca08f176e18cc508663b4",
+        "model.py": "dd179a8a79d5b5c06346408436bac7141a00c6eae91659ded93821e338ba6f1c",
+        "preparation.py": "6bc0a302eca757023d1c1bd5ae1ea351179838610fb6da2b1904318ab250ef38"
+      },
+      "versions": {
+        "python": "3.13.13",
+        "torch": "2.15.0+cu132",
+        "numpy": "2.3.3",
+        "Pillow": "12.3.0"
+      },
+      "device": "cuda",
+      "cpu_threads": 8,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "architecture": "4 stride-2 convolutions; 16x14x14 bottleneck; bilinear decoder",
+      "score_rule": "eight-pixel RGB averaging, mean of top 502",
+      "best_epoch": 28,
+      "selection_window": 40,
+      "training_seconds": 25.8668067001272,
+      "checkpoint": "checkpoints/zipper.pt",
+      "checkpoint_sha256": "a5da7ca5bc8b486dcd095837033c58ae9945a917b119723bba6fc8dbe05bc52a"
+    }
+  },
+  "prediction_count": 2451
+}

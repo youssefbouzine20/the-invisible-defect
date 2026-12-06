@@ -1,0 +1,778 @@
+{
+  "bottle": {
+    "validation_count": 42,
+    "test_count": 83,
+    "image_auroc": 0.665079365079365,
+    "image_ap": 0.8906971913405306,
+    "pixel_auroc": 0.7408255057171549,
+    "pixel_ap": 0.13542422862072168,
+    "alerts": {
+      "threshold": 0.2458256036043167,
+      "true_positives": 33,
+      "false_positives": 5,
+      "false_negatives": 30,
+      "true_negatives": 15,
+      "precision": 0.868421052631579,
+      "recall": 0.5238095238095238,
+      "f1": 0.6534653465346535
+    },
+    "failure_examples": {
+      "false_alarms": [
+        "bottle/test/good/002.png",
+        "bottle/test/good/005.png",
+        "bottle/test/good/008.png",
+        "bottle/test/good/014.png",
+        "bottle/test/good/019.png"
+      ],
+      "missed_defects": [
+        "bottle/test/broken_large/000.png",
+        "bottle/test/broken_large/002.png",
+        "bottle/test/broken_large/003.png",
+        "bottle/test/broken_large/005.png",
+        "bottle/test/broken_large/007.png",
+        "bottle/test/broken_large/009.png",
+        "bottle/test/broken_large/010.png",
+        "bottle/test/broken_large/013.png",
+        "bottle/test/broken_large/019.png",
+        "bottle/test/broken_small/005.png",
+        "bottle/test/broken_small/008.png",
+        "bottle/test/broken_small/013.png",
+        "bottle/test/broken_small/015.png",
+        "bottle/test/broken_small/016.png",
+        "bottle/test/broken_small/019.png",
+        "bottle/test/contamination/000.png",
+        "bottle/test/contamination/001.png",
+        "bottle/test/contamination/002.png",
+        "bottle/test/contamination/003.png",
+        "bottle/test/contamination/004.png",
+        "bottle/test/contamination/006.png",
+        "bottle/test/contamination/008.png",
+        "bottle/test/contamination/009.png",
+        "bottle/test/contamination/010.png",
+        "bottle/test/contamination/011.png",
+        "bottle/test/contamination/012.png",
+        "bottle/test/contamination/014.png",
+        "bottle/test/contamination/015.png",
+        "bottle/test/contamination/019.png",
+        "bottle/test/contamination/020.png"
+      ]
+    },
+    "by_defect": {
+      "broken_large": {
+        "total": 20,
+        "detected": 11
+      },
+      "broken_small": {
+        "total": 22,
+        "detected": 16
+      },
+      "contamination": {
+        "total": 21,
+        "detected": 6
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": 0,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 3,
+        "detected": 2,
+        "median_pixel_ap": 0.10177489927155232
+      },
+      ">=1%": {
+        "total": 60,
+        "detected": 31,
+        "median_pixel_ap": 0.21065150628650484
+      }
+    }
+  },
+  "cable": {
+    "validation_count": 45,
+    "test_count": 150,
+    "image_auroc": 0.5314842578710645,
+    "image_ap": 0.6965344613175283,
+    "pixel_auroc": 0.5454165048914574,
+    "pixel_ap": 0.04207083369694844,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "bent_wire": {
+        "total": 13,
+        "detected": null
+      },
+      "cable_swap": {
+        "total": 12,
+        "detected": null
+      },
+      "combined": {
+        "total": 11,
+        "detected": null
+      },
+      "cut_inner_insulation": {
+        "total": 14,
+        "detected": null
+      },
+      "cut_outer_insulation": {
+        "total": 10,
+        "detected": null
+      },
+      "missing_cable": {
+        "total": 12,
+        "detected": null
+      },
+      "missing_wire": {
+        "total": 10,
+        "detected": null
+      },
+      "poke_insulation": {
+        "total": 10,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 7,
+        "detected": null,
+        "median_pixel_ap": 0.04101500488119706
+      },
+      ">=1%": {
+        "total": 85,
+        "detected": null,
+        "median_pixel_ap": 0.06901287481592991
+      }
+    }
+  },
+  "capsule": {
+    "validation_count": 44,
+    "test_count": 132,
+    "image_auroc": 0.5620263262863981,
+    "image_ap": 0.8629966556853178,
+    "pixel_auroc": 0.8530995887466873,
+    "pixel_ap": 0.081444622334102,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "crack": {
+        "total": 23,
+        "detected": null
+      },
+      "faulty_imprint": {
+        "total": 22,
+        "detected": null
+      },
+      "poke": {
+        "total": 21,
+        "detected": null
+      },
+      "scratch": {
+        "total": 23,
+        "detected": null
+      },
+      "squeeze": {
+        "total": 20,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 7,
+        "detected": null,
+        "median_pixel_ap": 0.01114996088847232
+      },
+      "0.1%-<1%": {
+        "total": 78,
+        "detected": null,
+        "median_pixel_ap": 0.028269548241848783
+      },
+      ">=1%": {
+        "total": 24,
+        "detected": null,
+        "median_pixel_ap": 0.21169899767886335
+      }
+    }
+  },
+  "carpet": {
+    "validation_count": 56,
+    "test_count": 117,
+    "image_auroc": 0.3238362760834671,
+    "image_ap": 0.6921752737053467,
+    "pixel_auroc": 0.4648618755650152,
+    "pixel_ap": 0.015816970581774357,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "color": {
+        "total": 19,
+        "detected": null
+      },
+      "cut": {
+        "total": 17,
+        "detected": null
+      },
+      "hole": {
+        "total": 17,
+        "detected": null
+      },
+      "metal_contamination": {
+        "total": 17,
+        "detected": null
+      },
+      "thread": {
+        "total": 19,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 37,
+        "detected": null,
+        "median_pixel_ap": 0.005365933122077816
+      },
+      ">=1%": {
+        "total": 52,
+        "detected": null,
+        "median_pixel_ap": 0.03373887419678244
+      }
+    }
+  },
+  "grid": {
+    "validation_count": 53,
+    "test_count": 78,
+    "image_auroc": 0.8446115288220551,
+    "image_ap": 0.9338291388075386,
+    "pixel_auroc": 0.7437592535796791,
+    "pixel_ap": 0.05142159771272807,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "bent": {
+        "total": 12,
+        "detected": null
+      },
+      "broken": {
+        "total": 12,
+        "detected": null
+      },
+      "glue": {
+        "total": 11,
+        "detected": null
+      },
+      "metal_contamination": {
+        "total": 11,
+        "detected": null
+      },
+      "thread": {
+        "total": 11,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 39,
+        "detected": null,
+        "median_pixel_ap": 0.03376231844981572
+      },
+      ">=1%": {
+        "total": 18,
+        "detected": null,
+        "median_pixel_ap": 0.10975933759062362
+      }
+    }
+  },
+  "hazelnut": {
+    "validation_count": 78,
+    "test_count": 110,
+    "image_auroc": 0.9446428571428571,
+    "image_ap": 0.9696731634557607,
+    "pixel_auroc": 0.958937783525388,
+    "pixel_ap": 0.5827739100609522,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "crack": {
+        "total": 18,
+        "detected": null
+      },
+      "cut": {
+        "total": 17,
+        "detected": null
+      },
+      "hole": {
+        "total": 18,
+        "detected": null
+      },
+      "print": {
+        "total": 17,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 18,
+        "detected": null,
+        "median_pixel_ap": 0.5579577335814827
+      },
+      ">=1%": {
+        "total": 52,
+        "detected": null,
+        "median_pixel_ap": 0.71363153493524
+      }
+    }
+  },
+  "leather": {
+    "validation_count": 49,
+    "test_count": 124,
+    "image_auroc": 0.7364130434782608,
+    "image_ap": 0.9108766464086457,
+    "pixel_auroc": 0.8522969379735977,
+    "pixel_ap": 0.2816270823450334,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "color": {
+        "total": 19,
+        "detected": null
+      },
+      "cut": {
+        "total": 19,
+        "detected": null
+      },
+      "fold": {
+        "total": 17,
+        "detected": null
+      },
+      "glue": {
+        "total": 19,
+        "detected": null
+      },
+      "poke": {
+        "total": 18,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 2,
+        "detected": null,
+        "median_pixel_ap": 0.22118334148813526
+      },
+      "0.1%-<1%": {
+        "total": 68,
+        "detected": null,
+        "median_pixel_ap": 0.24342437718883547
+      },
+      ">=1%": {
+        "total": 22,
+        "detected": null,
+        "median_pixel_ap": 0.41571555869610155
+      }
+    }
+  },
+  "metal_nut": {
+    "validation_count": 44,
+    "test_count": 115,
+    "image_auroc": 0.37878787878787884,
+    "image_ap": 0.7217365653566669,
+    "pixel_auroc": 0.8013987686396549,
+    "pixel_ap": 0.26853896456494286,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "bent": {
+        "total": 25,
+        "detected": null
+      },
+      "color": {
+        "total": 22,
+        "detected": null
+      },
+      "flip": {
+        "total": 23,
+        "detected": null
+      },
+      "scratch": {
+        "total": 23,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 7,
+        "detected": null,
+        "median_pixel_ap": 0.04399283705299471
+      },
+      ">=1%": {
+        "total": 86,
+        "detected": null,
+        "median_pixel_ap": 0.09143282207088849
+      }
+    }
+  },
+  "pill": {
+    "validation_count": 53,
+    "test_count": 167,
+    "image_auroc": 0.7154937261320241,
+    "image_ap": 0.934533450357029,
+    "pixel_auroc": 0.8879141836001482,
+    "pixel_ap": 0.19399662435024917,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "color": {
+        "total": 25,
+        "detected": null
+      },
+      "combined": {
+        "total": 17,
+        "detected": null
+      },
+      "contamination": {
+        "total": 21,
+        "detected": null
+      },
+      "crack": {
+        "total": 26,
+        "detected": null
+      },
+      "faulty_imprint": {
+        "total": 19,
+        "detected": null
+      },
+      "pill_type": {
+        "total": 9,
+        "detected": null
+      },
+      "scratch": {
+        "total": 24,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 7,
+        "detected": null,
+        "median_pixel_ap": 0.5935281560249561
+      },
+      "0.1%-<1%": {
+        "total": 61,
+        "detected": null,
+        "median_pixel_ap": 0.09366420759927571
+      },
+      ">=1%": {
+        "total": 73,
+        "detected": null,
+        "median_pixel_ap": 0.18732239854171404
+      }
+    }
+  },
+  "screw": {
+    "validation_count": 64,
+    "test_count": 160,
+    "image_auroc": 0.9493748718999795,
+    "image_ap": 0.9830251719237606,
+    "pixel_auroc": 0.9312960153938934,
+    "pixel_ap": 0.04610409458878301,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "manipulated_front": {
+        "total": 24,
+        "detected": null
+      },
+      "scratch_head": {
+        "total": 24,
+        "detected": null
+      },
+      "scratch_neck": {
+        "total": 25,
+        "detected": null
+      },
+      "thread_side": {
+        "total": 23,
+        "detected": null
+      },
+      "thread_top": {
+        "total": 23,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 1,
+        "detected": null,
+        "median_pixel_ap": 0.04531944742943359
+      },
+      "0.1%-<1%": {
+        "total": 117,
+        "detected": null,
+        "median_pixel_ap": 0.05740985391293427
+      },
+      ">=1%": {
+        "total": 1,
+        "detected": null,
+        "median_pixel_ap": 0.14754778073570957
+      }
+    }
+  },
+  "tile": {
+    "validation_count": 46,
+    "test_count": 117,
+    "image_auroc": 0.5764790764790766,
+    "image_ap": 0.8204661201194413,
+    "pixel_auroc": 0.48870293076147675,
+    "pixel_ap": 0.07073212005781523,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "crack": {
+        "total": 17,
+        "detected": null
+      },
+      "glue_strip": {
+        "total": 18,
+        "detected": null
+      },
+      "gray_stroke": {
+        "total": 16,
+        "detected": null
+      },
+      "oil": {
+        "total": 18,
+        "detected": null
+      },
+      "rough": {
+        "total": 15,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 2,
+        "detected": null,
+        "median_pixel_ap": 0.21300875238451006
+      },
+      ">=1%": {
+        "total": 82,
+        "detected": null,
+        "median_pixel_ap": 0.12137371120925862
+      }
+    }
+  },
+  "toothbrush": {
+    "validation_count": 12,
+    "test_count": 42,
+    "image_auroc": 0.2833333333333333,
+    "image_ap": 0.5958351816805482,
+    "pixel_auroc": 0.834390066739764,
+    "pixel_ap": 0.04014091345379918,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "defective": {
+        "total": 30,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 15,
+        "detected": null,
+        "median_pixel_ap": 0.008869355931902863
+      },
+      ">=1%": {
+        "total": 15,
+        "detected": null,
+        "median_pixel_ap": 0.08019707133892141
+      }
+    }
+  },
+  "transistor": {
+    "validation_count": 43,
+    "test_count": 100,
+    "image_auroc": 0.4425,
+    "image_ap": 0.4458888034859756,
+    "pixel_auroc": 0.6486543365973274,
+    "pixel_ap": 0.09562108209953318,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "bent_lead": {
+        "total": 10,
+        "detected": null
+      },
+      "cut_lead": {
+        "total": 10,
+        "detected": null
+      },
+      "damaged_case": {
+        "total": 10,
+        "detected": null
+      },
+      "misplaced": {
+        "total": 10,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 6,
+        "detected": null,
+        "median_pixel_ap": 0.05899512439407499
+      },
+      ">=1%": {
+        "total": 34,
+        "detected": null,
+        "median_pixel_ap": 0.10526572362901614
+      }
+    }
+  },
+  "wood": {
+    "validation_count": 49,
+    "test_count": 79,
+    "image_auroc": 0.9403508771929826,
+    "image_ap": 0.981225593201524,
+    "pixel_auroc": 0.6655810663256526,
+    "pixel_ap": 0.10938802670169313,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "color": {
+        "total": 8,
+        "detected": null
+      },
+      "combined": {
+        "total": 11,
+        "detected": null
+      },
+      "hole": {
+        "total": 10,
+        "detected": null
+      },
+      "liquid": {
+        "total": 10,
+        "detected": null
+      },
+      "scratch": {
+        "total": 21,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 8,
+        "detected": null,
+        "median_pixel_ap": 0.1834730768282884
+      },
+      ">=1%": {
+        "total": 52,
+        "detected": null,
+        "median_pixel_ap": 0.1265235583561854
+      }
+    }
+  },
+  "zipper": {
+    "validation_count": 48,
+    "test_count": 151,
+    "image_auroc": 0.573529411764706,
+    "image_ap": 0.8515352253411466,
+    "pixel_auroc": 0.7696346449169086,
+    "pixel_ap": 0.08069583434963604,
+    "alerts": null,
+    "failure_examples": null,
+    "by_defect": {
+      "broken_teeth": {
+        "total": 19,
+        "detected": null
+      },
+      "combined": {
+        "total": 16,
+        "detected": null
+      },
+      "fabric_border": {
+        "total": 17,
+        "detected": null
+      },
+      "fabric_interior": {
+        "total": 16,
+        "detected": null
+      },
+      "rough": {
+        "total": 17,
+        "detected": null
+      },
+      "split_teeth": {
+        "total": 18,
+        "detected": null
+      },
+      "squeezed_teeth": {
+        "total": 16,
+        "detected": null
+      }
+    },
+    "by_size": {
+      "<0.1%": {
+        "total": 0,
+        "detected": null,
+        "median_pixel_ap": null
+      },
+      "0.1%-<1%": {
+        "total": 16,
+        "detected": null,
+        "median_pixel_ap": 0.06721178299358854
+      },
+      ">=1%": {
+        "total": 103,
+        "detected": null,
+        "median_pixel_ap": 0.10567955209902608
+      }
+    }
+  }
+}
