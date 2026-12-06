@@ -36,3 +36,15 @@ class StructuralErrorTests(unittest.TestCase):
         score, heatmap = StructuralError(x.device)(x, x)
         self.assertEqual(score.item(), 0)
         self.assertEqual(int(heatmap.count_nonzero()), 0)
+
+    def test_training_map_matches_scoring_and_has_finite_gradients(self):
+        generator = torch.Generator().manual_seed(42)
+        image = torch.rand(2, 3, 16, 20, generator=generator)
+        reconstruction = torch.rand(image.shape, generator=generator).requires_grad_()
+        scorer = StructuralError(image.device)
+        training_map = scorer.heatmap(image, reconstruction)
+        _, scoring_map = scorer(image, reconstruction)
+        torch.testing.assert_close(training_map, scoring_map)
+        training_map.mean().backward()
+        self.assertTrue(torch.isfinite(reconstruction.grad).all())
+        self.assertGreater(reconstruction.grad.abs().sum().item(), 0)

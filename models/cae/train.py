@@ -39,7 +39,8 @@ def load_split(root, category, split):
     return ids, images
 
 
-def fit(train_images, validation_images, settings, device, on_epoch=None, minimum_epochs=1, *, objective=None):
+def fit(train_images, validation_images, settings, device, on_epoch=None, minimum_epochs=1, *,
+        objective=None, train_loss_key="train_l1"):
     """Fit on train_images and retain weights with the lowest validation L1."""
     if min(settings.epochs, settings.patience, settings.batch_size) < 1:
         raise ValueError("Epochs, patience and batch size must be positive.")
@@ -76,7 +77,7 @@ def fit(train_images, validation_images, settings, device, on_epoch=None, minimu
         validation_loss = validation_error / len(validation_images)
         if not all(map(math.isfinite, (train_loss, validation_loss))):
             raise ValueError(f"Non-finite reconstruction loss at epoch {epoch}")
-        history.append({"epoch": epoch, "train_l1": train_loss, "validation_l1": validation_loss})
+        history.append({"epoch": epoch, train_loss_key: train_loss, "validation_l1": validation_loss})
         if validation_loss < best_loss:
             best_loss = validation_loss
             best_epoch = epoch

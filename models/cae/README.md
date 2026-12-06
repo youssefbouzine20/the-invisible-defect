@@ -24,6 +24,8 @@ The [SSIM experiment](SSIM_EXPERIMENT.md) diagnoses Carpet's ranking failures an
 
 The [Carpet inpainting pilot](INPAINTING_PILOT.md) tests masked training with the existing CAE architecture and measures defect copying, healthy reconstruction, detection, localization, and inference latency. The [executed notebook](cae_inpainting.ipynb) includes training curves and reconstruction examples.
 
+The [Carpet structural loss pilot](STRUCTURAL_LOSS_PILOT.md) compares matched L1 and L1 + SSIM training with the same RGB scoring rule. The [executed notebook](cae_structural.ipynb) includes validation curves, detection and localization metrics, paired reconstruction crops, and commands to retrain both models.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.

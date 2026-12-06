@@ -37,7 +37,7 @@ class StructuralError:
         self.c1 = (CONFIG["k1"] * CONFIG["data_range"]) ** 2
         self.c2 = (CONFIG["k2"] * CONFIG["data_range"]) ** 2
 
-    def __call__(self, image, reconstruction):
+    def heatmap(self, image, reconstruction):
         moments = torch.cat((image, reconstruction, image.square(), reconstruction.square(), image * reconstruction), dim=1)
         r = self.radius
         # The local variances subtract nearly equal moments on flat regions.
@@ -50,7 +50,10 @@ class StructuralError:
         covariance = mean_xy - mean_x * mean_y
         luminance = (2 * mean_x * mean_y + self.c1) / (mean_x.square() + mean_y.square() + self.c1)
         structure = (2 * covariance + self.c2) / (variance_x + variance_y + self.c2)
-        heatmap = (1 - (luminance * structure).clamp(-1, 1)).mean(dim=1)
+        return (1 - (luminance * structure).clamp(-1, 1)).mean(dim=1)
+
+    def __call__(self, image, reconstruction):
+        heatmap = self.heatmap(image, reconstruction)
         flat = heatmap.flatten(1)
         count = (flat.shape[1] + 99) // 100
         return flat.topk(count, dim=1).values.mean(dim=1), heatmap
