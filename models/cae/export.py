@@ -13,6 +13,7 @@ import torch
 
 from data_tools.preparation import category_image_ids, prepare_image
 
+from .inpainting import from_metadata
 from .model import BottleCAE, predict
 
 
@@ -52,13 +53,14 @@ def export_many(root, checkpoints, run_dir, device):
                 manifest = Path("splits") / f"{category}.json"
                 if hashlib.sha256(manifest.read_bytes()).hexdigest() != metadata["split_sha256"]:
                     raise ValueError(f"The {category} split manifest has changed since training.")
-                count += _export_category(root, bundle, writer, model, category, manifest, device)
+                masked = from_metadata(metadata, device)
+                count += _export_category(root, bundle, writer, model, category, manifest, device, masked)
                 path = Path("checkpoint.pt") if len(checkpoints) == 1 else Path("checkpoints") / f"{category}.pt"
                 (bundle / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(checkpoint, bundle / path)
                 categories[category] = {**metadata, "checkpoint": path.as_posix()}
 
-        commits = sorted({entry["git_commit"] for entry in categories.values()})
+        commits = sorted({entry["git_commit"] for entry in categories.values() if entry.get("git_commit")})
         run = {
             "model": "CAE", "git_commit": commits[0] if len(commits) == 1 else None,
             "versions": {"torch": str(torch.__version__), "numpy": np.__version__},
@@ -70,12 +72,14 @@ def export_many(root, checkpoints, run_dir, device):
     return count
 
 
-def _export_category(root, bundle, writer, model, category, manifest, device):
+@torch.inference_mode()
+def _export_category(root, bundle, writer, model, category, manifest, device, masked=None):
     count = 0
+    score_image = predict if masked is None else masked.score
     for split in ("validation", "test"):
         for sample_id in category_image_ids(root, manifest, category, split):
             image = torch.from_numpy(prepare_image(root / sample_id)).unsqueeze(0)
-            scores, maps = predict(model, image.to(device))
+            scores, maps = score_image(model, image.to(device))
             score = scores.item()
             heatmap = maps[0].cpu().numpy()
             if heatmap.shape != (224, 224) or heatmap.dtype != np.float32:

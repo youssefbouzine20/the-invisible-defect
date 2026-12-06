@@ -13,6 +13,7 @@ import torch
 from data_tools.preparation import category_image_ids, prepare_image
 
 from .export import load_checkpoint
+from .inpainting import from_metadata
 from .model import predict, reconstruction_error
 from .normal_error import adjusted_prediction, adjusted_prediction_torch
 from .ssim_scoring import StructuralError
@@ -32,6 +33,9 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
         torch.cuda.reset_peak_memory_stats(device)
 
     reference = None
+    masked = from_metadata(saved["metadata"], device)
+    if masked is not None and (use_ssim or reference_path is not None):
+        raise ValueError("The masked-inpainting benchmark uses its checkpoint's raw RGB score.")
     structural_error = StructuralError(device) if use_ssim else None
     if reference_path is not None:
         with np.load(reference_path, allow_pickle=False) as archive:
@@ -51,7 +55,8 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
                 score, heatmap = adjusted_prediction_torch(error, *reference, clip=clip)
                 return score.cpu(), heatmap.cpu()
             return adjusted_prediction(error.cpu().numpy(), *reference, clip=clip)
-        score, heatmap = predict(model, image)
+        score_image = predict if masked is None else masked.score
+        score, heatmap = score_image(model, image)
         return score.cpu(), heatmap.cpu()
 
     for name in validation:
@@ -75,11 +80,14 @@ def benchmark(root, checkpoint, device, reference_path=None, backend="numpy", cl
         peak_ram = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         if sys.platform == "linux":
             peak_ram *= 1024
+    scoring = "ssim" if use_ssim else "location-adjusted" if reference is not None else "raw"
+    if masked is not None:
+        scoring = "masked-inpainting"
     return {
         "category": category, "device": str(device), "gpu": torch.cuda.get_device_name(device) if on_cuda else None,
         "precision": "float32", "batch_size": 1, "cpu_threads": torch.get_num_threads(),
         "parameters": sum(param.numel() for param in model.parameters()),
-        "scoring": "ssim" if use_ssim else "location-adjusted" if reference is not None else "raw",
+        "scoring": scoring,
         "reconstruction_cudnn_tf32": on_cuda and reconstruction_tf32,
         "normalization_backend": backend if reference is not None else None,
         "clipped": clip if reference is not None else None,

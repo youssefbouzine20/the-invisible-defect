@@ -22,6 +22,8 @@ Youssef can evaluate either frozen export directly from a checkout of `Omar-CAE`
 
 The [SSIM experiment](SSIM_EXPERIMENT.md) diagnoses Carpet's ranking failures and compares structural dissimilarity with both frozen scoring baselines. Its [executed notebook](cae_ssim.ipynb) includes all 15 categories, native-resolution localization metrics, and matched RTX 4050 timings.
 
+The [Carpet inpainting pilot](INPAINTING_PILOT.md) tests masked training with the existing CAE architecture and measures defect copying, healthy reconstruction, detection, localization, and inference latency. The [executed notebook](cae_inpainting.ipynb) includes training curves and reconstruction examples.
+
 ## Read or retrain the notebook
 
 Open [the bottle experiment](cae_bottle.ipynb) to follow the four-image training check, full training run, validation curve and frozen test examples. Saved outputs allow the notebook to be read without rerunning the experiment.

@@ -39,7 +39,7 @@ def load_split(root, category, split):
     return ids, images
 
 
-def fit(train_images, validation_images, settings, device, on_epoch=None, minimum_epochs=1):
+def fit(train_images, validation_images, settings, device, on_epoch=None, minimum_epochs=1, *, objective=None):
     """Fit on train_images and retain weights with the lowest validation L1."""
     if min(settings.epochs, settings.patience, settings.batch_size) < 1:
         raise ValueError("Epochs, patience and batch size must be positive.")
@@ -50,6 +50,9 @@ def fit(train_images, validation_images, settings, device, on_epoch=None, minimu
     validation_batches = DataLoader(validation_images, settings.batch_size)
     optimizer = torch.optim.Adam(model.parameters(), lr=settings.learning_rate)
     loss_fn = nn.L1Loss()
+    if objective is None:
+        def objective(model, batch, training):
+            return loss_fn(model(batch), batch)
     best_loss = math.inf
     history = []
     for epoch in range(1, settings.epochs + 1):
@@ -58,7 +61,7 @@ def fit(train_images, validation_images, settings, device, on_epoch=None, minimu
         for batch in train_batches:
             batch = batch.to(device, memory_format=torch.channels_last)
             optimizer.zero_grad()
-            loss = loss_fn(model(batch), batch)
+            loss = objective(model, batch, training=True)
             loss.backward()
             optimizer.step()
             train_error += loss.item() * len(batch)
@@ -68,7 +71,7 @@ def fit(train_images, validation_images, settings, device, on_epoch=None, minimu
         with torch.inference_mode():
             for batch in validation_batches:
                 batch = batch.to(device, memory_format=torch.channels_last)
-                validation_error += loss_fn(model(batch), batch).item() * len(batch)
+                validation_error += objective(model, batch, training=False).item() * len(batch)
         train_loss = train_error / len(train_images)
         validation_loss = validation_error / len(validation_images)
         if not all(map(math.isfinite, (train_loss, validation_loss))):

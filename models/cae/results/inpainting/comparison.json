@@ -1,0 +1,315 @@
+{
+  "metrics": {
+    "raw": {
+      "image_auroc": 0.3238362760834671,
+      "image_ap": 0.6921752737053467,
+      "pixel_auroc": 0.4648618755650152,
+      "pixel_ap": 0.015816970581774357
+    },
+    "adjusted": {
+      "image_auroc": 0.31179775280898875,
+      "image_ap": 0.6868564993853539,
+      "pixel_auroc": 0.4446314760085293,
+      "pixel_ap": 0.014890134562194152
+    },
+    "ssim": {
+      "image_auroc": 0.5168539325842696,
+      "image_ap": 0.7653101103783797,
+      "pixel_auroc": 0.43190907131293316,
+      "pixel_ap": 0.01504545122887666
+    },
+    "inpainting": {
+      "image_auroc": 0.3418940609951846,
+      "image_ap": 0.7050412668640329,
+      "pixel_auroc": 0.5154165029213441,
+      "pixel_ap": 0.019871859473654455
+    }
+  },
+  "healthy_rgb_l1": {
+    "raw": {
+      "validation": {
+        "images": 56,
+        "median_rgb_l1": 0.08292991667985916
+      },
+      "test": {
+        "images": 28,
+        "median_rgb_l1": 0.08341026306152344
+      }
+    },
+    "inpainting": {
+      "validation": {
+        "images": 56,
+        "median_rgb_l1": 0.08738267049193382
+      },
+      "test": {
+        "images": 28,
+        "median_rgb_l1": 0.08723924681544304
+      }
+    }
+  },
+  "diagnosis": {
+    "good": [
+      {
+        "sample_id": "carpet/test/good/001.png",
+        "raw_gradient_ratio": 0.08947506494775503,
+        "inpainting_gradient_ratio": 0.016041949452272164
+      },
+      {
+        "sample_id": "carpet/test/good/021.png",
+        "raw_gradient_ratio": 0.08761288232210547,
+        "inpainting_gradient_ratio": 0.01694966492896863
+      },
+      {
+        "sample_id": "carpet/test/good/024.png",
+        "raw_gradient_ratio": 0.091439687457837,
+        "inpainting_gradient_ratio": 0.0151270724278604
+      },
+      {
+        "sample_id": "carpet/test/good/025.png",
+        "raw_gradient_ratio": 0.0912213102864577,
+        "inpainting_gradient_ratio": 0.01655059586968922
+      },
+      {
+        "sample_id": "carpet/test/good/019.png",
+        "raw_gradient_ratio": 0.0916022892754419,
+        "inpainting_gradient_ratio": 0.014893024344186224
+      },
+      {
+        "sample_id": "carpet/test/good/003.png",
+        "raw_gradient_ratio": 0.07530149747672522,
+        "inpainting_gradient_ratio": 0.01900439901138439
+      },
+      {
+        "sample_id": "carpet/test/good/000.png",
+        "raw_gradient_ratio": 0.09148226363137857,
+        "inpainting_gradient_ratio": 0.015876870589739463
+      },
+      {
+        "sample_id": "carpet/test/good/018.png",
+        "raw_gradient_ratio": 0.08045883671896796,
+        "inpainting_gradient_ratio": 0.015844299439651283
+      },
+      {
+        "sample_id": "carpet/test/good/023.png",
+        "raw_gradient_ratio": 0.08124463865696532,
+        "inpainting_gradient_ratio": 0.015569312734273207
+      },
+      {
+        "sample_id": "carpet/test/good/020.png",
+        "raw_gradient_ratio": 0.08453730886534769,
+        "inpainting_gradient_ratio": 0.01705252532745701
+      },
+      {
+        "sample_id": "carpet/test/good/017.png",
+        "raw_gradient_ratio": 0.09207730322198585,
+        "inpainting_gradient_ratio": 0.01719926911095743
+      },
+      {
+        "sample_id": "carpet/test/good/027.png",
+        "raw_gradient_ratio": 0.09228190206084903,
+        "inpainting_gradient_ratio": 0.01648087073798949
+      },
+      {
+        "sample_id": "carpet/test/good/010.png",
+        "raw_gradient_ratio": 0.08830549586592215,
+        "inpainting_gradient_ratio": 0.01530393895392909
+      },
+      {
+        "sample_id": "carpet/test/good/022.png",
+        "raw_gradient_ratio": 0.0855089903786776,
+        "inpainting_gradient_ratio": 0.01631285647181734
+      },
+      {
+        "sample_id": "carpet/test/good/004.png",
+        "raw_gradient_ratio": 0.08744982574035967,
+        "inpainting_gradient_ratio": 0.017998115156570054
+      },
+      {
+        "sample_id": "carpet/test/good/005.png",
+        "raw_gradient_ratio": 0.09437627018400538,
+        "inpainting_gradient_ratio": 0.0169926368141059
+      },
+      {
+        "sample_id": "carpet/test/good/026.png",
+        "raw_gradient_ratio": 0.0890432096119872,
+        "inpainting_gradient_ratio": 0.01633642671153218
+      },
+      {
+        "sample_id": "carpet/test/good/006.png",
+        "raw_gradient_ratio": 0.08189131791130735,
+        "inpainting_gradient_ratio": 0.017280717100469203
+      },
+      {
+        "sample_id": "carpet/test/good/007.png",
+        "raw_gradient_ratio": 0.07962725121264237,
+        "inpainting_gradient_ratio": 0.018034830990868105
+      },
+      {
+        "sample_id": "carpet/test/good/016.png",
+        "raw_gradient_ratio": 0.09373149371569835,
+        "inpainting_gradient_ratio": 0.01744970239513001
+      },
+      {
+        "sample_id": "carpet/test/good/009.png",
+        "raw_gradient_ratio": 0.08769211841193746,
+        "inpainting_gradient_ratio": 0.01626181603757408
+      },
+      {
+        "sample_id": "carpet/test/good/011.png",
+        "raw_gradient_ratio": 0.08411307883391757,
+        "inpainting_gradient_ratio": 0.015078721793876121
+      },
+      {
+        "sample_id": "carpet/test/good/002.png",
+        "raw_gradient_ratio": 0.09401375625028958,
+        "inpainting_gradient_ratio": 0.01764295856668054
+      },
+      {
+        "sample_id": "carpet/test/good/008.png",
+        "raw_gradient_ratio": 0.08388541287680538,
+        "inpainting_gradient_ratio": 0.01772871926158091
+      },
+      {
+        "sample_id": "carpet/test/good/015.png",
+        "raw_gradient_ratio": 0.0880917977574302,
+        "inpainting_gradient_ratio": 0.017259658591817863
+      },
+      {
+        "sample_id": "carpet/test/good/013.png",
+        "raw_gradient_ratio": 0.07523950235499885,
+        "inpainting_gradient_ratio": 0.017669576699705876
+      },
+      {
+        "sample_id": "carpet/test/good/012.png",
+        "raw_gradient_ratio": 0.08395784661653201,
+        "inpainting_gradient_ratio": 0.016543754884981637
+      },
+      {
+        "sample_id": "carpet/test/good/014.png",
+        "raw_gradient_ratio": 0.07633361943247716,
+        "inpainting_gradient_ratio": 0.01754772560078175
+      }
+    ],
+    "color": [
+      {
+        "sample_id": "carpet/test/color/000.png",
+        "input_contrast_rgb": -0.16156548261642456,
+        "raw_contrast_rgb": -0.11034317314624786,
+        "inpainting_contrast_rgb": -0.031714022159576416
+      },
+      {
+        "sample_id": "carpet/test/color/001.png",
+        "input_contrast_rgb": -0.11017577350139618,
+        "raw_contrast_rgb": -0.08839648962020874,
+        "inpainting_contrast_rgb": -0.0037095248699188232
+      },
+      {
+        "sample_id": "carpet/test/color/007.png",
+        "input_contrast_rgb": -0.12263518571853638,
+        "raw_contrast_rgb": -0.0899403989315033,
+        "inpainting_contrast_rgb": -0.03149142861366272
+      },
+      {
+        "sample_id": "carpet/test/color/011.png",
+        "input_contrast_rgb": -0.07946905493736267,
+        "raw_contrast_rgb": -0.03298097848892212,
+        "inpainting_contrast_rgb": 0.004195809364318848
+      },
+      {
+        "sample_id": "carpet/test/color/006.png",
+        "input_contrast_rgb": -0.10041174292564392,
+        "raw_contrast_rgb": -0.08453559875488281,
+        "inpainting_contrast_rgb": -0.005210757255554199
+      },
+      {
+        "sample_id": "carpet/test/color/012.png",
+        "input_contrast_rgb": -0.0695539116859436,
+        "raw_contrast_rgb": -0.0548957884311676,
+        "inpainting_contrast_rgb": -0.0013290643692016602
+      },
+      {
+        "sample_id": "carpet/test/color/008.png",
+        "input_contrast_rgb": -0.18335705995559692,
+        "raw_contrast_rgb": -0.1294373720884323,
+        "inpainting_contrast_rgb": -0.05563679337501526
+      },
+      {
+        "sample_id": "carpet/test/color/014.png",
+        "input_contrast_rgb": -0.09628266096115112,
+        "raw_contrast_rgb": -0.04695144295692444,
+        "inpainting_contrast_rgb": -0.004743307828903198
+      },
+      {
+        "sample_id": "carpet/test/color/017.png",
+        "input_contrast_rgb": -0.08147573471069336,
+        "raw_contrast_rgb": -0.03641501069068909,
+        "inpainting_contrast_rgb": 0.0004375576972961426
+      },
+      {
+        "sample_id": "carpet/test/color/013.png",
+        "input_contrast_rgb": -0.09198087453842163,
+        "raw_contrast_rgb": -0.061132609844207764,
+        "inpainting_contrast_rgb": -0.0017371177673339844
+      },
+      {
+        "sample_id": "carpet/test/color/009.png",
+        "input_contrast_rgb": -0.1210000067949295,
+        "raw_contrast_rgb": -0.08882448077201843,
+        "inpainting_contrast_rgb": 0.013432025909423828
+      },
+      {
+        "sample_id": "carpet/test/color/015.png",
+        "input_contrast_rgb": -0.1086740493774414,
+        "raw_contrast_rgb": -0.07673871517181396,
+        "inpainting_contrast_rgb": 0.014188975095748901
+      },
+      {
+        "sample_id": "carpet/test/color/004.png",
+        "input_contrast_rgb": -0.13215558230876923,
+        "raw_contrast_rgb": -0.10110007226467133,
+        "inpainting_contrast_rgb": -0.042730480432510376
+      },
+      {
+        "sample_id": "carpet/test/color/010.png",
+        "input_contrast_rgb": -0.11862681806087494,
+        "raw_contrast_rgb": -0.08810396492481232,
+        "inpainting_contrast_rgb": -0.02468171715736389
+      },
+      {
+        "sample_id": "carpet/test/color/003.png",
+        "input_contrast_rgb": -0.12252646684646606,
+        "raw_contrast_rgb": -0.08939525485038757,
+        "inpainting_contrast_rgb": 0.011387109756469727
+      },
+      {
+        "sample_id": "carpet/test/color/005.png",
+        "input_contrast_rgb": -0.10618165135383606,
+        "raw_contrast_rgb": -0.08804360032081604,
+        "inpainting_contrast_rgb": -0.014316082000732422
+      },
+      {
+        "sample_id": "carpet/test/color/018.png",
+        "input_contrast_rgb": -0.1475338339805603,
+        "raw_contrast_rgb": -0.09472241997718811,
+        "inpainting_contrast_rgb": -0.0072869062423706055
+      },
+      {
+        "sample_id": "carpet/test/color/016.png",
+        "input_contrast_rgb": -0.1271131932735443,
+        "raw_contrast_rgb": -0.0621982216835022,
+        "inpainting_contrast_rgb": -0.0011872351169586182
+      },
+      {
+        "sample_id": "carpet/test/color/002.png",
+        "input_contrast_rgb": -0.10487955808639526,
+        "raw_contrast_rgb": -0.0894918441772461,
+        "inpainting_contrast_rgb": -0.0021499991416931152
+      }
+    ],
+    "thread": [
+      {
+        "sample_id": "carpet/test/thread/008.png"
+      }
+    ]
+  }
+}
