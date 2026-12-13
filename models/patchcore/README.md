@@ -13,3 +13,24 @@ Work in this folder on `feature/patchcore`. Start with bottle using the shared s
 
 - Open a GitHub pull request with your code and exact commands to install dependencies, train, and export.
 - Share `outputs/patchcore/<run-id>/` with Youssef. Include 125 bottle prediction rows, one heatmap per row, and `run.json`. Provide the exact memory bank used for that run. [Required export format](../../README.md#what-to-hand-back)
+
+## Implementation
+
+The implementation is in `patchcore.py`. It uses frozen
+`torchvision.models.resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)`,
+concatenates features from `layer2` and `layer3`, resizes `layer3` to the
+`layer2` grid, and keeps 224 × 224 heatmaps aligned to the full frame.
+
+The memory-bank patch count is 10% of the project training patches, selected
+with a seeded deterministic random subset. Image anomaly score is the maximum
+pixel value in the 224 × 224 bilinearly upsampled heatmap.
+
+Setup and run commands from the repository root:
+
+```bash
+py -3.13 -m venv .venv
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt
+python models/patchcore/patchcore.py all --category bottle --run-id bottle-001
+python models/patchcore/patchcore.py validate --run-id bottle-001
+```

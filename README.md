@@ -44,3 +44,14 @@ Open a pull request with your code and exact setup, training, and export command
 | `run.json` | Method, Git commit, package versions, device, and per-category split version, seed, settings, scoring rule, and checkpoint or memory-bank filename. |
 
 Send Youssef the exact checkpoint or memory bank used for the export. Youssef will set thresholds and compare the methods. [Evaluation protocol](docs/experiment_protocol.md) · [Project status](docs/project_progress.md)
+
+## Explore predictions with Streamlit
+
+Install the optional dashboard dependencies and start the local app from the repository root:
+
+```bash
+python -m pip install -r requirements-streamlit.txt
+streamlit run app.py
+```
+
+The dashboard discovers runs under `outputs/<method>/<run-id>/`, displays image and pixel AUROC, accuracy, precision, recall, and F1, and lets you inspect each exported heatmap beside its source image and ground-truth mask. It uses the bottle image-threshold rule from the experiment protocol and calibrates a pixel threshold at the 99th percentile of normal validation heatmaps.
