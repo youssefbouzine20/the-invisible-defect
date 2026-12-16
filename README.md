@@ -1,6 +1,6 @@
 # The Invisible Defect: Beyond Reconstruction
 
-We compare CAE, VAE, and PatchCore for detecting and locating defects in industrial images. **Everyone starts with bottle.** The clone includes the original MVTec AD images, masks, and saved splits for all 15 categories. [Browse the dataset](data/)
+We compare CAE, VAE, and PatchCore for detecting and locating defects in industrial images across **all 15 MVTec AD categories**. Bottle is the pilot category, not the project limit. The clone includes the original images, masks, and saved splits for every category. [Browse the dataset](data/)
 
 ## Setup
 
@@ -31,7 +31,7 @@ Create your feature branch from the latest `main` before adding your model code.
 
 ## Use the shared data
 
-Bottle has **167 normal training images**, **42 normal validation images**, and **83 official test images**. Use the saved split and shared 224 × 224 RGB preparation. Fit on the training images, choose settings using the normal validation images, and freeze the model before scoring the test images. [Bottle split](splits/bottle.json) · [Loading example](data/#load-the-data)
+For every category, use its saved split and shared 224 × 224 RGB preparation. Fit on normal training images, choose settings using normal validation images, then freeze the model before scoring the official test images. Across all categories the splits contain **2,903 training**, **726 validation**, and **1,725 test** images. Bottle is the small pilot example: 167 / 42 / 83. [All splits](splits/) · [Loading example](data/#load-the-data)
 
 ## What to hand back
 
@@ -39,7 +39,7 @@ Open a pull request with your code and exact setup, training, and export command
 
 | File | Required content |
 | --- | --- |
-| `predictions.csv` | Header `sample_id,split,anomaly_score,map_path`. Include one finite score per validation or test image in each completed category. For bottle that means **125 rows** (42 validation and 83 test). Use dataset-relative IDs such as `bottle/test/good/000.png` and the split values `validation` and `test`. |
+| `predictions.csv` | Header `sample_id,split,anomaly_score,map_path`. Include one finite score per validation or test image in each completed category. One category has `validation + test` rows; all 15 categories together require **2,451 rows**. Use dataset-relative IDs such as `bottle/test/good/000.png` and split values `validation` and `test`. |
 | Heatmaps | One finite 224 × 224 `float32` NumPy `.npy` file per CSV row. Each `map_path` is relative to the run folder and includes the category. Higher raw values and scores mean more anomalous. |
 | `run.json` | Method, Git commit, package versions, device, and per-category split version, seed, settings, scoring rule, and checkpoint or memory-bank filename. |
 
