@@ -6,7 +6,7 @@ This implementation is a custom PyTorch PatchCore-inspired baseline. The approve
 
 - Fit only on the 167 normal images in `splits/bottle.json`'s `train` section. The 42 normal validation images and 83 official test images are used for export only; neither is added to the memory bank.
 - Shared preprocessing converts the full RGB frame to 224 x 224 using the project preparation function, then applies ImageNet mean and standard deviation.
-- Use the frozen torchvision ResNet-18 ImageNet-1K V1 weights. Concatenate `layer2` (512 channels at 28 x 28) with bilinearly resized `layer3` (256 channels resized to the 28 x 28 layer2 grid). Each grid location is one 768-dimensional patch descriptor.
+- Use the frozen torchvision ResNet-18 ImageNet-1K V1 weights. Concatenate `layer2` (128 channels at 28 x 28) with bilinearly resized `layer3` (256 channels resized to the 28 x 28 layer2 grid). Each grid location is one 384-dimensional patch descriptor.
 - Flatten all training descriptors and select `round(patch_count * 0.10)` with a seeded uniform random sample without replacement. This is the saved memory bank.
 - For every query patch, calculate its Euclidean distance to every bank vector and retain the nearest distance. Reshape the 28 x 28 distances and bilinearly upsample to 224 x 224. The image score is the maximum value in that map; scores and maps are unthresholded.
 - Export one float32 NumPy map for each validation/test image and one CSV row per image. The validator checks exact split coverage, unique IDs, finite scores/maps, map shape/dtype, and memory-bank presence and checksum.
