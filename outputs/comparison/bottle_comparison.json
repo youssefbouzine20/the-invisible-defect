@@ -1,0 +1,283 @@
+{
+    "CAE Reference": {
+        "validation_count": 42,
+        "test_count": 83,
+        "image_auroc": 0.665079365079365,
+        "image_ap": 0.8906971913405306,
+        "pixel_auroc": 0.7408255057171549,
+        "pixel_ap": 0.13542422862072165,
+        "alerts": {
+            "threshold": 0.2458256036043167,
+            "true_positives": 33,
+            "false_positives": 5,
+            "false_negatives": 30,
+            "true_negatives": 15,
+            "precision": 0.868421052631579,
+            "recall": 0.5238095238095238,
+            "f1": 0.6534653465346535
+        },
+        "failure_examples": {
+            "false_alarms": [
+                "bottle/test/good/002.png",
+                "bottle/test/good/005.png",
+                "bottle/test/good/008.png",
+                "bottle/test/good/014.png",
+                "bottle/test/good/019.png"
+            ],
+            "missed_defects": [
+                "bottle/test/broken_large/000.png",
+                "bottle/test/broken_large/002.png",
+                "bottle/test/broken_large/003.png",
+                "bottle/test/broken_large/005.png",
+                "bottle/test/broken_large/007.png",
+                "bottle/test/broken_large/009.png",
+                "bottle/test/broken_large/010.png",
+                "bottle/test/broken_large/013.png",
+                "bottle/test/broken_large/019.png",
+                "bottle/test/broken_small/005.png",
+                "bottle/test/broken_small/008.png",
+                "bottle/test/broken_small/013.png",
+                "bottle/test/broken_small/015.png",
+                "bottle/test/broken_small/016.png",
+                "bottle/test/broken_small/019.png",
+                "bottle/test/contamination/000.png",
+                "bottle/test/contamination/001.png",
+                "bottle/test/contamination/002.png",
+                "bottle/test/contamination/003.png",
+                "bottle/test/contamination/004.png",
+                "bottle/test/contamination/006.png",
+                "bottle/test/contamination/008.png",
+                "bottle/test/contamination/009.png",
+                "bottle/test/contamination/010.png",
+                "bottle/test/contamination/011.png",
+                "bottle/test/contamination/012.png",
+                "bottle/test/contamination/014.png",
+                "bottle/test/contamination/015.png",
+                "bottle/test/contamination/019.png",
+                "bottle/test/contamination/020.png"
+            ]
+        },
+        "by_defect": {
+            "broken_large": {
+                "total": 20,
+                "detected": 11
+            },
+            "broken_small": {
+                "total": 22,
+                "detected": 16
+            },
+            "contamination": {
+                "total": 21,
+                "detected": 6
+            }
+        },
+        "by_size": {
+            "<0.1%": {
+                "total": 0,
+                "detected": 0,
+                "median_pixel_ap": null
+            },
+            "0.1%-<1%": {
+                "total": 3,
+                "detected": 2,
+                "median_pixel_ap": 0.10177489927155232
+            },
+            ">=1%": {
+                "total": 60,
+                "detected": 31,
+                "median_pixel_ap": 0.21065150628650484
+            }
+        }
+    },
+    "CAE Adjusted": {
+        "validation_count": 42,
+        "test_count": 83,
+        "image_auroc": 0.9158730158730158,
+        "image_ap": 0.9737056732698428,
+        "pixel_auroc": 0.7427522869408856,
+        "pixel_ap": 0.29405728249992,
+        "alerts": {
+            "threshold": 7.2892842292785645,
+            "true_positives": 56,
+            "false_positives": 3,
+            "false_negatives": 7,
+            "true_negatives": 17,
+            "precision": 0.9491525423728814,
+            "recall": 0.8888888888888888,
+            "f1": 0.9180327868852459
+        },
+        "failure_examples": {
+            "false_alarms": [
+                "bottle/test/good/002.png",
+                "bottle/test/good/013.png",
+                "bottle/test/good/019.png"
+            ],
+            "missed_defects": [
+                "bottle/test/broken_small/000.png",
+                "bottle/test/broken_small/005.png",
+                "bottle/test/broken_small/008.png",
+                "bottle/test/contamination/001.png",
+                "bottle/test/contamination/004.png",
+                "bottle/test/contamination/019.png",
+                "bottle/test/contamination/020.png"
+            ]
+        },
+        "by_defect": {
+            "broken_large": {
+                "total": 20,
+                "detected": 20
+            },
+            "broken_small": {
+                "total": 22,
+                "detected": 19
+            },
+            "contamination": {
+                "total": 21,
+                "detected": 17
+            }
+        },
+        "by_size": {
+            "<0.1%": {
+                "total": 0,
+                "detected": 0,
+                "median_pixel_ap": null
+            },
+            "0.1%-<1%": {
+                "total": 3,
+                "detected": 2,
+                "median_pixel_ap": 0.203719295832996
+            },
+            ">=1%": {
+                "total": 60,
+                "detected": 54,
+                "median_pixel_ap": 0.2803319200008406
+            }
+        }
+    },
+    "VAE": {
+        "validation_count": 42,
+        "test_count": 83,
+        "image_auroc": 0.9253968253968253,
+        "image_ap": 0.9775706213303264,
+        "pixel_auroc": 0.87076169695578,
+        "pixel_ap": 0.38288971524523835,
+        "alerts": {
+            "threshold": 0.4555036127567291,
+            "true_positives": 53,
+            "false_positives": 4,
+            "false_negatives": 10,
+            "true_negatives": 16,
+            "precision": 0.9298245614035088,
+            "recall": 0.8412698412698413,
+            "f1": 0.8833333333333333
+        },
+        "failure_examples": {
+            "false_alarms": [
+                "bottle/test/good/011.png",
+                "bottle/test/good/014.png",
+                "bottle/test/good/015.png",
+                "bottle/test/good/018.png"
+            ],
+            "missed_defects": [
+                "bottle/test/broken_small/005.png",
+                "bottle/test/broken_small/015.png",
+                "bottle/test/contamination/003.png",
+                "bottle/test/contamination/008.png",
+                "bottle/test/contamination/009.png",
+                "bottle/test/contamination/011.png",
+                "bottle/test/contamination/015.png",
+                "bottle/test/contamination/016.png",
+                "bottle/test/contamination/019.png",
+                "bottle/test/contamination/020.png"
+            ]
+        },
+        "by_defect": {
+            "broken_large": {
+                "total": 20,
+                "detected": 20
+            },
+            "broken_small": {
+                "total": 22,
+                "detected": 20
+            },
+            "contamination": {
+                "total": 21,
+                "detected": 13
+            }
+        },
+        "by_size": {
+            "<0.1%": {
+                "total": 0,
+                "detected": 0,
+                "median_pixel_ap": null
+            },
+            "0.1%-<1%": {
+                "total": 3,
+                "detected": 3,
+                "median_pixel_ap": 0.4203379510611262
+            },
+            ">=1%": {
+                "total": 60,
+                "detected": 50,
+                "median_pixel_ap": 0.5763520080394149
+            }
+        }
+    },
+    "PatchCore": {
+        "validation_count": 42,
+        "test_count": 83,
+        "image_auroc": 0.9912698412698412,
+        "image_ap": 0.997435184326813,
+        "pixel_auroc": 0.9803641449685414,
+        "pixel_ap": 0.7299881812241241,
+        "alerts": {
+            "threshold": 4.347140312,
+            "true_positives": 60,
+            "false_positives": 0,
+            "false_negatives": 3,
+            "true_negatives": 20,
+            "precision": 1.0,
+            "recall": 0.9523809523809523,
+            "f1": 0.975609756097561
+        },
+        "failure_examples": {
+            "false_alarms": [],
+            "missed_defects": [
+                "bottle/test/contamination/003.png",
+                "bottle/test/contamination/004.png",
+                "bottle/test/contamination/012.png"
+            ]
+        },
+        "by_defect": {
+            "broken_large": {
+                "total": 20,
+                "detected": 20
+            },
+            "broken_small": {
+                "total": 22,
+                "detected": 22
+            },
+            "contamination": {
+                "total": 21,
+                "detected": 18
+            }
+        },
+        "by_size": {
+            "<0.1%": {
+                "total": 0,
+                "detected": 0,
+                "median_pixel_ap": null
+            },
+            "0.1%-<1%": {
+                "total": 3,
+                "detected": 3,
+                "median_pixel_ap": 0.6384694378755382
+            },
+            ">=1%": {
+                "total": 60,
+                "detected": 57,
+                "median_pixel_ap": 0.855593317760006
+            }
+        }
+    }
+}

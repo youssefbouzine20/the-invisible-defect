@@ -1,0 +1,4 @@
+﻿Defective image,CAE Reference,CAE Adjusted,VAE,PatchCore
+contamination/003.png,Missed,Detected,Missed,Missed
+contamination/004.png,Missed,Missed,Detected,Missed
+contamination/012.png,Missed,Detected,Detected,Missed
