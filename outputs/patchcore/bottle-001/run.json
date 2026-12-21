@@ -1,0 +1,48 @@
+{
+  "method": "PatchCore",
+  "git_commit": "d0ae661addb259ac936288c123f8343f0f6de9d3",
+  "source_file": "models/patchcore/patchcore.py",
+  "source_sha256": "9df4a15c7b79d5caffd04093b0d57f5729bd0011211b8ceb292163be15950130",
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "torchvision": "0.29.1+cu130",
+  "numpy": "2.4.6",
+  "device": "cuda",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "hardware": "Tesla T4",
+  "seed": 42,
+  "categories": {
+    "bottle": {
+      "split_version": 1,
+      "split_seed": 42,
+      "backbone_weights": "torchvision ResNet18_Weights.IMAGENET1K_V1",
+      "framework": "custom PyTorch implementation; Anomalib is not used",
+      "feature_layers": [
+        "layer2",
+        "layer3"
+      ],
+      "feature_descriptor": "concatenated layer2 (128 channels) and bilinearly resized layer3 (256 channels); 384 channels per 28x28 grid location",
+      "input": "224x224 RGB, ImageNet normalization",
+      "patch_construction": "one descriptor per spatial grid location; no local neighborhood aggregation",
+      "patch_selection": "deterministic_random",
+      "coreset_ratio": 0.1,
+      "coreset_algorithm": "uniform random sampling without replacement; not greedy k-center",
+      "memory_bank_filename": "bottle_memory_bank.pt",
+      "memory_bank_sha256": "505f818e662683a27bd58a9471d577c175d2ff19c8ef55e8bdb59a9787ec5f09",
+      "memory_bank_size_bytes": 20112886,
+      "full_training_patch_count": 130928,
+      "memory_bank_patch_count": 13093,
+      "scoring_rule": "per-patch nearest-memory Euclidean distance; bilinear upsample to 224x224; image score is map maximum",
+      "original_patchcore_differences": [
+        "no locally aggregated patch features",
+        "random subset instead of greedy approximate k-center coreset",
+        "maximum patch distance instead of original image-level reweighting",
+        "custom exact distance calculation instead of Anomalib"
+      ],
+      "batch_size": 16,
+      "fit_seconds_including_patch_extraction": 6.388004,
+      "export_inference_seconds_including_image_preparation": 5.575235,
+      "seconds_per_exported_image": 0.044602
+    }
+  }
+}
