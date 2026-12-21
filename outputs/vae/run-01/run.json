@@ -1,0 +1,24 @@
+{
+  "model_name": "Convolutional Variational Autoencoder (ConvVAE)",
+  "author": "Rime Khazraoui",
+  "category": "bottle",
+  "latent_dim": 128,
+  "input_resolution": [
+    224,
+    224,
+    3
+  ],
+  "loss_formulation": "L1 (1.0) + Differentiable SSIM (1.0) + Sobel Gradient (0.5) + Annealed KL (0.0003)",
+  "scoring_protocol": "percentile_99.5(0.4*L1 + 0.4*(1-SSIM) + 0.2*Sobel, sigma=2.0)",
+  "validation_calibration": {
+    "nominal_validation_mean": 0.3978406077339536,
+    "nominal_validation_max": 0.48934563994407654,
+    "calibrated_threshold_95pct": 0.4531503990292549,
+    "calibrated_threshold_99pct": 0.475470408797264
+  },
+  "evaluation_results": {
+    "image_auroc": 92.54,
+    "pixel_auroc": 87.04
+  },
+  "evaluation_mode": "Deterministic latent mean (mu) reconstruction"
+}
