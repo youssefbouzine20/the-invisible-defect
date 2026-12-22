@@ -412,8 +412,8 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 <tbody>
 <tr><td>CAE, raw RGB (Omar)</td><td class="ctr">No</td><td class="num">.665&ndash;.691</td><td class="num">.6312</td><td class="num">.7458</td><td class="num">.1397</td></tr>
 <tr><td>CAE, dual scorer (Omar)</td><td class="ctr">No</td><td class="num">.9160</td><td class="num">.7316</td><td class="num">.7898</td><td class="num">.2001</td></tr>
-<tr><td>ConvVAE, raw (this report)</td><td class="ctr">No</td><td class="num">.9254</td><td class="num">.7416</td><td class="num">.8525</td><td class="num">.2634</td></tr>
-<tr class="summary-row"><td>ConvVAE, adjusted (this report)</td><td class="ctr">No</td><td class="num">.9651</td><td class="num">.7862</td><td class="num">.8525</td><td class="num">.2634</td></tr>
+<tr><td>ConvVAE, raw (Rime)</td><td class="ctr">No</td><td class="num">.9254</td><td class="num">.7416</td><td class="num">.8525</td><td class="num">.2634</td></tr>
+<tr class="summary-row"><td>ConvVAE, adjusted (Rime)</td><td class="ctr">No</td><td class="num">.9651</td><td class="num">.7862</td><td class="num">.8525</td><td class="num">.2634</td></tr>
 </tbody>
 </table>
 

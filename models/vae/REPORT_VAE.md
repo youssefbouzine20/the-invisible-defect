@@ -295,8 +295,8 @@ timed passes per category, from prepared CPU tensor to CPU score and heatmap).
 | :--- | :---: | ---: | ---: | ---: | ---: |
 | CAE, raw RGB (Omar) | No | `0.665–0.691` | `0.6312` | `0.7458` | `0.1397` |
 | CAE, dual scorer (Omar) | No | `0.9160` | `0.7316` | `0.7898` | `0.2001` |
-| **ConvVAE, raw (this report)** | **No** | **0.9254** | **0.7416** | **0.8525** | **0.2634** |
-| **ConvVAE, adjusted (this report)** | **No** | **0.9651** | **0.7862** | **0.8525** | **0.2634** |
+| **ConvVAE, raw (Rime)** | **No** | **0.9254** | **0.7416** | **0.8525** | **0.2634** |
+| **ConvVAE, adjusted (Rime)** | **No** | **0.9651** | **0.7862** | **0.8525** | **0.2634** |
 | PatchCore (Houssam) | Yes (ImageNet) | _(pending)_ | _(pending)_ | _(pending)_ | _(pending)_ |
 
 Using no external pre-training, the ConvVAE outperforms the companion CAE baseline across every
