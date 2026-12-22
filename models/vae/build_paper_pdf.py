@@ -214,6 +214,16 @@ def build_html():
     .fig img.tall { max-height: 112mm; width: auto; }
     .fig img.plate-img { max-height: 92mm; width: auto; max-width: 100%; }
     .fig img.plate-tall { max-height: 185mm; width: auto; max-width: 100%; }
+    .tbl-caption {
+        font-size: 8.7pt;
+        line-height: 1.3;
+        color: #111;
+        text-align: center;
+        margin: 10pt auto 3pt auto;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+    .tbl-caption strong { font-weight: bold; }
     .caption {
         font-size: 8.7pt;
         line-height: 1.32;
@@ -283,6 +293,7 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 <p>MVTec AD supplies normal training images and official test images with image labels and native-resolution binary defect masks&nbsp;[1]. For each category, healthy training IDs were sorted, shuffled with seed&nbsp;42, and the first 20% (rounded) reserved for validation. Across the 15 categories this yields 2,903 fitting images, 726 validation images, and 1,725 official test images (2,451 scored rows). Bottle contributes 167 fitting, 42 validation, 20 healthy test, and 63 defective test images.</p>
 <p>Images are converted to RGB, resized bilinearly to 224&times;224, scaled to [0,1], and processed per category by an independent model. Training applies light micro-affine jitter (<code class="inline">degrees=2</code>, <code class="inline">translate=(0.02, 0.02)</code>) and mild photometric jitter (<code class="inline">brightness=0.04</code>, <code class="inline">contrast=0.03</code>). Validation and test images remain deterministic.</p>
 
+<div class="tbl-caption"><strong>Table 1.</strong> ConvVAE architecture for 224&times;224 RGB inputs (compression ratio 1,176:1).</div>
 <table class="booktabs">
 <thead>
 <tr><th>Stage</th><th>Operation</th><th class="num">Output shape</th></tr>
@@ -313,6 +324,7 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 <h2><span class="secnum">4</span>Bottle: detailed analysis and operating point</h2>
 <p>Bottle serves as the reference operating-point category. On the official 83-image test split (20 healthy, 63 defective), the ConvVAE achieved 0.9254 raw image AUROC, 0.9651 location-adjusted image AUROC, 0.9775 image AP, 0.8654 pixel AUROC, and 0.3816 pixel AP. Healthy validation scores (mean 0.4015, max 0.4838) closely match unseen healthy test scores (mean 0.4226, max 0.5252), while defective bottles shift clearly upward (mean 0.5896).</p>
 
+<div class="tbl-caption"><strong>Table 2.</strong> Bottle test metrics across validation-calibrated operating points (n&nbsp;=&nbsp;83).</div>
 <table class="booktabs">
 <thead>
 <tr><th>Threshold rule (validation-only)</th><th class="num">Threshold</th><th class="num">Accuracy</th><th class="num">Recall</th><th class="num">False alarms</th></tr>
@@ -339,6 +351,7 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 <h2><span class="secnum">5</span>Transfer across all 15 categories</h2>
 <p>Applying the identical architecture, loss, and scoring rule to every category produced 2,451 exported validation and test predictions. Table&nbsp;3 reports the complete per-category evaluation metrics alongside best healthy-validation loss.</p>
 
+<div class="tbl-caption"><strong>Table 3.</strong> Per-category evaluation results across all 15 MVTec AD categories (2,451 scored images).</div>
 <table class="booktabs compact">
 <thead>
 <tr>
@@ -367,6 +380,7 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 </tbody>
 </table>
 
+<div class="tbl-caption"><strong>Table 4.</strong> Unweighted mean metrics for object versus texture categories.</div>
 <table class="booktabs">
 <thead>
 <tr><th>Category group</th><th class="num">Img AUROC (raw)</th><th class="num">Img AUROC (adj)</th><th class="num">Img AP</th><th class="num">Pix AUROC</th><th class="num">Pix AP</th></tr>
@@ -390,6 +404,7 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 <h2><span class="secnum">6</span>Latency, memory, and comparison with CAE</h2>
 <p>Batch-1 inference latency was measured on a Tesla T4 GPU using 10 warm-up passes followed by 50 CUDA-synchronized iterations per category, timing from prepared CPU tensor input to CPU anomaly score and map. Mean category median latency was 4.724&nbsp;ms (fastest: Metal Nut at 4.567&nbsp;ms; slowest: Bottle at 5.034&nbsp;ms), maximum p95 latency was 8.195&nbsp;ms (Tile), peak host RAM traced by <code class="inline">tracemalloc</code> was 0.818&nbsp;MiB, and peak PyTorch GPU memory allocated was 142.47&nbsp;MiB.</p>
 
+<div class="tbl-caption"><strong>Table 5.</strong> Comparison against the companion CAE study on the shared MVTec AD protocol.</div>
 <table class="booktabs">
 <thead>
 <tr><th>Model</th><th class="ctr">Pre-trained</th><th class="num">Bottle Img AUROC</th><th class="num">15-cat Img AUROC</th><th class="num">15-cat Pix AUROC</th><th class="num">15-cat Pix AP</th></tr>
@@ -500,7 +515,7 @@ python -m data_tools.evaluate --run-dir outputs/vae/run-all15 --output outputs/v
 <div class="plate-title">Bottle reconstruction and curves</div>
 <div class="fig">
   <img class="plate-img" src="{fig_uri('fig_pixel_roc_pr_bottle.png')}" alt="Bottle pixel ROC PR">
-  <div class="caption"><strong>Figure 6.</strong> Bottle pixel-level ROC and precision&ndash;recall curves computed from exported `.npy` anomaly maps.</div>
+  <div class="caption"><strong>Figure 6.</strong> Bottle pixel-level ROC and precision&ndash;recall curves computed from exported <code class="inline">.npy</code> anomaly maps.</div>
 </div>
 <div class="fig">
   <img class="plate-img" src="{fig_uri('fig_score_by_defect_bottle.png')}" alt="Bottle score by defect">
