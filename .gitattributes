@@ -4,3 +4,9 @@
 # Keep the frozen team exports byte-identical on every platform.
 /outputs/cae/reference-cae16/** -text
 /outputs/cae/adjusted-cae16/** -text
+/outputs/vae/run-all15/** -text
+/outputs/patchcore/all-001/** -text
+/outputs/comparison/all15/** -text
+
+# Keep the split bytes used by the common evaluation stable on Windows.
+/splits/*.json text eol=lf

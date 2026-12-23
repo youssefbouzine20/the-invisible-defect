@@ -1,0 +1,354 @@
+{
+  "model_name": "Convolutional Variational Autoencoder (ConvVAE)",
+  "author": "Rime Khazraoui",
+  "run_id": "run-all15",
+  "total_rows": 2451,
+  "categories_evaluated": [
+    "bottle",
+    "cable",
+    "capsule",
+    "carpet",
+    "grid",
+    "hazelnut",
+    "leather",
+    "metal_nut",
+    "pill",
+    "screw",
+    "tile",
+    "toothbrush",
+    "transistor",
+    "wood",
+    "zipper"
+  ],
+  "mean_image_auroc": 74.15930820599706,
+  "mean_adjusted_image_auroc": 78.62374223754973,
+  "mean_image_ap": 87.91469820590065,
+  "mean_pixel_auroc": 85.2542202880828,
+  "mean_pixel_ap": 26.34223192203287,
+  "per_category": [
+    {
+      "category": "bottle",
+      "n_val": 42,
+      "n_test": 83,
+      "image_auroc": 92.53968253968253,
+      "adjusted_image_auroc": 96.50793650793652,
+      "image_ap": 97.74887758807873,
+      "pixel_auroc": 86.54248906797781,
+      "pixel_ap": 38.15979209848243,
+      "val_threshold_95": 0.46303142160177224,
+      "val_threshold_99": 0.4763016495108604,
+      "group": "object"
+    },
+    {
+      "category": "cable",
+      "n_val": 45,
+      "n_test": 150,
+      "image_auroc": 55.24737631184408,
+      "adjusted_image_auroc": 78.35457271364318,
+      "image_ap": 69.55895543326167,
+      "pixel_auroc": 86.55362057645728,
+      "pixel_ap": 11.365136285218433,
+      "val_threshold_95": 0.9809290409088135,
+      "val_threshold_99": 1.0012365579605103,
+      "group": "object"
+    },
+    {
+      "category": "capsule",
+      "n_val": 44,
+      "n_test": 132,
+      "image_auroc": 54.76665337056244,
+      "adjusted_image_auroc": 64.77861986437973,
+      "image_ap": 85.3664609050271,
+      "pixel_auroc": 94.12467598558862,
+      "pixel_ap": 18.83987029775551,
+      "val_threshold_95": 0.46147190630435947,
+      "val_threshold_99": 0.4739399966597557,
+      "group": "object"
+    },
+    {
+      "category": "carpet",
+      "n_val": 56,
+      "n_test": 117,
+      "image_auroc": 56.54093097913322,
+      "adjusted_image_auroc": 58.50722311396468,
+      "image_ap": 75.04973633023013,
+      "pixel_auroc": 81.26849104748695,
+      "pixel_ap": 4.257958771208492,
+      "val_threshold_95": 0.5865824371576309,
+      "val_threshold_99": 0.6926279008388521,
+      "group": "texture"
+    },
+    {
+      "category": "grid",
+      "n_val": 53,
+      "n_test": 78,
+      "image_auroc": 93.23308270676691,
+      "adjusted_image_auroc": 97.827903091061,
+      "image_ap": 97.08343714211706,
+      "pixel_auroc": 87.11660710649663,
+      "pixel_ap": 10.990076832895443,
+      "val_threshold_95": 0.6654450416564941,
+      "val_threshold_99": 0.7151741075515745,
+      "group": "texture"
+    },
+    {
+      "category": "hazelnut",
+      "n_val": 78,
+      "n_test": 110,
+      "image_auroc": 94.82142857142858,
+      "adjusted_image_auroc": 63.74999999999999,
+      "image_ap": 97.20721495514373,
+      "pixel_auroc": 97.83661838876979,
+      "pixel_ap": 66.83857250985434,
+      "val_threshold_95": 0.44787379503250113,
+      "val_threshold_99": 0.4903767067193986,
+      "group": "object"
+    },
+    {
+      "category": "leather",
+      "n_val": 49,
+      "n_test": 124,
+      "image_auroc": 72.58831521739131,
+      "adjusted_image_auroc": 72.41847826086956,
+      "image_ap": 90.4253403758258,
+      "pixel_auroc": 87.44597540997383,
+      "pixel_ap": 36.911093972797616,
+      "val_threshold_95": 0.2843439579010009,
+      "val_threshold_99": 0.29336391925811767,
+      "group": "texture"
+    },
+    {
+      "category": "metal_nut",
+      "n_val": 44,
+      "n_test": 115,
+      "image_auroc": 53.2258064516129,
+      "adjusted_image_auroc": 73.60703812316714,
+      "image_ap": 85.15602903210713,
+      "pixel_auroc": 86.93338908601692,
+      "pixel_ap": 45.525675408177904,
+      "val_threshold_95": 0.6181634813547134,
+      "val_threshold_99": 0.6454404133558274,
+      "group": "object"
+    },
+    {
+      "category": "pill",
+      "n_val": 53,
+      "n_test": 167,
+      "image_auroc": 67.97599563557011,
+      "adjusted_image_auroc": 65.71194762684124,
+      "image_ap": 93.03312017146477,
+      "pixel_auroc": 92.99151505796084,
+      "pixel_ap": 31.50540809877929,
+      "val_threshold_95": 0.45051037073135375,
+      "val_threshold_99": 0.46189966201782223,
+      "group": "object"
+    },
+    {
+      "category": "screw",
+      "n_val": 64,
+      "n_test": 160,
+      "image_auroc": 68.7435949989752,
+      "adjusted_image_auroc": 71.28509940561591,
+      "image_ap": 86.25489357882105,
+      "pixel_auroc": 96.96502725418354,
+      "pixel_ap": 8.747679990109667,
+      "val_threshold_95": 0.5573962837457657,
+      "val_threshold_99": 0.586970499753952,
+      "group": "object"
+    },
+    {
+      "category": "tile",
+      "n_val": 46,
+      "n_test": 117,
+      "image_auroc": 72.18614718614718,
+      "adjusted_image_auroc": 76.98412698412697,
+      "image_ap": 88.71645492206393,
+      "pixel_auroc": 37.40956238526445,
+      "pixel_ap": 10.551981563842983,
+      "val_threshold_95": 0.584838792681694,
+      "val_threshold_99": 0.5963546723127365,
+      "group": "texture"
+    },
+    {
+      "category": "toothbrush",
+      "n_val": 12,
+      "n_test": 42,
+      "image_auroc": 91.94444444444446,
+      "adjusted_image_auroc": 94.72222222222223,
+      "image_ap": 96.99015530207676,
+      "pixel_auroc": 96.7897845745293,
+      "pixel_ap": 37.02671747267211,
+      "val_threshold_95": 0.4536967635154724,
+      "val_threshold_99": 0.47452569723129273,
+      "group": "object"
+    },
+    {
+      "category": "transistor",
+      "n_val": 43,
+      "n_test": 100,
+      "image_auroc": 72.37499999999999,
+      "adjusted_image_auroc": 86.91666666666666,
+      "image_ap": 67.29289521857037,
+      "pixel_auroc": 88.44178806556965,
+      "pixel_ap": 32.5556356474806,
+      "val_threshold_95": 0.6355966448783874,
+      "val_threshold_99": 0.7201162624359129,
+      "group": "object"
+    },
+    {
+      "category": "wood",
+      "n_val": 49,
+      "n_test": 79,
+      "image_auroc": 95.08771929824562,
+      "adjusted_image_auroc": 95.52631578947368,
+      "image_ap": 98.52430045028852,
+      "pixel_auroc": 71.68688073106837,
+      "pixel_ap": 19.378244506826274,
+      "val_threshold_95": 0.4611992955207824,
+      "val_threshold_99": 0.4780078899860381,
+      "group": "texture"
+    },
+    {
+      "category": "zipper",
+      "n_val": 48,
+      "n_test": 151,
+      "image_auroc": 71.11344537815127,
+      "adjusted_image_auroc": 82.45798319327731,
+      "image_ap": 90.31260168343307,
+      "pixel_auroc": 86.70687958389821,
+      "pixel_ap": 22.479635374392053,
+      "val_threshold_95": 0.5120209604501724,
+      "val_threshold_99": 0.5269823384284973,
+      "group": "object"
+    }
+  ],
+  "training_settings": {
+    "image_size": [
+      3,
+      224,
+      224
+    ],
+    "epochs": 150,
+    "batch_size": 16,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "scheduler": "CosineAnnealingLR (eta_min=1e-6)",
+    "latent_dim": 128,
+    "seed": 42,
+    "loss": "L1 (1.0) + SSIM (1.0) + Sobel gradient (0.5) + annealed KL (0.0003, warmup 25 epochs)",
+    "augmentation": "RandomAffine(degrees=2, translate=(0.02,0.02)) + ColorJitter(brightness=0.04, contrast=0.03)"
+  },
+  "scoring_rules": {
+    "inference_mode": "Deterministic (latent mean mu decoded)",
+    "anomaly_map": "0.4*L1 + 0.4*(1-SSIM) + 0.2*Sobel, Gaussian smoothing sigma=2.0",
+    "image_anomaly_score": "99.5th percentile of the smoothed anomaly map",
+    "adjusted_image_score": "top-1% mean of location-adjusted map (median/MAD reference from healthy fitting images)"
+  },
+  "benchmark": [
+    {
+      "category": "bottle",
+      "median_ms": 5.033763000028557,
+      "p95_ms": 6.3068572497741116,
+      "peak_host_mib": 0.8170700073242188,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "cable",
+      "median_ms": 4.670796000027622,
+      "p95_ms": 4.97779989996161,
+      "peak_host_mib": 0.8163843154907227,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "capsule",
+      "median_ms": 4.645621000008759,
+      "p95_ms": 5.494155400037926,
+      "peak_host_mib": 0.8174781799316406,
+      "peak_gpu_mib": 141.779296875
+    },
+    {
+      "category": "carpet",
+      "median_ms": 4.685420999976486,
+      "p95_ms": 5.008873550013959,
+      "peak_host_mib": 0.8173103332519531,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "grid",
+      "median_ms": 4.708388999915769,
+      "p95_ms": 5.063046349846445,
+      "peak_host_mib": 0.8168668746948242,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "hazelnut",
+      "median_ms": 4.579263499863373,
+      "p95_ms": 5.136970349940384,
+      "peak_host_mib": 0.8165435791015625,
+      "peak_gpu_mib": 141.779296875
+    },
+    {
+      "category": "leather",
+      "median_ms": 4.690216999961194,
+      "p95_ms": 4.9413816500646135,
+      "peak_host_mib": 0.8160514831542969,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "metal_nut",
+      "median_ms": 4.566657999930612,
+      "p95_ms": 5.833825849981621,
+      "peak_host_mib": 0.8170585632324219,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "pill",
+      "median_ms": 4.5832910002445715,
+      "p95_ms": 4.959892250099074,
+      "peak_host_mib": 0.8173074722290039,
+      "peak_gpu_mib": 141.779296875
+    },
+    {
+      "category": "screw",
+      "median_ms": 4.7248545001821185,
+      "p95_ms": 5.088953899962689,
+      "peak_host_mib": 0.8175106048583984,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "tile",
+      "median_ms": 4.862178499934089,
+      "p95_ms": 8.195283500003823,
+      "peak_host_mib": 0.818023681640625,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "toothbrush",
+      "median_ms": 4.866757999707261,
+      "p95_ms": 5.304951100129074,
+      "peak_host_mib": 0.8179397583007812,
+      "peak_gpu_mib": 141.779296875
+    },
+    {
+      "category": "transistor",
+      "median_ms": 4.596214000002874,
+      "p95_ms": 4.945860649945644,
+      "peak_host_mib": 0.8167724609375,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "wood",
+      "median_ms": 4.820356999971409,
+      "p95_ms": 5.485171099712716,
+      "peak_host_mib": 0.8175334930419922,
+      "peak_gpu_mib": 142.466796875
+    },
+    {
+      "category": "zipper",
+      "median_ms": 4.829102000030616,
+      "p95_ms": 5.541907200131391,
+      "peak_host_mib": 0.8168315887451172,
+      "peak_gpu_mib": 141.779296875
+    }
+  ]
+}
