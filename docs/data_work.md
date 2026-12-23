@@ -18,8 +18,8 @@ python data_tools/audit.py --root data/raw/mvtec-ad --category bottle
 python data_tools/audit.py --root data/raw/mvtec-ad --all
 ```
 
-The first audit command creates `outputs/audit/bottle.json` for the bottle notebook. The second creates `outputs/audit/all.json` for the other category notebooks and the preparation notebook. For model work, use the saved split files directly. [Team guides](../README.md#who-does-what)
+The [Bottle audit](../outputs/audit/bottle.json) and [full audit](../outputs/audit/all.json) are included. Run the commands only to repeat the checks. Use the saved [splits](../splits/) for all model work.
 
-## When the model runs arrive
+## Comparison
 
-Collect the three run folders and compare the methods on their shared categories. [Handoff requirements](../README.md#what-to-hand-back) · [Evaluation plan](experiment_protocol.md)
+The [shared evaluator](../data_tools/compare.py) uses all four exports. Open the [comparison notebook](../notebooks/all15_comparison.ipynb) to see five image scores across all 15 categories. [Evaluation plan](experiment_protocol.md)

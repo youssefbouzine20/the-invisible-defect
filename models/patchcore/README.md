@@ -1,6 +1,6 @@
 # PatchCore handoff
 
-This implementation is a custom PyTorch PatchCore-inspired baseline. The approved proposal named Anomalib; this contribution does not use Anomalib. It is intended to establish a reproducible Bottle baseline before deciding whether to port it.
+The [full export](../../outputs/patchcore/all-001/) contains 15 memory banks, 2,451 validation and test predictions and their heatmaps. The [original Bottle pilot](../../outputs/patchcore/bottle-001/) remains separate. This custom PyTorch implementation uses a frozen ImageNet backbone. The proposal originally named Anomalib.
 
 ## Bottle protocol
 
@@ -15,22 +15,19 @@ This implementation is a custom PyTorch PatchCore-inspired baseline. The approve
 
 Original PatchCore uses locally aggregated patch features, a greedy approximate k-center coreset, and an image-level reweighting based on nearest-neighbor support. This implementation does not implement those steps: it uses a concatenation of two ResNet feature layers as a point descriptor, seeded random 10% subsampling, and the maximum nearest-memory distance as image score. It also uses direct PyTorch nearest-neighbor distance calculations instead of Anomalib's implementation. These are methodological differences, not equivalent substitutions. Report this run as a custom PatchCore variant and compare its results accordingly. Random subsampling is selected to keep Bottle fitting simple and deterministic; it does not claim to preserve the original greedy coreset behavior.
 
-## Run from the repository root
+## Reuse the saved run
 
-The project pins PyTorch 2.8.0 and torchvision 0.23.0. Use an environment where the matching torchvision ResNet-18 ImageNet weights are available (the first run may download pretrained weights).
+See the [common comparison](../../notebooks/all15_comparison.ipynb) to review all 15 categories without rebuilding the banks. The [run metadata](../../outputs/patchcore/all-001/run.json) records the device, library versions, bank hashes and scoring rule. Export durations include image preparation and cannot serve as the matched latency benchmark.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python models/patchcore/patchcore.py all --category bottle --run-id bottle-001 --seed 42 --coreset-ratio 0.10 --batch-size 16
-python models/patchcore/patchcore.py validate --category bottle --run-id bottle-001
+## Repeat the Bottle pilot
+
+Use a separate model environment with compatible PyTorch and torchvision builds. The full run used torch 2.14.1+cu130 and torchvision 0.29.1+cu130 on a Tesla T4. Install the shared project requirements in that environment. Torchvision may download the original ResNet-18 weights on first use.
+
+From the repository root, choose an unused run ID and run the following in Git Bash. Add `--device cuda` to the first command on a compatible GPU.
+
+```bash
+python models/patchcore/patchcore.py all --category bottle --run-id bottle-repeat --seed 42 --coreset-ratio 0.10 --batch-size 16
+python models/patchcore/patchcore.py validate --category bottle --run-id bottle-repeat
 ```
 
-On Git Bash, activate with `source .venv/Scripts/activate` and run the same Python commands. Add `--device cuda` to the export command when using a compatible CUDA environment; otherwise it defaults to CPU. The run folder is `outputs/patchcore/bottle-001/` and contains `predictions.csv`, `run.json`, `bottle_memory_bank.pt`, and 125 maps below `bottle/`.
-
-`run.json` records split version/seed, training and export counts, package versions, Python/platform/device/hardware, backbone and feature layers, patch and bank sizes, selection/scoring rules, memory-bank SHA-256, and elapsed fit/export times. Export time includes image preparation and model inference but excludes CSV/JSON serialization; it is a handoff diagnostic, not the protocol's controlled latency benchmark.
-
-## Extend after Bottle
-
-To run Tile, use `--category tile --run-id tile-001`. After reviewing Bottle, all saved categories can be run sequentially with `--category all --run-id mvtec15-001`. Each category receives its own bank and category outputs. Keep the shared split files and evaluation rules unchanged.
+For a full repeat use `--category all` and another unused run ID. Retain the shared splits and evaluation rule.
