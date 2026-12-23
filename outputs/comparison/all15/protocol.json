@@ -1,0 +1,74 @@
+{
+  "runs": {
+    "CAE Reference": [
+      "cae/reference-cae16",
+      {
+        "CAE Reference": "anomaly_score"
+      }
+    ],
+    "CAE Adjusted": [
+      "cae/adjusted-cae16",
+      {
+        "CAE Adjusted": "anomaly_score"
+      }
+    ],
+    "VAE": [
+      "vae/run-all15",
+      {
+        "VAE Raw": "anomaly_score",
+        "VAE Adjusted": "adjusted_score"
+      }
+    ],
+    "PatchCore": [
+      "patchcore/all-001",
+      {
+        "PatchCore": "anomaly_score"
+      }
+    ]
+  },
+  "categories": [
+    "bottle",
+    "cable",
+    "capsule",
+    "carpet",
+    "grid",
+    "hazelnut",
+    "leather",
+    "metal_nut",
+    "pill",
+    "screw",
+    "tile",
+    "toothbrush",
+    "transistor",
+    "wood",
+    "zipper"
+  ],
+  "sha256": {
+    "splits/bottle.json": "9cc92c5eb791fddad01f1f45fd462947992ea2d729c5407863cd42d2673041a3",
+    "splits/cable.json": "55ed6e510e6765dffad933c4c58affb68c6295982da64bb557f39a82509e9953",
+    "splits/capsule.json": "12b0909b29710fb2e2c7c5029f1df57a4fbb818a7eb852abb2058b39277ec2fb",
+    "splits/carpet.json": "3215167352da9f56a18638f93f42059ecd77e37cd5d4f3d3ca1b3d0c364f8a27",
+    "splits/grid.json": "d0d58e0a27fba446e87f431c6479c1907546c2446fd69593691cb1ed297d1d6e",
+    "splits/hazelnut.json": "987e65647d60927ab5f5d0699b8b0e757e233efe898ce44782a4dddc56331361",
+    "splits/leather.json": "6c20cf3292b2269ab9c059453c93c4aabf5246d7139eeb148f9ca8478f0c2294",
+    "splits/metal_nut.json": "593c9e3e86153acb8ea5fb03edc97e281ec765f09a4bbe35b73f873e5f96997e",
+    "splits/pill.json": "dad7ae6f1c7708922f39ee311dc062be1bd75f5821bcce8468749172f217c7ea",
+    "splits/screw.json": "b284c86a73fee46e44cf7ef70beac644ca4fdbb20f117014f9a576f2d781fa18",
+    "splits/tile.json": "03af8ea46ab591c3560a25242f7b22eb271eb32d7bc5c334992e63a5cf15220b",
+    "splits/toothbrush.json": "ee43ac3f1a2f958c7fd132331716f103476f1d2f3cfd1790429445a6ed5ec541",
+    "splits/transistor.json": "03a3737261b5b7f1abe3a516d088ec8438476ce99fcd401cd9fbfa4636a1704d",
+    "splits/wood.json": "e57c05a3ecdd4bdea7fca17177e767c527459b6ae80cea5662167805e035255f",
+    "splits/zipper.json": "6446561bf9bb8b348fe93ed51af0208023700eadb2e33c3ee597a2accd4d4dd2",
+    "outputs/cae/reference-cae16/predictions.csv": "c1a845fbe6940bb3ec90b0cd50f3c10d4067c92b3d8683142ca49fe11181c06a",
+    "outputs/cae/reference-cae16/run.json": "410db7d36279c535ace2640f31e7503953e2f8aba51c30e198297202b7d3b70d",
+    "outputs/cae/adjusted-cae16/predictions.csv": "449997d1e65e5cdbaf0e8e095c312f5b23d0bbf383a0fba4fa4a8a938aa3c9c9",
+    "outputs/cae/adjusted-cae16/run.json": "13d0e9f6cc3ce3c50d0c3523736f7d850640e47a6a57c55c055b6ed0efb8fa4d",
+    "outputs/vae/run-all15/predictions.csv": "468c237aac82b1632cbb8c6833f075bddf07ed05870522d20f3cf43a289c7c83",
+    "outputs/vae/run-all15/run.json": "bd0a3a60ed2581f3fab18bde64ccad3e08e1c12d0b105378525e37a1e519def0",
+    "outputs/patchcore/all-001/predictions.csv": "78d56417bf33e8106da8529826855f3737f6b637ee3e3d2caf313684c780e429",
+    "outputs/patchcore/all-001/run.json": "72abd76a75f4776dd008e1168312505b6e8935a7415d709f1782a5d6fa7fd7a6"
+  },
+  "threshold": "min(n, ceil(0.95*(n+1))), one-based normal validation rank, score > threshold",
+  "pixels": "bilinear to native mask, all test pixels pooled within category",
+  "macro": "arithmetic mean across categories. Both VAE scores use one map family."
+}
