@@ -174,7 +174,9 @@ Youssef aligned the exported predictions by image ID. The common evaluator resiz
 
 ### Scope of the three methods
 
-Omar's two CAE scores reuse identical weights. His separate coarse-map experiment reported 20.01% macro pixel AP, versus 13.97% for the reference. It remains exploratory and outside the five timed configurations. The Carpet architecture pilot retained 3,136 latent values while changing geometry and other settings. The optional controlled bottleneck-size comparison remains open.
+Omar's two CAE scores reuse identical weights. His separate coarse-map experiment reported 20.01% macro pixel AP, versus 13.97% for the reference. It remains exploratory and outside the five timed configurations. The Carpet architecture pilot retained 3,136 latent values while changing geometry and other settings. The [Bottle width study](../../notebooks/cae_bottleneck_bottle.ipynb) separately retrained two CAEs on the same split. It changed the latent count from 3,136 to 1,568 at a fixed 14 × 14 spatial resolution.
+
+In that [paired comparison](../../outputs/bottle-width-demo/summary.csv), both models flagged 38 of 83 images. CAE-8 detected 34 of 63 defects with four false alarms. CAE-16 detected 32 with six false alarms. Both missed 15 of 21 contamination cases. This single-seed result is specific to Bottle and is excluded from the five main configurations and T4 timings.
 
 Rime's VAE and Omar's CAE learned from normal product images. Houssam's custom PatchCore used an ImageNet-pretrained ResNet-18, features from layers 2 and 3 and a random 10% sample of normal patch descriptors. It scores the maximum interpolated nearest-neighbor distance. This differs from the proposed Anomalib implementation. External pretraining also limits attribution of the performance gap to the scoring method alone.
 

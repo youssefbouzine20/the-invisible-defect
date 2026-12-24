@@ -1,5 +1,6 @@
 # Local experiment outputs
 /outputs/*
+!/outputs/bottle-width-demo/
 !/outputs/benchmarks/
 /outputs/benchmarks/*
 !/outputs/benchmarks/t4-002/

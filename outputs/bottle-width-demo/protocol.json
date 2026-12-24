@@ -1,0 +1,38 @@
+{
+  "recovery_version": 1,
+  "run_id": "a760277a1f9541e1b10e999dd1e3f2ed",
+  "commit": "06aec6a457547b7ed3ca7b4b3230003dcca4fadc",
+  "split_sha256": "9cc92c5eb791fddad01f1f45fd462947992ea2d729c5407863cd42d2673041a3",
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cpu",
+    "cuda": null,
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "sklearn": "1.6.1",
+    "pandas": "2.2.3",
+    "device": "cpu",
+    "gpu": null,
+    "cpu_threads": 1
+  },
+  "settings": {
+    "seed": 42,
+    "epochs": 100,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "patience": 12
+  },
+  "category": "bottle",
+  "widths": [
+    16,
+    8
+  ],
+  "optimizer": "Adam",
+  "loss": "L1",
+  "minimum_epochs": 1,
+  "selection": "first minimum validation L1",
+  "score": "top 502 mean absolute RGB residuals",
+  "calibration": "strictly above rank 41 of 42 normal validation scores",
+  "inference_batch": 1,
+  "normal_example": "bottle/test/good/000.png"
+}

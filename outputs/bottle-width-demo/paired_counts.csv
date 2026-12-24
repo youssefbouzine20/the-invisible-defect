@@ -1,0 +1,5 @@
+group,neither,only CAE-16,only CAE-8,both
+broken_large,8,0,1,11
+broken_small,6,0,1,15
+contamination,15,0,0,6
+good,14,2,0,4

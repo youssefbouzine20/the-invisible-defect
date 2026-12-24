@@ -1,0 +1,4 @@
+{
+  "limit": 0.29395952820777893,
+  "rule": "larger of two validation pixel P99.9 values"
+}

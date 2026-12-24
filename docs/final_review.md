@@ -1,8 +1,8 @@
 # Final review of The Invisible Defect
 
-24 December 2026 · Working branch `codex/integration` · [Code and results at abf55a8](https://github.com/youssefbouzine20/the-invisible-defect/tree/abf55a8b86fddd45db4c7f7bcbc74b061c179eda)
+24 December 2026 · [Reviewed revision on main, 06aec6a](https://github.com/youssefbouzine20/the-invisible-defect/tree/06aec6a457547b7ed3ca7b4b3230003dcca4fadc)
 
-**Verdict.** The joint tables support an exploratory comparison of three methods. On 24 December the owner confirmed 28 passing tests across the shared evaluator (9), CAE (4), VAE (7) and PatchCore (8). All six comparison tables matched on replay. Publication review remains open. Keep the original scores, cutoffs and test images fixed.
+**Verdict.** The joint tables support an exploratory comparison of three methods. On 24 December the owner confirmed 28 passing tests across the shared evaluator (9), CAE (4), VAE (7) and PatchCore (8). All six comparison tables matched on replay. The [Bottle CAE width study](#bottle-cae-width-study) was completed separately after the reviewed revision. Its two runs leave the joint comparison unchanged.
 
 This review uses the approved YAML, [public project description](https://anassbelcaid.github.io/deeplearning-course/student-projects/), current code, saved notebooks, reports, exports and Git history. It distinguishes calculations from saved records from fresh execution. It is not a new training run or a replacement for the instructor's rubric.
 
@@ -14,7 +14,7 @@ This review uses the approved YAML, [public project description](https://anassbe
 | Corrected locally | The [VAE report](../models/vae/REPORT_VAE.pdf) and [Markdown](../models/vae/REPORT_VAE.md) reconcile the [joint counts](../outputs/comparison/all15/by_defect.csv). Of 11 misses, nine were contamination. Eight were in the ten lowest-scoring misses. | The [PDF builder](../models/vae/build_paper_pdf.py) now includes the common native-mask comparison in Table 5. Preserve the pilot separately. |
 | Corrected locally | The report describes the 0.0298 mean absolute gap in normal score means and the low KL values. | Those summaries cannot rule out overfitting or establish posterior collapse. The experiment changes normalization and pooling together. |
 | Verified 24 December | Both archived CAE runs match all 15 splits. The [shared check](../models/cae/split_manifest.py) handles uniform LF and CRLF. | Youssef ran `python -m unittest -v models.cae.test_split_manifest`. All 4 tests passed in 0.079 s, including rejection of irregular endings, content and order changes. |
-| High | Live `main` was at `fc98789`, 11 commits behind integration. No open PR was returned. The new [report](synthesis/synthesis.pdf), LaTeX source, logo and figures were local at review time. | Keep the reports and figure sources together. Verify the staged paths, publish integration, then review a PR into the default branch. Share a link to the exact reviewed version. |
+| Published | GitHub `main` and `codex/integration` both reached [06aec6a](https://github.com/youssefbouzine20/the-invisible-defect/tree/06aec6a457547b7ed3ca7b4b3230003dcca4fadc). | The [report](synthesis/synthesis.pdf), LaTeX source, logo and figures are included. |
 | Verified inputs | The [VAE loader](../models/vae/dataset.py) requires the shared splits. | The [CPU tests](../models/vae/test_handoff.py) cover missing or changed inputs and destination handling. They cannot establish GPU behavior or weight contents. |
 | Verified 24 December | The revised [PatchCore handoff](../models/patchcore/handoff.py) reserves a fresh run directory and checks map identity and peak scores. | Youssef confirmed 8/8 [CPU tests](../models/patchcore/test_handoff.py) passed. The two archived runs agreed on all 125 Bottle scores and maps. The bank hashes matched the manifests. No GPU rerun was involved. |
 | Medium | The Bottle and CAE–PatchCore analysis notebooks write figures and CSVs. [Audit](../data_tools/audit.py#L137) replaces its selected output. | Use new destinations for any repeats. For a read-only demonstration, open [all15_comparison](../notebooks/all15_comparison.ipynb). |
@@ -26,17 +26,50 @@ The [per-image rows](../outputs/comparison/all15/per_image.csv) identify the nin
 
 ## 2. Evidence against the approved plan
 
-| Requirement | Evidence and qualification |
-| --- | --- |
-| Scope and data | The 15-category study extends the Bottle and Tile proposal. The [saved audit](../outputs/audit/all.json) reports 15 passes, 1,258 paired masks, no reported integrity issues, no exact train/test image duplicates within category and no empty masks after resizing. It cannot exclude near duplicates or unseen production shifts. |
-| Normal training and common split | [Preparation](../data_tools/preparation.py) shuffles sorted normal IDs with seed 42 per category, rounding 20% for validation. The [manifests](../splits/) cover 2,903 training and 726 validation examples. Official test has 467 normal and 1,258 defective images. Model fitting uses normal product images. The PatchCore backbone also uses ImageNet pretraining. |
-| Common input, separate scoring | Full-frame RGB at 224 × 224. [CAE](../models/cae/model.py) shares weights for raw and location-adjusted residuals. [VAE](../models/vae/score.py) changes normalization and pooling together, retaining one raw map. [Custom PatchCore](../models/patchcore/README.md) concatenates two ResNet-18 layers, samples 10% of patches at random and scores by maximum distance. The proposal named Anomalib. Do not attribute these numbers to its implementation. |
-| Detection and localization | The four frozen exports each cover 2,451 inputs. Five scores produce 75 category metrics and 8,625 test decisions. The evaluator uses 60 category-map combinations, interpolates continuous maps to the native masks and includes normal-image pixels. The VAE-only mask protocol gives 85.25% pixel AUROC and 26.34% pixel AP. Use 85.29% and 26.45% in the joint study. |
-| Calibration and test independence | For each category and score the cutoff is the normal validation value at one-based rank `min(n, ceil(0.95 × (n + 1)))`. Only strictly higher scores trigger alerts. Some score variants followed test inspection, so final-test-only selection was not maintained. An independent confirmatory result needs fresh untouched observations. |
-| Bottleneck experiment | The [Carpet pilot](../models/cae/SPATIAL_PILOT.md) compared 16 × 14 × 14 and 4 × 28 × 28. Both contain 3,136 numbers and their surrounding networks differ. The proposed two-size comparison remains open. The YAML allows omission under time or GPU constraints. State the scope change honestly and confirm it with the instructor if necessary. |
-| Error analysis | The [joint report](synthesis/synthesis.pdf) covers false alarms, misses and four matched examples. Size groups contain 17, 482 and 759 defective images. Only four categories contribute to the smallest band. A peak hit permits ties and measures one location, not the fraction segmented. |
-| Timing and memory | The [T4 run](../outputs/benchmarks/t4-002/) contains 75 records under one protocol, 10 warm-ups each, three passes over each test set, FP32 and batch one. The isolated worker includes transfers and scoring. It excludes file loading and preparation. GPU memory is peak PyTorch allocation and host memory is lifetime process peak RSS. |
-| Submission | The [course gallery](https://anassbelcaid.github.io/deeplearning-course/student-projects/) confirms the title and four authors. The local synthesis has nine pages, six figures and four tables. No tracked team slide deck was found. Check the final submission instructions with the course announcement. |
+### What the course actually publishes
+
+The [student gallery](https://anassbelcaid.github.io/deeplearning-course/student-projects/) marks the project approved and lists the same four authors and research summary as the supplied `the-invisible-defect-proposal.yml`. Only the public summary can be checked against the gallery. The detailed commitments below come from the team’s YAML. The [course template](https://anassbelcaid.github.io/deeplearning-course/student-projects/project-proposal.yml) asks teams to name a design choice and predict its effect. The team chose CAE bottleneck size.
+
+The [course logistics](https://anassbelcaid.github.io/deeplearning-course/logistics.html) describe implementation, experimental reasoning and communication for coursework. They mention individual understanding and contribution for a group assessment. The [schedule](https://anassbelcaid.github.io/deeplearning-course/schedule.html) places presentations in the final two weeks. The public pages reviewed do not settle the detailed final rubric, date, slide length, demonstration, submission format or AI-use disclosure. Check the instructor’s latest [ED announcements](https://edstem.org/us/courses/102787/) for these items. Private announcements were unavailable for this review. A separate homework rubric should not be applied to this project.
+
+### Proposal checklist
+
+| Team commitment | Evidence and follow-up | Assessment |
+| --- | --- | --- |
+| Question and scope | Detection, localization, small defects and time are covered in [the synthesis](synthesis/synthesis.pdf), pp. 2–8. All three methods cover Bottle, Tile and 13 additional categories. | Covered. Three methods, five scores, four map families. |
+| Access and attribution | The [data guide](../data/README.md) gives the source, original license and authors. Page 7 credits the adapted examples and page 9 cites Bergmann et al. | Retain the credits in the report and slides. |
+| Dataset checks and 80/20 split | The [audit](../outputs/audit/all.json) passed all 15 categories with 1,258 paired masks and no reported integrity issues. [Seed 42 and rounding per category](../data_tools/preparation.py) produced 2,903 fitting and 726 validation normals. The official test covers 467 normal and 1,258 defective images. | Covered. Exact duplicate checks within categories cannot rule out near duplicates or production shifts. |
+| Normal-only fitting and comparable inputs | [CAE](../models/cae/train.py) and [VAE](../models/vae/vae_mvtec_all15_pipeline.ipynb) use normal fitting images. [PatchCore](../models/patchcore/patchcore.py) samples its bank from training patches. Models use the full 224 × 224 RGB frame. | Covered for MVTec fitting. Disclose ImageNet pretraining and method-specific processing. |
+| Planned PatchCore software | The team implemented ResNet-18 features and nearest-neighbor distances directly in PyTorch. It uses random sampling, no local feature aggregation and a maximum interpolated map score. | Changed implementation. Use “custom PatchCore” throughout. No Anomalib result is available. |
+| Holdout and calibration | Shared seed-42 splits and validation cutoffs are documented in the [protocol](experiment_protocol.md). The [CAE scoring notes](../models/cae/SCORING_TRANSFER.md) document that Bottle test errors motivated the adjusted rule. | Normal calibration is supported. The planned final-only use of the test set was not maintained for all choices. Treat results as exploratory. Replaying the same split cannot establish independent confirmation. |
+| Quantitative evaluation and failure cases | [Image](../outputs/comparison/all15/image_metrics.csv) and [pixel](../outputs/comparison/all15/pixel_metrics.csv) AUROC, [defect types](../outputs/comparison/all15/by_defect.csv), [size bands](../outputs/comparison/all15/by_size.csv) and figure 5 show detection, misses and false alarms. | Covered. For masks below 0.1%, only 17 images across four categories contribute. PatchCore both alerted and hit the mask on 4/17. That joint count differs from recall. |
+| Matched prediction time | The [T4 protocol](../outputs/benchmarks/t4-002/protocol.json) and [summary](../outputs/benchmarks/t4-002/overall.csv) cover all five configurations, 5,175 calls each, FP32 and batch one. | Covered. Three passes reuse the same 1,725 images. File loading and preprocessing are excluded. |
+| Two CAE bottleneck sizes | [Bottle CAE width study](#bottle-cae-width-study) changed the number of latent values at fixed spatial dimensions. The earlier Carpet geometry pilot retained 3,136 values. | Completed on Bottle after the reviewed revision. Results are exploratory. |
+| Feasibility and fallback | The proposal allowed a reduced Bottle-only scope and omission of the extra experiment under time or GPU constraints. The team in fact expanded to all categories. | The team also completed the paired Bottle experiment on CPU. |
+| Roles and presentation | [Team responsibilities](../README.md) correspond to the four named members. The published PDF has nine pages, six figures and four tables. | Integrate the individual studies and record actual writing and speaking contributions. No shared slide deck was identified in the reviewed tree. |
+
+**Which numbers to use.** The four exports have 2,451 predictions each. The five image scores yield 75 category rows and 8,625 test decisions. For the 60 category-map rows, the evaluator interpolates maps to native mask resolution and pools all pixels within category, including normals. The two VAE scores share the same map. Use pixel AUROC 85.29% and AP 26.45% in the main table. The VAE-only study at 224 × 224 gives 85.25% and 26.34%. Use the [joint benchmark](../outputs/benchmarks/t4-002/) with 10 warm-ups per job, transfers and scoring included. GPU figures are PyTorch peak allocation and host figures are process peak RSS.
+
+**What can already be called an experiment.** In the [matched Carpet study](../models/cae/STRUCTURAL_LOSS_PILOT.md), training with L1 plus SSIM instead of L1 raised pixel AP from 0.01623 to 0.01873 while image AUROC fell from 0.30658 to 0.29535. The loss changed at fixed architecture. This is a separate loss comparison.
+
+### Bottle CAE width study
+
+Would stronger compression erase details of a normal rim and raise the false alarm rate? The [paired experiment](../notebooks/cae_bottleneck_bottle.ipynb) found two fewer false alarms with eight channels. Both networks raised 38 alerts across 83 bottles. The narrower one flagged two more defective bottles and two fewer healthy ones.
+
+Both networks were trained from scratch on CPU using the same 167 normal images, seed 42, batch order, 224 × 224 RGB input, Adam at 0.001 and L1 loss. Halving the latent width at 14 × 14 reduced the latent count from 3,136 to 1,568 and the parameter count from 279,987 to 272,043. Only the projection and first decoder convolution changed. The [protocol](../outputs/bottle-width-demo/protocol.json) capped training at 100 epochs with patience 12.
+
+Each model retained its lowest validation L1 checkpoint. The image score averaged the 502 largest channel-mean absolute errors. An alert required a score strictly above the 41st of 42 sorted normal validation scores. We used the same 42 images for checkpoint selection and calibration, then froze both cutoffs before scoring the test set.
+
+| Width | Best epoch / total | Validation L1 | Cutoff | False alarms / 20 | Detected / 63 | Image AUROC | Pixel AUROC | Pixel AP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CAE-16 | 24 / 36 | 0.02572 | 0.24619 | 6 | 32 | 64.84% | 72.41% | 12.84% |
+| CAE-8 | 37 / 49 | 0.02450 | 0.24441 | 4 | 34 | 68.49% | 74.64% | 13.88% |
+
+The [paired decisions](../outputs/bottle-width-demo/paired_decisions.csv) agree on 79 images. CAE-8 avoided alerts on healthy bottles 013 and 019 and detected large break 013 and small break 009. Both missed 15 of 21 contamination cases. The [normal rim example](../outputs/bottle-width-demo/normal_rim.png) shows visible residuals along the rim even though both scores stayed below their cutoffs.
+
+Each healthy bottle changes the observed false alarm rate by five percentage points. These [results](../outputs/bottle-width-demo/summary.csv) describe one seed on a previously inspected test category. They do not establish that narrowing a bottleneck generally improves detection. The retrained CAE-16 is the control for this pair. Keep the original five configurations and T4 timings unchanged.
+
+The larger comparison needs no retraining to support its descriptive results. A new Anomalib run is warranted only if that particular implementation must be delivered or the team wants a separate replication. An independent confirmation would need unseen data or a genuinely untouched evaluation set. Neither running the existing code again nor changing thresholds after seeing test errors provides one.
 
 ## 3. Reconciliation of saved results
 
@@ -83,9 +116,9 @@ The observed maxima were 0.0001475215 for CAE Reference and 0.01796722 for CAE A
 
 ## 4. Repository and verification scope
 
-- In the reviewed tree, Git tracks 17,174 paths including 33 notebooks. The four shared analysis notebooks, 11 CAE notebooks and VAE notebook have saved execution counts. No tracked notebook stores an error output. The 15 category notebooks and two Colab notebooks are source copies. Local visual outputs cover Bottle, Cable, Capsule, Carpet, Grid and Hazelnut. The saved dataset audit covers all 15.
-- An ignored old copy of `data_preparation.ipynb` under `outputs/local_notebook_runs` still points to the retired package. The [current notebook](../notebooks/data_preparation.ipynb) uses the shared loader and records all 15 splits. Use the tracked notebook.
-- The four main exports contain 9,804 validation and test maps. The additional 250 maps belong to the Bottle pilots. The [comparison manifest](../outputs/comparison/all15/protocol.json) fingerprints the 15 split files, four prediction CSVs and four run descriptions. Those 23 hashes alone cannot certify every map or raw image.
+- In the reviewed tree, Git tracks 17,199 paths including 33 notebooks. The four shared analysis notebooks, 11 CAE notebooks and VAE notebook have saved execution counts. No tracked notebook stores an error output. The 15 category notebooks and two Colab notebooks are source copies. Local visual outputs cover Bottle, Cable, Capsule, Carpet, Grid and Hazelnut. The saved dataset audit covers all 15.
+- An ignored old copy of `data_preparation.ipynb` under `outputs/_local/local_notebook_runs` still points to the retired package. The [current notebook](../notebooks/data_preparation.ipynb) uses the shared loader and records all 15 splits. Use the tracked notebook.
+- The four main exports contain 9,804 validation and test maps. The Bottle pilots add 250 maps and the subsequent width study adds another 250. The [comparison manifest](../outputs/comparison/all15/protocol.json) fingerprints the 15 split files, four prediction CSVs and four run descriptions. Those 23 hashes alone cannot certify every map or raw image.
 - The original VAE handoff lacks some provenance fields requested in the protocol, including a Git revision. Preserve it unchanged. The separate checkpoint archive, training references and Drive paths are dependencies for inference replay. Reading the comparison requires none of those private assets.
 - The [shared tests](../data_tools/test_compare.py) and [metric tests](../data_tools/test_evaluate.py) cover ranking, ties, native alignment, malformed rows, split coverage and protection of existing outputs. On 24 December 2026 Youssef ran both modules in the project environment. All nine tests passed in 0.354 s. Unit tests do not verify all model weights, full datasets or notebook execution.
 
@@ -94,7 +127,7 @@ The observed maxima were 0.0001475215 for CAE Reference and 0.01796722 for CAE A
 1. Completed on 24 December 2026. All nine shared unit tests passed.
 2. Completed the VAE document correction, seven VAE checks and eight PatchCore checks. The published outputs remain unchanged.
 3. Completed on 24 December 2026. The owner reran the evaluator from the frozen exports. All 23 input hashes and all six tables agreed.
-4. Resolve the proposed bottleneck experiment as a documented scope decision. Finish the joint presentation, review the PDF and its attributions, then verify the exact GitHub link the instructor will receive.
+4. Include the separate Bottle width study and its limitations. Finish the joint presentation, review the PDF and its attributions, then verify the exact GitHub link the instructor will receive.
 
 ### Full comparison repeat on 24 December 2026
 
@@ -109,7 +142,7 @@ The owner ran `python -m data_tools.verify_comparison` from the repository root.
 | Defect types | 365 |
 | Defect sizes | 170 |
 
-The local repeat is in `outputs/review-_gj3cj8v/comparison/`. The [original comparison](../outputs/comparison/all15/) remains the reporting source. This repeat predates the CAE split compatibility edits and does not exercise the legacy export tools.
+The local repeat is in `outputs/_local/review-_gj3cj8v/comparison/`. The [original comparison](../outputs/comparison/all15/) remains the reporting source. This repeat predates the CAE split compatibility edits and does not exercise the legacy export tools.
 
 ### Reproduction commands for the project owner
 

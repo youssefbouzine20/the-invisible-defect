@@ -2,7 +2,7 @@
 
 How well can a model trained on normal products detect and locate a defect it has never seen? We compared two reconstruction models and a custom PatchCore implementation on all 15 categories of MVTec AD.
 
-**[Open the comparison notebook](notebooks/all15_comparison.ipynb)** · [Results by category](outputs/comparison/all15/image_metrics.csv) · [Evaluation protocol](docs/experiment_protocol.md) · [Progress and open questions](docs/project_progress.md)
+**[Open the comparison notebook](notebooks/all15_comparison.ipynb)** · [Results by category](outputs/comparison/all15/image_metrics.csv) · [Evaluation protocol](docs/experiment_protocol.md) · [Notebook guide](#notebook-guide) · [Delivery checklist](docs/project_progress.md)
 
 ## Results
 
@@ -42,12 +42,32 @@ Memory columns show the largest category peak. GPU measures PyTorch allocations 
 
 [Overall timings](outputs/benchmarks/t4-002/overall.csv) · [Timings by category](outputs/benchmarks/t4-002/by_category.csv) · [Run settings](outputs/benchmarks/t4-002/protocol.json) · [Measurement protocol](docs/experiment_protocol.md#runtime-and-memory)
 
+## Notebook guide
+
+Start with [the 15-category comparison](notebooks/all15_comparison.ipynb) for the report. It reads the saved tables. The other notebooks answer specific questions.
+
+| Task | Notebook | Use |
+| --- | --- | --- |
+| Inspect one category | [15 category notebooks](notebooks/categories/) | Read the saved audit and inspect examples. |
+| Understand the shared split | [Data preparation](notebooks/data_preparation.ipynb) | Review the split before any training. Keep the saved IDs fixed. |
+| Review the first Bottle comparison | [Bottle pilot](notebooks/model_comparison.ipynb) | Earlier VAE and PatchCore runs. Its export cells write to the pilot folder. |
+| Investigate localization failures | [CAE and PatchCore](notebooks/cae_vs_patchcore.ipynb) | Explore border responses, defect size and calibration. Export cells write analysis files. |
+| Replay the five scores | [Common inference](notebooks/common_inference.ipynb) | Colab, with the separate VAE checkpoint archive. |
+| Inspect runtime and memory | [GPU benchmark](notebooks/gpu_benchmark.ipynb) | The published measurements use run `t4-002`. |
+| Compare bottlenecks | [CAE-8 and CAE-16](notebooks/cae_bottleneck_bottle.ipynb) | Separate Bottle experiment. For the local demo use sections 4 and 11 with PyTorch. |
+
+### Bottle follow-up
+
+We retrained two CAEs with 8 or 16 latent channels on the same Bottle split. Each model flagged 38 of 83 test images. CAE-8 detected 34 of 63 defects and raised 4 false alarms among 20 normal images. CAE-16 detected 32 and raised 6 false alarms. Both missed 15 of 21 contamination cases. The finding is exploratory and limited to this category and seed.
+
+[Paired results](outputs/bottle-width-demo/summary.csv) · [Example](outputs/bottle-width-demo/normal_rim.png) · [Demo instructions](app/README.md) · [Presentation outline](docs/presentation/README.md)
+
 ## Setup
 
-The notebook contains saved figures and tables. You can read it on GitHub without downloading the dataset. To run it locally, use Python 3.13 and Git Bash. The clone includes the images and frozen exports and can take several gigabytes. If you already have this branch locally, skip the clone and use your existing environment.
+The [comparison notebook](notebooks/all15_comparison.ipynb) contains saved figures and tables. You can read it on GitHub without downloading the dataset. To run it locally, use Python 3.13 and Git Bash. The clone includes the images and frozen exports and can take several gigabytes. If you already have this branch locally, skip the clone and use your existing environment.
 
 ```bash
-git clone --branch codex/integration --single-branch https://github.com/youssefbouzine20/the-invisible-defect.git
+git clone --branch main --single-branch https://github.com/youssefbouzine20/the-invisible-defect.git
 cd the-invisible-defect
 python -m venv .venv
 source .venv/Scripts/activate
@@ -85,7 +105,7 @@ For new measurements, use the [validation notebook](notebooks/common_inference.i
 
 The CAE scores share model weights. The custom PatchCore run uses a frozen ImageNet ResNet-18 and random 10% patch sampling. The benchmark used the 15 original VAE checkpoints supplied separately by Rime. The checkpoints stay outside Git.
 
-The [Bottle pilot](notebooks/model_comparison.ipynb) uses earlier VAE and PatchCore runs. The [CAE and PatchCore analysis](notebooks/cae_vs_patchcore.ipynb) examines calibration, defect size and border effects. Keep these studies separate from the full comparison above.
+Published comparisons use the saved exports in `outputs/`. Keep private checkpoints in `checkpoints/` and local archives in `outputs/_local/`. Both locations are excluded from Git.
 
 ## Data and attribution
 

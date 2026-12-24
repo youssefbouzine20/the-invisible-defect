@@ -241,9 +241,9 @@ PatchCore's memory use varied across categories. The sampled bank contained 3,76
 
 The CAE and VAE learned from normal images in each product category. PatchCore used a feature extractor pretrained on ImageNet. The comparison therefore includes a difference in prior training. Our implementation also uses random subsampling and a maximum-distance score in place of the coreset selection and reweighting of the original method \cite{patchcore}. The original proposal specified Anomalib. We implemented this variant directly in PyTorch.
 
-We used the common evaluator for every headline result. For example, the individual VAE study evaluated resized masks and reported a mean pixel AUROC of 85.25\%. The common evaluation on native masks gave 85.29\%. The separate CAE study reported 20.01\% mean pixel AP with a coarse residual map, compared with 13.97\% for the reference map. That exploratory variant lies outside the five timed configurations.
+The VAE achieved 85.25\% mean pixel AUROC on resized masks and 85.29\% on native masks in the common evaluation. A separate CAE study reported 20.01\% mean pixel AP with a coarse residual map versus 13.97\% for the reference. This exploratory variant lies outside the five timed configurations.
 
-The Carpet architecture experiment retained 3,136 latent values while changing the spatial layout from $16\times14\times14$ to $4\times28\times28$. It also changed network depth and width. The proposed comparison of two bottleneck sizes with other settings fixed remains open.
+In a separate Bottle study, we retrained two CAEs with 16 or 8 channels on the same $14\times14$ latent grid. At their respective validation cutoffs, both flagged 38 of 83 test images. With eight channels, false alarms fell from 6 to 4 among 20 normal bottles and detections rose from 32 to 34 among 63 defective bottles. Both missed 15 of 21 contamination cases. This single-seed result is specific to Bottle.
 
 \subsection{Reproducibility and scope}
 
