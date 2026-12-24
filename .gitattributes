@@ -7,6 +7,7 @@
 /outputs/vae/run-all15/** -text
 /outputs/patchcore/all-001/** -text
 /outputs/comparison/all15/** -text
+/outputs/benchmarks/t4-002/** -text
 
 # Keep the split bytes used by the common evaluation stable on Windows.
 /splits/*.json text eol=lf

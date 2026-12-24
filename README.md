@@ -22,6 +22,24 @@ The study uses 2,903 normal training images, 726 normal validation images and 1,
 
 [Macro averages](outputs/comparison/all15/macro.csv) · [Pixel metrics](outputs/comparison/all15/pixel_metrics.csv) · [Individual decisions](outputs/comparison/all15/per_image.csv) · [Defect types](outputs/comparison/all15/by_defect.csv) · [Defect sizes](outputs/comparison/all15/by_size.csv)
 
+## Inference on a Tesla T4
+
+The reference CAE had the lowest median latency in all 15 categories. Custom PatchCore gained 23.73 percentage points in macro image AUROC over that baseline. Its median latency was 3.48 times as high, and its peak GPU allocation reached 278.47 MiB on Hazelnut.
+
+| Configuration | Median (ms) | P95 (ms) | Images/s | Peak GPU (MiB) | Peak process RAM (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CAE Reference | 2.142 | 2.865 | 440.86 | 10.93 | 1,351.45 |
+| CAE Adjusted | 2.873 | 7.163 | 292.06 | 10.93 | 1,351.78 |
+| VAE Raw | 7.871 | 12.039 | 113.94 | 74.50 | 1,542.15 |
+| VAE Adjusted | 7.871 | 11.531 | 115.77 | 74.50 | 1,543.81 |
+| Custom PatchCore | 7.463 | 10.296 | 127.56 | 278.47 | 1,451.97 |
+
+Each configuration processed the same 1,725 images three times at batch size one in FP32. The median and P95 pool all 5,175 calls per configuration, so larger categories carry more weight. Throughput uses mean latency. Timing starts with a prepared image in CPU memory and ends when the score and heatmap are back on the CPU. Loading, resizing and file access are excluded.
+
+Memory columns show the largest category peak. GPU measures PyTorch allocations during inference. Process RAM includes worker setup and prepared inputs. The two VAE medians agree to three decimals. This run gives little evidence of a median latency difference between them.
+
+[Overall timings](outputs/benchmarks/t4-002/overall.csv) · [Timings by category](outputs/benchmarks/t4-002/by_category.csv) · [Run settings](outputs/benchmarks/t4-002/protocol.json) · [Measurement protocol](docs/experiment_protocol.md#runtime-and-memory)
+
 ## Setup
 
 The notebook contains saved figures and tables. You can read it on GitHub without downloading the dataset. To run it locally, use Python 3.13 and Git Bash. The clone includes the images and frozen exports and can take several gigabytes. If you already have this branch locally, skip the clone and use your existing environment.
@@ -48,6 +66,12 @@ python -m data_tools.compare --output outputs/comparison/all15_repeat
 
 Choose a new output folder each time. The evaluator refuses to overwrite an existing run. To view a repeat, change the notebook's `folder` variable. The [run manifest](outputs/comparison/all15/protocol.json) records input hashes and score columns.
 
+## Reproduce the timing study
+
+The [benchmark folder](outputs/benchmarks/t4-002/) contains the 75 raw records and both CSV tables. Section 7 of the [Colab notebook](notebooks/gpu_benchmark.ipynb) can read the saved records from Drive without a GPU. Copy the folder to `MyDrive/The Invisible Defect/benchmarks/t4-002` if needed and set `summary_id = "t4-002"` in that section. A fresh summary goes into a separate subfolder.
+
+For new measurements, use the [validation notebook](notebooks/common_inference.ipynb) with the separate checkpoint archive to rebuild the training references. Point the benchmark notebook at that validation run. Keep the pinned data revision and upload [inference.py](data_tools/inference.py) and [benchmark.py](data_tools/benchmark.py) when prompted. Choose a fresh run ID in section 4 and keep the same runtime through section 6. The report uses only `t4-002`.
+
 ## Who does what
 
 | Contributor | Work | Where to start |
@@ -57,7 +81,7 @@ Choose a new output folder each time. The evaluator refuses to overwrite an exis
 | Rime Khazraoui | Variational autoencoder and adjusted image scoring | [VAE](models/vae/) · [Report](models/vae/REPORT_VAE.pdf) |
 | Houssam El Mezgueldi | Patch features and nearest-neighbor scoring | [Custom PatchCore](models/patchcore/) |
 
-The CAE scores share model weights. The custom PatchCore run uses a frozen ImageNet ResNet-18 and random 10% patch sampling. The VAE export contains scores and maps. The original 15 VAE checkpoints are still needed for matched inference timing.
+The CAE scores share model weights. The custom PatchCore run uses a frozen ImageNet ResNet-18 and random 10% patch sampling. The benchmark used the 15 original VAE checkpoints supplied separately by Rime. The checkpoints stay outside Git.
 
 The [Bottle pilot](notebooks/model_comparison.ipynb) uses earlier VAE and PatchCore runs. The [CAE and PatchCore analysis](notebooks/cae_vs_patchcore.ipynb) examines calibration, defect size and border effects. Keep these studies separate from the full comparison above.
 

@@ -1,6 +1,6 @@
 # The Invisible Defect project progress
 
-Updated 23 December 2026
+Updated 24 December 2026
 
 ## Current status
 
@@ -12,14 +12,126 @@ We evaluated all 15 categories of MVTec AD from the saved CAE, VAE and custom Pa
 | 21 December | CAE and PatchCore | [Calibration and localization](../notebooks/cae_vs_patchcore.ipynb) on 1,725 test images |
 | 23 December | Full comparison | [Five scores](../outputs/comparison/all15/macro.csv), [four map families](../outputs/comparison/all15/pixel_metrics.csv) and [8,625 decisions](../outputs/comparison/all15/per_image.csv) |
 | 23 December | Repository handoff | Included [2,451 VAE maps and two metadata files](../outputs/vae/run-all15/), [both audit reports](../outputs/audit/), the [evaluator](../data_tools/compare.py) and [checks](../data_tools/test_compare.py). The earlier pilots are preserved. |
+| 24 December | Matched T4 benchmark | [75 category runs](../outputs/benchmarks/t4-002/by_category.csv) and [five pooled summaries](../outputs/benchmarks/t4-002/overall.csv) across 25,875 calls |
+
+**23 December 2026 · Comparison coverage.** The [per-image table](../outputs/comparison/all15/per_image.csv) contains the same 1,725 distinct test IDs for each configuration. In the [category results](../outputs/comparison/all15/image_metrics.csv), custom PatchCore led image AUROC on 10 categories, VAE Adjusted on Cable, Grid, Toothbrush and Transistor, and CAE Adjusted on Screw. These are descriptive rankings. Both VAE scores use the same pixel map.
 
 ## Next steps
 
 - [x] Verify the full export, category splits, cutoffs, and saved figures. Review Grid, Leather and Hazelnut at fixed thresholds.
-- [ ] Verify CAE and PatchCore inference against saved validation predictions before timing either model.
-- [ ] Obtain the original VAE checkpoints for all 15 categories, identify their training run and recover the reference arrays or rebuild them from training IDs.
-- [ ] Measure batch-one latency and memory on matched hardware using the [benchmark protocol](experiment_protocol.md#runtime-and-memory). Keep model loading and file access outside the timing window.
+- [x] 23 December 2026 — Prepared the [common inference module](../data_tools/inference.py) and [Colab validation notebook](../notebooks/common_inference.ipynb) locally. Static checks are complete.
+- [x] Replayed CAE and custom PatchCore on all validation images. Decision differences were confined to exact saved ties.
+- [x] 23 December 2026 — Received 15 VAE checkpoints and their training histories. Verified the local copies and compared one normal validation sample per category with the original export.
+- [x] Rebuilt VAE references from normal training IDs and replayed both scores on all validation images.
+- [x] 23 December 2026 — Prepared the isolated benchmark and checked the local inputs.
+- [x] Measure batch-one latency and memory on matched hardware using the [benchmark protocol](experiment_protocol.md#runtime-and-memory). Keep model loading and file access outside the timing window.
+- [x] Verify the t4-002 summary export and review latency and memory across all five configurations.
+- [x] Import and verify the t4-002 benchmark archive locally.
+- [x] 24 December 2026 - Reviewed the 86 staged paths. All 78 benchmark files matched the ZIP byte for byte and the two Python modules matched the run protocol. Aligned the local benchmark notebook defaults with the completed run, `t4-002`.
+- [ ] Include the updated notebook and progress log in the benchmark commit and publish it on the integration branch.
 - [ ] Prepare the joint report and presentation. Include category counts for small defects, examples of false alarms and misses, and the limits of the comparison.
+
+### GPU benchmark preparation — 23 December 2026
+
+Youssef reported a Tesla T4 with 14.56 GiB GPU memory, CUDA 13.0, 12.67 GiB system RAM and 92.6 GiB free disk. Python 3.13.18, PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130 and NumPy 2.4.6 match the validation environment.
+
+Prepared the [Colab notebook](../notebooks/gpu_benchmark.ipynb) and [isolated worker](../data_tools/benchmark.py). Static checks covered seven code cells, both local module digests, 23 protocol input hashes and the file inventory at `7f1aede` (3,629 normal training-pool images, 1,725 test inputs and no masks). The first GPU measurements are reported in section 5 below.
+
+The planned study uses 75 fresh workers at batch one in FP32. Each checks ten validation scores before three timed passes over the category's test inputs. The latency window includes transfers and score and map computation. Peak worker RSS includes setup and prepared inputs. Peak GPU allocation uses PyTorch counters after warm-up. Frozen cutoffs remain unchanged. Each completed job has a separate Drive record. Keep measurements from different machines in separate runs.
+
+**2026-12-23 · Benchmark section 1.** The reported Colab session confirmed a Tesla T4, CUDA 13.0, PyTorch 2.14.1+cu130 and 112.51 GiB free disk. Drive mounted and the reference arrays and validation tables passed checksum verification for all 15 categories. The VAE ZIP was present (844,221,337 bytes). Its full digest check is in section 4.
+
+**2026-12-23 · Benchmark section 2.** The reported Colab checkout at `7f1aede` matched all six counts. It included 15 splits, 3,629 normal images for training and validation, 1,725 test images, 15 PatchCore banks, 15 CAE checkpoints and 15 CAE references. Both local Python modules match the section 3 checksums.
+
+**2026-12-23 · Benchmark section 3.** Colab loaded both verified modules and reported CAE Reference, CAE Adjusted, VAE Raw, VAE Adjusted and PatchCore with 75 frozen cutoffs across 15 categories.
+
+**2026-12-23 · Benchmark section 4.** Colab verified the checkpoint archive and the CAE weights, references, VAE weights and PatchCore banks for all 15 categories. The Drive run `benchmarks/t4-001` started with 0/75 completed jobs.
+
+**2026-12-23 · Benchmark section 5, Bottle.** Colab reported five jobs saved in `t4-001`. Each worker passed its warm-up score checks and measured 83 images three times, for 1,245 calls in total. The maximum absolute warm-up score difference reported for CAE Adjusted was 0.00201.
+
+| Configuration | Median ms | P95 ms | Images/s | Peak GPU MiB | Peak worker RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CAE Reference | 2.44445 | 2.64118 | 437.64 | 10.93 | 1298.19 |
+| CAE Adjusted | 6.02806 | 7.27277 | 196.80 | 10.93 | 1304.89 |
+| VAE Raw | 9.70086 | 12.77808 | 106.24 | 74.50 | 1508.87 |
+| VAE Adjusted | 7.08706 | 10.37444 | 133.61 | 74.50 | 1496.54 |
+| Custom PatchCore | 6.19113 | 8.49329 | 152.80 | 160.47 | 1406.15 |
+
+Throughput uses mean latency. The VAE variants share reconstruction and differ in score computation. Their Bottle latency ordering alone cannot establish the cause or predict the full study ranking.
+
+**2026-12-24 - Section 6 interrupted.** The reported Drive listing for `t4-001` contains the protocol and 65/75 job files covering all five configurations for 13 categories. Wood and Zipper are missing (10 jobs). The Colab recovery check verified 65 record hashes and their links to the saved protocol. The combined GPU and boot fingerprint changed. Preserve `t4-001` as a separate partial benchmark.
+
+**2026-12-24 - Benchmark restart, section 1.** The new T4 session reported CUDA 13.0, PyTorch 2.14.1+cu130 and 112.5 GiB free disk. Drive was mounted, the VAE ZIP was present (844,221,337 bytes) and all 15 reference arrays and validation tables passed the checksum checks.
+
+**2026-12-24 - Benchmark restart, section 2.** Colab reported `7f1aede` with all six expected counts (15 splits, 3,629 normal images, 1,725 test images and 15 each of the banks, CAE checkpoints and references). Local module digests match the notebook.
+
+**2026-12-24 - Benchmark restart, section 3.** Youssef confirmed all five configurations and 75 frozen cutoffs.
+
+**2026-12-24 - Benchmark restart, section 4.** Colab verified all 15 sets of CAE weights, reference arrays, VAE weights and PatchCore memory banks. Drive directory `benchmarks/t4-002` reported 0/75 completed jobs. Keep `t4-001` separate.
+
+**2026-12-24 - Benchmark restart, section 5.** Colab reported five Bottle jobs saved in `t4-002` with 249 calls each (1,245 total). Warm-up checks passed.
+
+| Configuration | Median ms | P95 ms | Images/s | Peak GPU MiB | Peak worker RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CAE Reference | 2.10028 | 2.88490 | 436.30 | 10.93 | 1299.25 |
+| CAE Adjusted | 6.60479 | 7.65009 | 183.10 | 10.93 | 1302.46 |
+| VAE Raw | 8.62569 | 14.04219 | 103.16 | 74.50 | 1509.15 |
+| VAE Adjusted | 9.57564 | 11.95529 | 104.89 | 74.50 | 1495.50 |
+| Custom PatchCore | 6.46554 | 8.73904 | 146.14 | 160.47 | 1405.57 |
+
+The two sessions gave opposite median latency rankings for VAE Raw and Adjusted. In the second session Raw had a lower median and higher P95. Report the runs separately.
+
+**2026-12-24 - Benchmark section 6.** The Colab log for `t4-002` shows 5 verified Bottle jobs and 70 newly saved jobs. All 75 unique category and configuration pairs match the test counts in [image_metrics.csv](../outputs/comparison/all15/image_metrics.csv) for three passes. Each configuration has 5,175 calls on 1,725 images, giving 25,875 timings. CAE Reference had the lowest median in each of the 15 categories (2.001 to 2.623 ms).
+
+**2026-12-24 - Benchmark section 7.** Colab reported 75/75 records and 25,875 verified calls on a Tesla T4 with PyTorch 2.14.1+cu130. All 75 category medians in the displayed table agree with the section 6 log at three decimals. Colab confirmed the CSV write and read-back in t4-002/summaries/fb64870fd1fa. Values below are rounded from the Colab output.
+
+| Configuration | Median ms | P95 ms | Images/s | Max GPU MiB | Max worker RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CAE Reference | 2.142 | 2.865 | 440.859 | 10.926 | 1351.445 |
+| CAE Adjusted | 2.873 | 7.163 | 292.061 | 10.926 | 1351.781 |
+| VAE Raw | 7.871 | 12.039 | 113.941 | 74.504 | 1542.152 |
+| VAE Adjusted | 7.871 | 11.531 | 115.771 | 74.504 | 1543.809 |
+| PatchCore | 7.463 | 10.296 | 127.562 | 278.473 | 1451.969 |
+
+Each pooled median and P95 uses 5,175 calls (three passes over 1,725 images). Throughput uses mean latency. The VAE variants have the same median at displayed precision. GPU values are peak PyTorch allocations across categories. Process RSS includes setup and input buffers.
+
+**2026-12-24 - Local benchmark import.** All 78 supplied files matched the downloaded ZIP byte for byte. The [run folder](../outputs/benchmarks/t4-002/) holds the protocol, 75 timing records and two CSVs at its root. Checked the Colab module hashes, revision, test IDs against the full comparison and 750 warm-up entries against the validation splits and saved scores. Recomputing from 25,875 nanosecond durations reproduced all 75 category rows and five pooled rows within numerical precision. The recheck used the recorded memory peaks. It did not repeat GPU inference. Archive SHA-256 `e44c97e5476cae025db2381c0dc85d26667d85c9fdf8c05b691be499a2b22b40`.
+
+The [README](../README.md#inference-on-a-tesla-t4) gives the latency and memory results. Only this completed run is included. Review the staged files before committing and pushing to `codex/integration`.
+
+### Shared inference preparation — 23 December 2026
+
+**2026-12-23 · Colab cell 1.** Youssef reported Python 3.13.18, PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130, NumPy 2.4.6 and Pillow 13.0.0. CUDA 13.0 was available on a Tesla T4 with 14.56 GiB GPU memory and 112.51 GiB free disk.
+
+**2026-12-23 · Colab cell 2.** The reported checkout at `7f1aede` matched all six counts. It contains 15 splits, 3,629 normal images, 2,904 validation maps, 15 PatchCore banks, 15 CAE checkpoints and 15 CAE references.
+
+**2026-12-23 · Colab cell 3.** The uploaded `inference.py` passed the notebook digest and import checks. The study identified 15 categories, 75 fixed cutoffs, 2,903 training images and 726 normal validation images.
+
+**2026-12-23 · Colab cell 4.** Drive mounted and the notebook confirmed the archive checksum and all 15 sets of CAE weights, CAE references, VAE weights and PatchCore banks.
+
+**2026-12-23 · Colab cell 5.** On `bottle/train/good/037.png`, all five scores remained strictly below the frozen cutoffs. No ties or decisions changed. The largest absolute score difference was 0.00014544 for CAE Adjusted (0.00433% relative). Its map MAE was 0.00033049 and the largest pixel difference was 0.015283. PatchCore reported zero map difference.
+
+**2026-12-23 · Colab cell 6.** Bottle replay covered 42 normal validation images × five scores. Decisions agreed in 207/210 comparisons and 205/205 away from exact saved ties. All three changes were from equality to strictly above the frozen cutoff. Checked the IDs against the original exports. PatchCore 140 had identical maps and a peak of 4.347140312194824 versus 4.347140312 in the CSV. VAE Raw 047 differed by at most 3.28e-7 and CAE Adjusted 165 rose from 7.289284 to 7.289345 (display precision). CAE Adjusted had the largest overall absolute score difference (0.002009392), mean map error (0.000369877) and maximum pixel difference (0.032514). This is a validation replay, not an independent false-alarm estimate. Keep cutoffs unchanged.
+
+**2026-12-23 · Colab cell 7.** The reported score counts match five configurations on the saved normal validation IDs for each of 15 categories. Of 3,630 comparisons on 726 images, 3,592 retained their alert decision (98.95%) and 38 changed. Tile had five changes and Toothbrush had zero. There is one exact saved cutoff tie in each of the 75 category–score pairs. The category totals alone cannot identify which decisions changed. Next, review the cell 8 errors and changed rows by saved tie status before timing. No test metrics were inferred from validation agreement.
+
+**2026-12-23 · Validation replay recovered.** The standalone Colab reader reported successful integrity checks across 15 categories, 726 normal validation images and 3,630 comparisons. The frozen CSVs independently confirm 15 exact cutoff ties per configuration and all five reported maximum-error sample IDs and saved scores. Decisions agreed on 3,592/3,630 (98.9532%) including 3,555/3,555 away from ties. All 38 flips were saved ties. The strict comparison changed those from normal to alert. Preserve the frozen cutoffs. This measures agreement on calibration images, not test accuracy.
+
+| Score | Maximum absolute score difference | Mean absolute map difference | Changed / saved ties |
+| --- | ---: | ---: | ---: |
+| CAE Reference | 0.0001475215 | 0.0000196118 | 8/15 |
+| CAE Adjusted | 0.01796722 | 0.0005842679 | 10/15 |
+| VAE Raw | 0.000001519918 | 0.0000003731604 | 6/15 |
+| VAE Adjusted | 0.0007667542 | 0.0000003731604 | 6/15 |
+| Custom PatchCore | 5e-10 | 0 | 8/15 |
+
+Zipper 109 illustrates both outcomes. Its CAE Reference score was exactly at the cutoff and increased on replay. The adjusted score changed by 0.0903% relative to its saved value and remained above the cutoff. The completed matched benchmark is documented above.
+
+**2026-12-23 · Session restart before cell 8.** The first run reported all 15 category saves. Remount Drive and check the existing run's completion markers and file hashes before restoring the cell 8 summary from the saved validation tables. No fresh inference is needed if the files are intact. The original cell 8 stopped with a missing study object after the restart. Use a self-contained Drive reader for the existing run. Recovery was completed as described above.
+
+Use the eight code cells in order, beginning with the Colab GPU check. The notebook fetches revision `7f1aede`, requests the local `data_tools/inference.py` file and reads the original VAE checkpoint ZIP from My Drive. It checks artifact digests before loading. The new loader accepts the CAE split digest under equivalent LF and CRLF encodings without rewriting a split. Each configuration uses its existing cutoff from `outputs/comparison/all15/image_metrics.csv`.
+
+Static inspection confirmed syntax, 23 source hashes, the paths for 3,629 normal images and 2,904 reference maps, and exclusion of test images and masks. Colab execution was subsequently completed as recorded above. Start with one Bottle validation image and then all 42. Review score and map errors and decision changes, including ties. If the pilot is consistent, the full replay covers 726 validation images and 3,630 scores. The two VAE scores share a raw map. Rebuild each VAE median and MAD from training IDs only. Cell 7 writes a new private Drive directory for validation differences and reconstructed references. This replay is separate from the latency benchmark.
 
 ### Five image scores across MVTec AD — 23 December 2026
 
@@ -53,7 +165,15 @@ The [course gallery](https://anassbelcaid.github.io/deeplearning-course/student-
 - The area bands in [by_size.csv](../outputs/comparison/all15/by_size.csv) contain 17, 482 and 759 defective images. Below 0.1% of native area, Capsule and Pill each contribute seven images, Leather two and Screw one. PatchCore alerts on 10/17 and has a peak inside the mask on 6/17. VAE Raw alerts on 2/17 and has a peak inside on 10/17. Each count uses all 17 images. A peak hit only requires one maximum inside the mask. Composition and small counts limit generalization.
 - Reproduction issue in [CAE export](../models/cae/export.py#L54). Both runs record split hashes matching the CRLF form of all 15 current LF manifests. A raw byte check can reject a fresh export. Verify line-ending equivalence and retain strict checks for any content change before replay. No manifests or checkpoints changed.
 - 23 December 2026 — CAE and PatchCore handoff check. All 15 CAE checkpoint pairs and 15 bank hashes match the saved metadata. All 15 CAE reference files contain finite 224 × 224 median and scale arrays with positive scales. The saved model code supports reuse. Next, check parity on validation inputs in Colab with the original ResNet-18 weights before timing. Exclude disk reads from PatchCore timing. Runtime parity remains unverified.
-- Next priority is the [matched latency protocol](experiment_protocol.md). The VAE export contains no weights. Obtain the original 15 category checkpoints and training references or rebuild references from the same training IDs. Verify score parity first. Draft the joint report in parallel and label comparisons exploratory because of previous test inspection. Do not infer inference latency from saved maps or export durations.
+- Next priority is the [matched latency protocol](experiment_protocol.md). Verify score parity first. Keep model loading outside timed intervals.
+
+### VAE checkpoint handoff — 23 December 2026
+
+The separate checkpoint archive (SHA-256 `80ee1d1ee41289cd405493747c9f32b10cae9b394cbd664096f94d4c2b8b95ec`) supplied 15 distinct weight files and 15 histories of 150 epochs. All 30 local files match the archive byte for byte. They reside under `checkpoints/vae/run-all15/<category>/`, outside Git. Each stored category, latent dimension (128), selected epoch and minimum validation loss match the architecture and history. The selected epochs and rounded losses agree with the executed training notebook. All 1,065 tensor records have expected shapes and finite values.
+
+An independent in-memory NumPy/SciPy calculation decoded the latent mean for the first validation ID in each saved split. On these 15 of 726 normal validation images, the largest absolute difference from the exported raw 99.5th-percentile score was 4.38e-6. Mean absolute map error was 5.80e-6 and the largest pixel difference was 1.52e-4. This sample check covers raw inference only. No test image was used. No PyTorch replay, adjusted-score validation or latency measurement was performed.
+
+The figures archive contains 19 higher-resolution exports with the same filenames as the existing study. The virtual document contains notebook source text. After excluding comments and blank lines, the only code difference was the representation of the GPU information command. Neither archive replaced a project file.
 
 ## Notes for the report
 

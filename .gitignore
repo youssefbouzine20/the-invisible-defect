@@ -1,5 +1,13 @@
 # Local experiment outputs
-/outputs/
+/outputs/*
+!/outputs/benchmarks/
+/outputs/benchmarks/*
+!/outputs/benchmarks/t4-002/
+/outputs/benchmarks/t4-002/*
+!/outputs/benchmarks/t4-002/protocol.json
+!/outputs/benchmarks/t4-002/*__*.json
+!/outputs/benchmarks/t4-002/overall.csv
+!/outputs/benchmarks/t4-002/by_category.csv
 /checkpoints/
 /STUDY_TRACKER.txt
 
