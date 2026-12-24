@@ -2,22 +2,43 @@
 
 The [full export](../../outputs/patchcore/all-001/) contains 15 memory banks, 2,451 validation and test predictions and their heatmaps. The [original Bottle pilot](../../outputs/patchcore/bottle-001/) remains separate. This custom PyTorch implementation uses a frozen ImageNet backbone. The proposal originally named Anomalib.
 
-## Bottle protocol
+## Protocol
 
-- Fit only on the 167 normal images in `splits/bottle.json`'s `train` section. The 42 normal validation images and 83 official test images are used for export only; neither is added to the memory bank.
-- Shared preprocessing converts the full RGB frame to 224 x 224 using the project preparation function, then applies ImageNet mean and standard deviation.
-- Use the frozen torchvision ResNet-18 ImageNet-1K V1 weights. Concatenate `layer2` (128 channels at 28 x 28) with bilinearly resized `layer3` (256 channels resized to the 28 x 28 layer2 grid). Each grid location is one 384-dimensional patch descriptor.
-- Flatten all training descriptors and select `round(patch_count * 0.10)` with a seeded uniform random sample without replacement. This is the saved memory bank.
-- For every query patch, calculate its Euclidean distance to every bank vector and retain the nearest distance. Reshape the 28 x 28 distances and bilinearly upsample to 224 x 224. The image score is the maximum value in that map; scores and maps are unthresholded.
-- Export one float32 NumPy map for each validation/test image and one CSV row per image. The validator checks exact split coverage, unique IDs, finite scores/maps, map shape/dtype, and memory-bank presence and checksum.
+Each category uses only the normal fitting IDs in its [shared split](../../splits/).
+For Bottle that means 167 training images. The bank excludes the 42 validation images and
+83 official test images. The full export covers 726 validation and 1,725 test images.
 
-## Difference from original PatchCore
+1. Resize the full RGB frame to 224 × 224 and apply ImageNet normalization.
+2. Use a frozen ImageNet ResNet-18. Combine layer 2 (128 channels at 28 × 28) and
+   bilinearly resized layer 3 (256 channels). Each image yields 784 descriptors of length 384.
+3. Sample 10% of fitting descriptors uniformly without replacement, rounded to the
+   nearest integer, with seed 42. Bottle has 130,928 fitting descriptors and 13,093 retained.
+4. For each query patch, find its nearest Euclidean distance to the bank. Interpolate
+   the 28 × 28 distance grid to 224 × 224 and take the maximum of the interpolated map.
+   The [shared evaluator](../../data_tools/compare.py) applies the validation cutoff separately.
 
-Original PatchCore uses locally aggregated patch features, a greedy approximate k-center coreset, and an image-level reweighting based on nearest-neighbor support. This implementation does not implement those steps: it uses a concatenation of two ResNet feature layers as a point descriptor, seeded random 10% subsampling, and the maximum nearest-memory distance as image score. It also uses direct PyTorch nearest-neighbor distance calculations instead of Anomalib's implementation. These are methodological differences, not equivalent substitutions. Report this run as a custom PatchCore variant and compare its results accordingly. Random subsampling is selected to keep Bottle fitting simple and deterministic; it does not claim to preserve the original greedy coreset behavior.
+Report this as **custom PatchCore**. It omits neighborhood aggregation, greedy k-center
+selection and image-level reweighting. Use the [matched T4 benchmark](../../outputs/benchmarks/t4-002/overall.csv)
+for latency. Per-export durations include image preparation.
 
-## Reuse the saved run
+## Check the archived runs on CPU
 
-See the [common comparison](../../notebooks/all15_comparison.ipynb) to review all 15 categories without rebuilding the banks. The [run metadata](../../outputs/patchcore/all-001/run.json) records the device, library versions, bank hashes and scoring rule. Export durations include image preparation and cannot serve as the matched latency benchmark.
+From the repository root with the shared environment active, run
+
+```bash
+python -m unittest -v models.patchcore.test_handoff
+```
+
+The [tests](test_handoff.py) read both saved runs. They check IDs, map paths, finite
+nonnegative float32 maps, score agreement with the map maximum at ten significant digits,
+and bank sizes, patch counts and SHA-256 digests. They compare the 125 Bottle scores and
+maps across both exports. Write scenarios use temporary folders. The checks do not load
+PyTorch, deserialize banks or reproduce inference.
+
+The [full run](../../outputs/patchcore/all-001/run.json) records revision `69ac805`.
+The [pilot](../../outputs/patchcore/bottle-001/run.json) records `d0ae661`. Their source
+hashes describe the earlier exporter. The current safeguards apply to future runs.
+Open the [shared notebook](../../notebooks/all15_comparison.ipynb) for the 15-category comparison.
 
 ## Repeat the Bottle pilot
 
@@ -30,4 +51,7 @@ python models/patchcore/patchcore.py all --category bottle --run-id bottle-repea
 python models/patchcore/patchcore.py validate --category bottle --run-id bottle-repeat
 ```
 
-For a full repeat use `--category all` and another unused run ID. Retain the shared splits and evaluation rule.
+For a full repeat, pass `--category all` to both commands with a new ID. One invocation
+reserves the directory for all 15 categories. Every existing run directory, including a
+partial one, is refused. Preserve interrupted runs and choose another ID. The export
+writes its manifest after all requested categories have finished.

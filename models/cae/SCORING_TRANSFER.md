@@ -43,9 +43,9 @@ The adjusted pipeline had a larger effect on tail latency than on typical latenc
 Use the CAE environment from the repository root with the team dataset and the combined baseline export. The reproduction command writes to a fresh directory. Run the [executed scoring notebook](cae_scoring.ipynb) to create the tables, inspect the cases, and reproduce batch-one benchmarking. The [training notebook](cae_bottle.ipynb) and the [CAE README](README.md) explain how to produce the baseline checkpoints.
 
 ```bash
-python -m models.cae.normal_error --device cuda --baseline-dir outputs/cae/reference-cae16 --run-dir outputs/cae/adjusted-cae16
+python -m models.cae.normal_error --device cuda --baseline-dir outputs/cae/reference-cae16 --run-dir outputs/cae/adjusted-cae16-repeat
 ```
 
 The raw and adjusted run directories each contain 2,451 rows and maps, including 726 healthy validation and 1,725 test images. For the team comparison, give Youssef both complete run directories. Each contains the standard `predictions.csv`, `maps/`, and `run.json`. The adjusted run also contains the fitted references, paired metrics in `comparison.json`, the Bottle alert diagnostics, and benchmark JSON files. The raw per-category metrics reproduced the archived baseline. The standalone Bottle replay reproduced all 125 archived adjusted scores and maps.
 
-Use the agreed Bottle calibration for its reported alerts. The team still needs to settle one validation-only calibration policy for the remaining categories before comparing accuracy, precision, recall, or F1. Toothbrush has 12 healthy validation images, so a 95% rule based on the `ceil((n + 1) × 0.95)` order statistic would require a rank beyond the available scores. The paired ranking metrics can be compared under the current protocol.
+The historical paired study reported threshold decisions for Bottle. The [joint comparison](../../outputs/comparison/all15/image_metrics.csv) uses all 15 categories with a [validation-only cutoff](../../docs/experiment_protocol.md#image-and-pixel-metrics) for each score. Toothbrush uses the maximum of its 12 validation scores. Choose a new output path for each repeat. Archived CAE fingerprints accept a uniform LF or CRLF conversion and reject other changes.

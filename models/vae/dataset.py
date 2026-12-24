@@ -1,6 +1,5 @@
 import os
-import json
-import glob
+from .handoff import split_ids, official_samples
 from typing import Tuple, Optional, Callable, List
 
 from PIL import Image
@@ -57,14 +56,10 @@ class MVTecNominalDataset(Dataset):
 
 
 class MVTecTestDataset(Dataset):
-    """Official test split for one category: nominal + defective images with native
-    ground-truth masks where available."""
+    """Official test images and masks resized to the standalone VAE map grid."""
 
     def __init__(self, dataset_root: str, category: str, image_size: int = 224):
         self.category = category
-        self.category_dir = os.path.join(dataset_root, category)
-        self.test_dir = os.path.join(self.category_dir, "test")
-        self.gt_dir = os.path.join(self.category_dir, "ground_truth")
         self.image_size = image_size
 
         self.img_transform = build_eval_transform(image_size)
@@ -73,31 +68,7 @@ class MVTecTestDataset(Dataset):
             transforms.ToTensor(),
         ])
 
-        self.samples = []
-        defect_types = sorted(os.listdir(self.test_dir)) if os.path.exists(self.test_dir) else []
-        for defect in defect_types:
-            sub_dir = os.path.join(self.test_dir, defect)
-            if not os.path.isdir(sub_dir):
-                continue
-            img_files = sorted(glob.glob(os.path.join(sub_dir, "*.png")) + glob.glob(os.path.join(sub_dir, "*.jpg")))
-            is_anomaly = (defect != "good")
-            for img_path in img_files:
-                base_name = os.path.splitext(os.path.basename(img_path))[0]
-                if is_anomaly:
-                    mask_path = os.path.join(self.gt_dir, defect, f"{base_name}_mask.png")
-                    if not os.path.exists(mask_path):
-                        mask_path = os.path.join(self.gt_dir, defect, f"{base_name}.png")
-                    if not os.path.exists(mask_path):
-                        mask_path = None
-                else:
-                    mask_path = None
-                self.samples.append({
-                    "sample_id": f"{category}/test/{defect}/{os.path.basename(img_path)}",
-                    "img_path": img_path,
-                    "mask_path": mask_path,
-                    "defect_type": defect,
-                    "label": 1 if is_anomaly else 0,
-                })
+        self.samples = official_samples(dataset_root, category)
 
     def __len__(self) -> int:
         return len(self.samples)
@@ -115,52 +86,15 @@ class MVTecTestDataset(Dataset):
         return image_tensor, mask_tensor, item["label"], item["defect_type"], item["sample_id"]
 
 
-def load_split_ids(splits_file: str, category: str) -> Optional[Tuple[List[str], List[str]]]:
-    """Reads ``train`` / ``validation`` IDs from splits/<category>.json, if present."""
-    if not splits_file or not os.path.exists(splits_file):
-        return None
-    with open(splits_file, "r") as f:
-        data = json.load(f)
-    train_ids = data.get("train") or data.get("train_ids") or []
-    val_ids = data.get("validation") or data.get("val") or data.get("val_ids") or []
-    return list(train_ids), list(val_ids)
-
-
-def _fallback_split(dataset_root: str, category: str, val_split: float, seed: int):
-    """Deterministic 80/20 nominal split when no benchmark split file is available."""
-    train_good = sorted(
-        glob.glob(os.path.join(dataset_root, category, "train", "good", "*.png")) +
-        glob.glob(os.path.join(dataset_root, category, "train", "good", "*.jpg"))
-    )
-    total = len(train_good)
-    val_len = int(total * val_split)
-    generator = torch.Generator().manual_seed(seed)
-    perm = torch.randperm(total, generator=generator).tolist()
-    train_ids = [os.path.relpath(train_good[i], dataset_root).replace("\\", "/") for i in perm[: total - val_len]]
-    val_ids = [os.path.relpath(train_good[i], dataset_root).replace("\\", "/") for i in perm[total - val_len:]]
-    return train_ids, val_ids
-
-
 def get_dataloaders(
     category: str,
     dataset_root: str,
     splits_dir: str = "./splits",
     batch_size: int = 16,
     image_size: int = 224,
-    val_split: float = 0.2,
-    seed: int = 42,
 ) -> Tuple[DataLoader, DataLoader, DataLoader]:
-    """
-    Builds (train, validation, test) loaders for a single MVTec category.
-
-    Train/validation use the shared benchmark split ``splits/<category>.json`` when
-    available, otherwise a deterministic seeded 80/20 split of train/good.
-    """
-    splits_file = os.path.join(splits_dir, f"{category}.json")
-    split = load_split_ids(splits_file, category)
-    if split is None:
-        split = _fallback_split(dataset_root, category, val_split, seed)
-    train_ids, val_ids = split
+    """Use the same verified split as the common evaluator."""
+    train_ids, val_ids = split_ids(dataset_root, splits_dir, category)
 
     train_ds = MVTecNominalDataset(dataset_root, train_ids, build_train_transform(image_size), image_size)
     val_ds = MVTecNominalDataset(dataset_root, val_ids, build_eval_transform(image_size), image_size)

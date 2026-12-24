@@ -19,6 +19,7 @@ from . import coarse_scoring
 from .benchmark_ssim import run as benchmark_variants
 from .clipping_ablation import read_json
 from .latent_scoring import paired_auc_interval
+from .split_manifest import require_split
 
 ROOT = Path("data/raw/mvtec-ad")
 RAW = Path("outputs/cae/reference-cae16")
@@ -51,9 +52,11 @@ def run(root, raw_dir, adjusted_dir, output, device):
         reference = adjusted_entries[category]
         checkpoint_hash = digest(raw_dir / entry["checkpoint"])
         if (checkpoint_hash != reference["checkpoint_sha256"]
-                or checkpoint_hash != digest(adjusted_dir / reference["checkpoint"])
-                or entry["split_sha256"] != digest(Path("splits") / f"{category}.json")):
-            raise ValueError(f"Frozen checkpoints or split disagree for {category}.")
+                or checkpoint_hash != digest(adjusted_dir / reference["checkpoint"])):
+            raise ValueError(f"Frozen checkpoints disagree for {category}.")
+        manifest = Path("splits") / f"{category}.json"
+        require_split(manifest, entry["split_sha256"])
+        require_split(manifest, reference["split_sha256"])
         if raw_metrics[category] != archived[category]["raw"]:
             raise ValueError(f"Archived raw metrics disagree for {category}.")
         entry.update(checkpoint_sha256=checkpoint_hash, score_rule="eight-pixel RGB averaging, mean of top 502")

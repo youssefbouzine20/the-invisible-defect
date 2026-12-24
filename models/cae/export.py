@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -15,6 +14,7 @@ from data_tools.preparation import category_image_ids, prepare_image
 
 from .inpainting import from_metadata
 from .model import BottleCAE, predict
+from .split_manifest import require_split
 
 
 def load_checkpoint(checkpoint, device):
@@ -51,8 +51,7 @@ def export_many(root, checkpoints, run_dir, device):
                 if category in categories:
                     raise ValueError(f"Multiple checkpoints provided for {category}")
                 manifest = Path("splits") / f"{category}.json"
-                if hashlib.sha256(manifest.read_bytes()).hexdigest() != metadata["split_sha256"]:
-                    raise ValueError(f"The {category} split manifest has changed since training.")
+                require_split(manifest, metadata["split_sha256"])
                 masked = from_metadata(metadata, device)
                 count += _export_category(root, bundle, writer, model, category, manifest, device, masked)
                 path = Path("checkpoint.pt") if len(checkpoints) == 1 else Path("checkpoints") / f"{category}.pt"

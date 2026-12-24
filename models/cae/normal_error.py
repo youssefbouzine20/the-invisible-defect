@@ -17,6 +17,7 @@ from data_tools.preparation import category_image_ids, prepare_image
 
 from .export import load_checkpoint
 from .model import predict
+from .split_manifest import require_split
 
 SCALE_FLOOR = 0.01
 MAD_SCALE = 1.4826
@@ -102,10 +103,9 @@ def export_category(root, baseline_dir, source, bundle, writer, category, raw, d
     if not checkpoint.is_relative_to(baseline_dir.resolve()):
         raise ValueError("The checkpoint must be inside the baseline run folder.")
     model, saved = load_checkpoint(checkpoint, device)
-    if saved["metadata"]["category"] != category or saved["metadata"]["split_sha256"] != hashlib.sha256(
-        split_manifest.read_bytes()
-    ).hexdigest():
-        raise ValueError(f"The frozen checkpoint must match the {category} split manifest.")
+    if saved["metadata"]["category"] != category:
+        raise ValueError(f"The frozen checkpoint must match category {category}.")
+    require_split(split_manifest, saved["metadata"]["split_sha256"])
 
     def predict_error(sample_id):
         image = torch.from_numpy(prepare_image(root / sample_id)).unsqueeze(0).to(device)

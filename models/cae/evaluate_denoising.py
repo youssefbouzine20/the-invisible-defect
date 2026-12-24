@@ -18,6 +18,7 @@ from data_tools.preparation import prepare_image
 
 from .evaluate_inpainting import healthy_residuals, read_json, render
 from .export import export, load_checkpoint
+from .split_manifest import require_split
 from .model import reconstruction_scores
 from .ssim_scoring import METRICS
 from .train import load_split
@@ -132,7 +133,8 @@ def evaluate(root, run, device):
             checkpoint = checkpoint_for(run, category, variant)
             models[variant], saved = load_checkpoint(checkpoint, device)
             metadata[variant] = saved["metadata"]
-        for field in ("settings", "category", "split_sha256", "checkpoint_selection", "architecture"):
+            require_split(Path("splits") / f"{category}.json", saved["metadata"]["split_sha256"])
+        for field in ("settings", "category", "checkpoint_selection", "architecture"):
             if metadata["control"][field] != metadata["denoising"][field]:
                 raise ValueError(f"Control and denoising recipes differ for {category} {field}.")
         synthetic = probe(root, category, models, device)

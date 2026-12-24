@@ -19,16 +19,12 @@ December 2026
 An autoencoder can reproduce a defect and still assign a healthy part a large reconstruction error.
 We studied a convolutional variational autoencoder (ConvVAE) trained from scratch on normal images
 for each of the 15 MVTec AD categories, scoring and localizing from the reconstruction alone.
-Across all 15 categories (`2,451` scored validation and test images), the ConvVAE achieved a mean
-raw image AUROC of **0.7416** (**0.7862** with a location-specific healthy reference), a mean image
-AP of **0.8791**, a mean pixel AUROC of **0.8525**, and a mean pixel AP of **0.2634**. On the
-reference Bottle split, the ConvVAE reached image AUROC **0.9254** (**0.9651** location-adjusted),
-pixel AUROC **0.8654**, and pixel AP **0.3816**. Healthy validation and unseen-test score
-distributions closely align across categories (mean absolute gap **0.0298**), showing no systematic
-overfitting, while diagnostic checks reveal two concrete failure modes on textures: validation-to-test
-nominal shift on Leather and Carpet, and partial KL collapse on Tile and Wood. Batch-1 GPU profiling
-on a Tesla T4 measured a mean category median latency of **4.724 ms** and peak GPU allocation of
-**142.47 MiB**.
+We scored 726 validation images and evaluated 1,725 official test images. Across categories,
+mean image AUROC rose from **0.7416** for a raw percentile to **0.7862** for the adjusted
+tail mean. Hazelnut fell from 0.9482 to 0.6375. The raw score achieved mean image AP of
+**0.8791**. Both scores share the raw localization map. With masks resized to 224 × 224
+by nearest neighbor, mean pixel AUROC was **0.8525** and mean pixel AP was **0.2634**.
+Section 7 gives the team's native-resolution results.
 
 ## 1 Research question
 
@@ -82,7 +78,7 @@ a large residual against the true input.
 
 ### 2.3 Training objective
 
-Rather than plain pixel MSE, we minimize a composite variational objective:
+We minimize a composite variational objective.
 
 $$\mathcal{L} = \mathcal{L}_{1} + (1-\mathrm{SSIM}) + 0.5\,\mathcal{L}_{Sobel} + \beta(t)\,D_{KL}$$
 
@@ -107,20 +103,18 @@ localization map combines three residuals:
 
 $$M_{raw}(x,\hat{x}) = 0.4\,|x-\hat{x}|_{ch} + 0.4\,(1-\mathrm{SSIM}_{map}(x,\hat{x}))_{ch} + 0.2\,|\nabla_{Sobel}(x)-\nabla_{Sobel}(\hat{x})|$$
 
-followed by a `15 × 15` Gaussian blur ($\sigma = 2.0$) to suppress sensor noise while preserving
-localized fracture boundaries.
+followed by a `15 × 15` Gaussian blur ($\sigma = 2.0$). Let $M$ denote the smoothed map.
 
 **Raw image score.** $S(x) = \text{Percentile}_{99.5}(M_{raw})$ captures the upper tail of the
 smoothed map so a small defect is not diluted by the healthy background.
 
-**Location adjustment.** Reconstruct the healthy fitting images. At each coordinate compute the
-median residual $m(p)$ and scaled median absolute deviation $d(p)$. The normalized map is
+**Location adjustment.** At each coordinate compute the median $m(p)$ and unscaled median
+absolute deviation $d(p)$ of the smoothed maps from the normal fitting images.
 
-$$A(p) = \frac{\max(M_{raw}(p)-m(p),\,0)}{\max(1.4826\,d(p),\,0.01)}$$
+$$A(p) = \frac{\max(M(p)-m(p),\,0)}{\max(1.4826\,d(p),\,0.01)}$$
 
-and the adjusted image score is the mean of the largest $\lceil 0.01HW\rceil$ pixels of $A$. Because
-each pixel is normalized against the same coordinate across healthy training images, alignment and
-repeatable object boundaries strongly influence whether adjustment helps or hurts.
+The adjusted score averages the largest $\lceil 0.01HW\rceil$ values of $A$. The scores differ
+in normalization and pooling. Both use $M$ for localization.
 
 ## 4 Bottle: detailed analysis and operating point
 
@@ -138,8 +132,9 @@ repeatable object boundaries strongly influence whether adjustment helps or hurt
 | 41st-of-42 threshold (`0.46558`) | `81.93%` accuracy, `82.54%` recall (`52/63`), `4/20` FA |
 | 99th-percentile threshold (`0.47630`) | `84.34%` accuracy, `82.54%` recall (`52/63`), `2/20` FA |
 
-The validation and unseen-test normal means closely agree (`0.4015` vs. `0.4226`), confirming no
-overfitting to the 167 fitting bottles.
+The shared rule flags a score strictly above the 41st sorted normal validation value.
+`contamination/014.png` scored 0.46548, above the interpolated P95 but below that cutoff.
+This accounts for the one extra detection at P95 on the same full-study export.
 
 ### 4.2 Failure analysis by defect type and size (Bottle)
 
@@ -152,10 +147,10 @@ defective bottles (11 misses):
 | `broken_small` | 22 | 20 | **90.9%** | `0.6142` |
 | `contamination` | 21 | 12 | **57.1%** | `0.5278` |
 
-By native mask-area band: `0.1%–<1%` detected `2/3` (`66.7%`, mean `0.5739`), and `≥1%` detected
-`50/60` (`83.3%`, mean `0.5904`). Eight of the ten weakest missed defects were faint
-`contamination` anomalies (e.g., `contamination/009.png` at `0.4011` and `contamination/019.png` at
-`0.4140`), plus `broken_small/005.png` (`0.4171`) and `broken_small/015.png` (`0.4491`).
+The 11 misses comprised **nine contaminations and two small breaks**. Eight of the ten
+lowest-scoring misses were contamination. The small breaks were 005 and 015.
+Using the notebook's right-closed native mask-area bands, the detector found 2/3 defects
+above 0.1% through 1% of the image and 50/60 above 1%.
 
 ### 4.3 Bottle exhibits
 
@@ -218,28 +213,19 @@ Objects achieve much stronger pixel localization (**0.9139** vs. **0.7299** AURO
 global silhouette anchors reconstruction, whereas irregular textures challenge pixel-level
 localization even when image-level ranking remains competitive.
 
-### 5.2 Generalization, distribution shift, and KL collapse diagnostics
+### 5.2 Normal scores and category differences
 
-Across all 15 categories, the mean absolute shift between healthy validation and unseen healthy test
-means is **0.0298**, confirming no systematic overfitting. Two localized diagnostic findings stand
-out:
+The average absolute gap between the validation and test normal-score means was **0.0298**.
+The gap alone cannot rule out overfitting or identify a shift's cause.
 
-1. **Nominal score shift on textures (Leather & Carpet).** On Leather, `val_normal_mean = 0.2450`
-   (`max = 0.2967`) shifts up to `test_normal_mean = 0.3328` (`max = 0.3687`), producing `32/32`
-   false alarms at the validation 95th-percentile threshold (`0.28`) despite strong ranking metrics
-   (`0.7259` image AUROC, `0.8745` pixel AUROC, `0.3691` pixel AP). Carpet shows a similar upward
-   shift (`0.4680` to `0.6340`, `12/28` false alarms). This is a threshold/domain-shift issue on
-   textured surfaces rather than memorization.
-2. **Partial KL collapse on Tile & Wood.** While 13 categories maintained healthy latent KL
-   divergence (`22.9–299.3` at epoch 150), Tile collapsed to **KL = 3.39** (validation plateau
-   `0.8936` at epoch 71, pixel AUROC **0.3741**) and Wood fell to **KL = 5.06** (validation plateau
-   `0.4389` at epoch 124, pixel AUROC **0.7169**). High-frequency irregular textures reduce the
-   benefit of a low-dimensional global bottleneck without free-bits or spatial latent codes.
-3. **Alignment sensitivity of location adjustment.** Per-pixel median/MAD normalization boosted
-   aligned categories dramatically — Cable (`+23.1 pts`), Metal Nut (`+20.4 pts`), Transistor
-   (`+14.6 pts`), Zipper (`+11.4 pts`), Capsule (`+10.0 pts`), Grid (`+4.6 pts`), Bottle (`+4.0 pts`)
-   — yet dropped **Hazelnut** from **0.9482** to **0.6375** (`−31.1 pts`) because hazelnuts appear
-   at arbitrary rotations across images.
+1. **Normal scores.** Leather rose from 0.2450 to 0.3328 and Carpet from 0.4680 to 0.6340.
+   At the standalone interpolated validation P95 the raw score flagged 32/32 normal Leather
+   images and 12/28 normal Carpet images. The team uses a separate rank rule.
+2. **Latent codes.** Epoch 150 KL was 3.39 on Tile and 5.06 on Wood, compared with 22.9 to
+   299.3 elsewhere. Establishing posterior collapse would require additional evidence of how
+   the decoder uses the latent code.
+3. **Scoring.** Image AUROC rose by 23.1 percentage points on Cable and fell by 31.1 on
+   Hazelnut. Orientation may affect normalization. The experiment did not isolate its effect.
 
 ### 5.3 Cross-category figures
 
@@ -253,7 +239,7 @@ out:
 *Figure 11. Sorted horizontal comparison across all three AUROC metrics with 15-category means.*
 
 ![Location-adjustment effect](figures/fig_adjust_delta.png)
-*Figure 12. Change in image AUROC per category after location adjustment (aligned vs. unaligned objects).*
+*Figure 12. Change in image AUROC after changing normalization and pooling together.*
 
 ![Score distributions](figures/fig_score_distribution.png)
 *Figure 13. Pooled healthy vs. defective test score distributions across all 15 categories.*
@@ -272,15 +258,16 @@ out:
 
 ## 6 Latency and memory
 
-The benchmark ran at batch size 1 on a **Tesla T4 GPU** (`10` warm-up passes + `50` CUDA-synchronized
-timed passes per category, from prepared CPU tensor to CPU score and heatmap).
+The standalone Tesla T4 benchmark used one prepared image per category, 10 warm-ups and
+50 synchronized batch-one calls. The shared [T4 benchmark](../../outputs/benchmarks/t4-002/)
+used all test images over three passes. The pooled VAE Raw median there was 7.871 ms.
 
 | Metric (15-category summary) | Value |
 | :--- | ---: |
 | Mean category median latency | **4.724 ms/image** |
 | Fastest / slowest category median | `4.567 ms` (`metal_nut`) / `5.034 ms` (`bottle`) |
 | Maximum p95 latency | **8.195 ms** (`tile`) |
-| Peak host RAM (`tracemalloc`) | **0.818 MiB** |
+| Peak Python allocation traced by `tracemalloc` | **0.818 MiB** |
 | Peak PyTorch GPU memory allocated | **142.47 MiB** |
 
 ![Latency](figures/fig_latency.png)
@@ -289,35 +276,29 @@ timed passes per category, from prepared CPU tensor to CPU score and heatmap).
 ![Peak memory](figures/fig_memory_per_category.png)
 *Figure 19. Peak host and GPU memory allocation per category.*
 
-## 7 Comparison against the companion CAE study
+## 7 Joint evaluation
 
-| Model | Pre-trained? | Bottle Img AUROC | 15-Cat Mean Img AUROC | 15-Cat Mean Pix AUROC | 15-Cat Mean Pix AP |
-| :--- | :---: | ---: | ---: | ---: | ---: |
-| CAE, raw RGB (Omar) | No | `0.665–0.691` | `0.6312` | `0.7458` | `0.1397` |
-| CAE, dual scorer (Omar) | No | `0.9160` | `0.7316` | `0.7898` | `0.2001` |
-| **ConvVAE, raw (Rime)** | **No** | **0.9254** | **0.7416** | **0.8525** | **0.2634** |
-| **ConvVAE, adjusted (Rime)** | **No** | **0.9651** | **0.7862** | **0.8525** | **0.2634** |
-| PatchCore (Houssam) | Yes (ImageNet) | _(pending)_ | _(pending)_ | _(pending)_ | _(pending)_ |
+The [team table](../../outputs/comparison/all15/macro.csv) weights each category equally.
+The evaluator interpolates continuous heatmaps to native mask resolution before scoring
+all test pixels. Sections 4 and 5 use masks resized to 224 × 224.
 
-Using no external pre-training, the ConvVAE outperforms the companion CAE baseline across every
-15-category ranking and localization mean: **+11.04 pts** raw image AUROC (**+5.46 pts** adjusted),
-**+6.27 pts** pixel AUROC over dual CAE, and **+6.33 pts** pixel AP over dual CAE (and more than
-2× pixel AP on Bottle: `0.3816` vs. `0.166`).
+| Configuration | Image AUROC | Image AP | Pixel AUROC | Pixel AP |
+| --- | ---: | ---: | ---: | ---: |
+| CAE Reference | 0.6312 | 0.8194 | 0.7458 | 0.1397 |
+| CAE Adjusted | 0.7316 | 0.8811 | 0.6733 | 0.1573 |
+| VAE Raw | 0.7416 | 0.8791 | 0.8529 | 0.2645 |
+| VAE Adjusted | 0.7862 | 0.8986 | 0.8529 | 0.2645 |
+| Custom PatchCore | 0.8685 | 0.9353 | 0.9465 | 0.4332 |
+
+CAE Adjusted uses the adjusted residual map. Omar's [dual scorer](../cae/COMBINED_SCORING.md)
+uses a separate coarse map. Both VAE scores share one raw map.
 
 ## 8 Limitations and conclusion
 
-1. **Gaussian bottleneck smoothing.** The unimodal Gaussian objective acts as a mild low-pass filter,
-   softening faint low-contrast contamination (8 of 11 missed Bottle defects).
-2. **Texture KL collapse.** Tile (`KL = 3.39`) and Wood (`KL = 5.06`) collapsed partially under the
-   global 128-dim bottleneck; free-bits KL regularization or spatial latent grids are natural next
-   steps.
-3. **Distribution shift on fixed thresholds.** Leather and Carpet exhibit upward normal test shifts
-   that break validation-only percentile thresholds despite healthy ranking metrics.
-4. **Alignment assumption.** Location-specific median/MAD adjustment substantially helps aligned
-   objects (`Cable`, `Metal Nut`, `Transistor`, `Bottle`, `Grid`) but severely degrades unaligned
-   categories (`Hazelnut`: `0.9482 → 0.6375`).
-5. **Single seed & exploratory scope.** One training seed (`42`) was used per category at `224 × 224`
-   resolution under the shared project protocol.
+At the shared cutoff the raw VAE missed nine contamination cases and two small breaks on
+Bottle. The observed errors cannot identify their cause. We used one training seed per category.
+Some scoring choices followed inspection of test results. Confirming the findings requires
+new independent observations.
 
 ## 9 Implementation and reproduction
 
@@ -332,17 +313,9 @@ benchmark.py                    batch-1 latency and peak memory per category
 vae_mvtec_all15_pipeline.ipynb  self-contained 15-category notebook
 ```
 
-To train, export, and benchmark all 15 categories from the repository root:
-
-```bash
-python -m models.vae.train --categories all --data_dir data/raw/mvtec-ad \
-    --splits_dir splits --checkpoint_dir checkpoints --epochs 150 --device cuda
-python -m models.vae.export_predictions --categories all \
-    --data_dir data/raw/mvtec-ad --splits_dir splits \
-    --checkpoint_dir checkpoints --run_id run-all15 --use_location_adjust
-python -m models.vae.benchmark --categories all \
-    --data_dir data/raw/mvtec-ad --checkpoint_dir checkpoints
-```
+The archived notebook produced the original export. The [guide](README.md) describes a
+separate CLI repeat with fresh destinations. The excerpts below illustrate the method.
+For the team's reported comparison, read the [six tables](../../outputs/comparison/all15/).
 
 ## Appendix A — Category-level counts
 
@@ -434,12 +407,8 @@ with torch.inference_mode():
     adj_score = ref.adjusted_score(heatmap)
 ```
 
-To verify the exported predictions independently with the shared evaluator:
-
-```bash
-python -m data_tools.evaluate --run-dir outputs/vae/run-all15 \
-    --output outputs/vae/vae-evaluation-replay.json
-```
+To repeat the shared evaluation of the frozen exports in a fresh local directory, use
+`python -m data_tools.verify_comparison`. The check reuses the original metric implementation.
 
 ## References
 

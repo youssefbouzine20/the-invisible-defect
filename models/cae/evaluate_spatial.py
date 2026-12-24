@@ -15,6 +15,7 @@ from data_tools.evaluate import evaluate_category, load_map, load_predictions
 from .evaluate_inpainting import healthy_residuals, read_json
 from .evaluate_structural import diagnose
 from .export import export, load_checkpoint
+from .split_manifest import require_split
 from .ssim_scoring import METRICS
 from .train import load_split
 
@@ -41,7 +42,9 @@ def evaluate(root, run, device):
     control_checkpoint = RESULTS / "structural/l1.pt"
     control, control_saved = load_checkpoint(control_checkpoint, device)
     spatial, saved = load_checkpoint(run / "spatial.pt", device)
-    for key in ("settings", "split_sha256", "checkpoint_selection"):
+    for run_state in (control_saved, saved):
+        require_split(Path("splits/carpet.json"), run_state["metadata"]["split_sha256"])
+    for key in ("settings", "checkpoint_selection"):
         if saved["metadata"][key] != control_saved["metadata"][key]:
             raise ValueError(f"Training recipe differs for {key}.")
     prior = read_json(RESULTS / "structural/comparison.json")

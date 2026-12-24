@@ -16,7 +16,33 @@ We evaluated all 15 categories of MVTec AD from the saved CAE, VAE and custom Pa
 
 **23 December 2026 · Comparison coverage.** The [per-image table](../outputs/comparison/all15/per_image.csv) contains the same 1,725 distinct test IDs for each configuration. In the [category results](../outputs/comparison/all15/image_metrics.csv), custom PatchCore led image AUROC on 10 categories, VAE Adjusted on Cable, Grid, Toothbrush and Transistor, and CAE Adjusted on Screw. These are descriptive rankings. Both VAE scores use the same pixel map.
 
+### Scientific synthesis - 24 December 2026
+
+The [nine-page report](synthesis/synthesis.pdf), [LaTeX source](synthesis/synthesis.tex) and [supporting notes](synthesis/README.md) combine the five image scores, four map families and t4-002 timing study. Six [figure pairs](synthesis/figures/) are available in PDF and PNG. To recreate the figures from the repository root, run `python docs/synthesis/figures.py` in the project environment.
+
+The report separates mean category recall (54.43% for custom PatchCore) from pooled recall (632/1,258, or 50.24%). Among the 632 detections, 529 had at least one maximum inside the annotation. Across 17 images with less than 0.1% mask area, four met both conditions. Treat these joint counts as descriptive. Five image configurations share four map families. The VAE-only report uses resized masks, while the joint results use native masks. The Carpet geometry pilot and coarse-map results remain supplementary.
+
+### Final review — 24 December 2026
+
+[Review findings and evidence](final_review.md) cover the proposal, saved results, model handoffs, reports, notebooks and GitHub. The five macro rows and timing summaries agree with the saved category results and 25,875 recorded durations. At the shared cutoff of 0.46558, VAE Raw missed 9 contamination cases and 2 small breaks on Bottle. The ten lowest-scoring misses include 8 contamination cases. The [revised VAE report](../models/vae/REPORT_VAE.pdf) now distinguishes those denominators.
+
+The initial review identified unsafe repeat commands and a CAE split line-ending mismatch. Local changes are listed below. The original model weights, exported predictions, thresholds, timings and comparison tables remain unchanged. At review time GitHub integration was at abf55a8, 11 commits ahead of main. The new synthesis was local. The optional bottleneck-size comparison remains open.
+
+**24 December 2026 — Saved prediction reconciliation.** All 75 validation cutoffs and 8,625 test decisions match the four exported prediction tables. Pairwise AUROC and precision at positive scores agree with the image metrics within 1e-15. The 365 defect rows and 170 size rows agree with the individual decisions. Five CAE test scores are close to their cutoff relative to the largest validation replay difference. No fresh GPU inference was performed. See [the review](final_review.md#independent-reading-of-the-saved-predictions). The shared evaluator, tests, splits, environment pins and comparison inputs have no tracked differences between 402f258 and abf55a8. The previous nine-test pass is historical evidence.
+
 ## Next steps
+
+- [x] 24 December 2026 - The six shared dependency versions in the local .venv match requirements.txt.
+- [x] 24 December 2026 — Youssef ran `python -m unittest -v data_tools.test_evaluate data_tools.test_compare` on `codex/integration`. All 9 tests passed in 0.354 s. This covers the evaluator on controlled inputs.
+- [x] 24 December 2026 — Reconciled the [VAE report](../models/vae/REPORT_VAE.md) and its PDF builder. Reviewed all 16 rendered pages. The standalone pixel AUROC and AP at 224 × 224 are 85.25% and 26.34%. The shared native-mask results in Table 5 are 85.29% and 26.45%.
+- [x] 24 December 2026 — Youssef ran `python -m data_tools.verify_comparison`. All 23 input hashes agreed. The new evaluation in `outputs/review-_gj3cj8v/comparison/` read 9,804 maps. All six tables agreed, covering 75 image rows, 60 pixel rows, 5 macro rows, 8,625 decisions, 365 defect groups and 170 size groups. The original results remain unchanged.
+- [x] 24 December 2026 — Youssef ran `python -m unittest -v models.cae.test_split_manifest`. All 4 tests passed in 0.079 s. Both archived CAE runs match all 15 shared manifests. The [checker](../models/cae/split_manifest.py) accepts uniform LF or CRLF and rejects changed contents, ordering and irregular endings.
+- [x] 24 December 2026 — Updated the [VAE repeat guide](../models/vae/README.md), CLI and notebook sources. New runs use fresh destinations and require the shared inputs. All 124 cells retain original outputs and metadata. Python syntax was reviewed without running training, exports or notebook cells.
+- [x] 24 December 2026 — Youssef confirmed 7/7 tests passed with `python -m unittest -v models.vae.test_handoff`. These CPU checks cover destinations, category names, required inputs and split coverage. The revised training and notebook sources have not been executed.
+- [x] 24 December 2026 — Reviewed both [PatchCore runs](../models/patchcore/README.md). The manifests record the same Bottle bank digest, 130,928 fitting patches and 13,093 retained. The [fixed-threshold results](../outputs/comparison/all15/image_metrics.csv) show 60/63 detections on Bottle and 4/57 on Grid. Future exports reserve a fresh directory for the whole invocation. No original outputs, score functions, thresholds or benchmark records changed.
+- [x] 24 December 2026 — Youssef confirmed all 8 tests passed with `python -m unittest -v models.patchcore.test_handoff`. Both archived runs passed the map, score and memory bank checks. The 125 Bottle pairs agreed. The write tests used temporary folders. This check used existing predictions and ran no new inference.
+- [x] 24 December 2026 — Reviewed all 47 staged paths on `codex/integration` at `abf55a8`. There were 25 additions, 22 modifications and no deletions. Before this log entry, 38 files matched the local backup byte for byte and nine CAE text files differed only in line endings. `git diff --cached --check` reported no issues. No dataset, split or frozen export was staged.
+- [ ] Include this log update in the commit, push `codex/integration` and verify the new GitHub commit before considering a merge into `main`. The previous remote tips were `abf55a8` and `fc98789` respectively.
 
 - [x] Verify the full export, category splits, cutoffs, and saved figures. Review Grid, Leather and Hazelnut at fixed thresholds.
 - [x] 23 December 2026 — Prepared the [common inference module](../data_tools/inference.py) and [Colab validation notebook](../notebooks/common_inference.ipynb) locally. Static checks are complete.
@@ -28,8 +54,16 @@ We evaluated all 15 categories of MVTec AD from the saved CAE, VAE and custom Pa
 - [x] Verify the t4-002 summary export and review latency and memory across all five configurations.
 - [x] Import and verify the t4-002 benchmark archive locally.
 - [x] 24 December 2026 - Reviewed the 86 staged paths. All 78 benchmark files matched the ZIP byte for byte and the two Python modules matched the run protocol. Aligned the local benchmark notebook defaults with the completed run, `t4-002`.
-- [ ] Include the updated notebook and progress log in the benchmark commit and publish it on the integration branch.
-- [ ] Prepare the joint report and presentation. Include category counts for small defects, examples of false alarms and misses, and the limits of the comparison.
+- [x] 24 December 2026 - Verified [commit abf55a8](https://github.com/youssefbouzine20/the-invisible-defect/commit/abf55a8b86fddd45db4c7f7bcbc74b061c179eda) on the live `codex/integration` branch. The commit includes the updated notebooks and all 78 benchmark files. At verification, the default branch `main` was 11 commits behind at `fc98789`.
+- [x] Prepared and visually reviewed the joint results, figures, example decisions and limitations.
+- [x] 24 December 2026 — Compiled and visually reviewed the A4 LaTeX report with the ENSA Tétouan logo, four authors and course instructor. The six original figures and underlying results are unchanged. Rebuild with `cd docs/synthesis && tectonic synthesis.tex`.
+- [ ] Integrate the synthesis into the full team report and presentation. Review wording, attribution and the outstanding optional bottleneck experiment with the team before submission.
+
+### Proposal review after publication — 24 December 2026
+
+The 15-category study covers detection, localization, defect size and matched inference time. In the report, distinguish the three methods from the five scoring configurations and four map families. Describe the custom ResNet-18 PatchCore implementation and its random 10% bank, since the proposal named Anomalib. The optional controlled CAE bottleneck-size comparison remains unfulfilled. The Carpet pilot changed geometry at a fixed latent count. Some score variants followed test inspection, so describe those results as exploratory.
+
+The local joint report covers the speed and detection trade-off. Use Grid to separate ranking from threshold decisions. Limit claims about the smallest masks to the [17 observed images](../outputs/comparison/all15/by_size.csv) across four categories. Preserve the held-out test scores and thresholds.
 
 ### GPU benchmark preparation — 23 December 2026
 
@@ -97,7 +131,7 @@ Each pooled median and P95 uses 5,175 calls (three passes over 1,725 images). Th
 
 **2026-12-24 - Local benchmark import.** All 78 supplied files matched the downloaded ZIP byte for byte. The [run folder](../outputs/benchmarks/t4-002/) holds the protocol, 75 timing records and two CSVs at its root. Checked the Colab module hashes, revision, test IDs against the full comparison and 750 warm-up entries against the validation splits and saved scores. Recomputing from 25,875 nanosecond durations reproduced all 75 category rows and five pooled rows within numerical precision. The recheck used the recorded memory peaks. It did not repeat GPU inference. Archive SHA-256 `e44c97e5476cae025db2381c0dc85d26667d85c9fdf8c05b691be499a2b22b40`.
 
-The [README](../README.md#inference-on-a-tesla-t4) gives the latency and memory results. Only this completed run is included. Review the staged files before committing and pushing to `codex/integration`.
+The [README](../README.md#inference-on-a-tesla-t4) gives the latency and memory results. Only this completed run is included. Publication on `codex/integration` is confirmed above.
 
 ### Shared inference preparation — 23 December 2026
 

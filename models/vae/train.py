@@ -4,14 +4,10 @@ import argparse
 import torch
 import torch.optim as optim
 
-try:
-    from .models.vae import ConvVAE
-    from .losses.ssim_loss import LightingAwareVAELoss, ssim
-    from .dataset import get_dataloaders, MVTEC_CATEGORIES
-except ImportError:
-    from models.vae import ConvVAE
-    from losses.ssim_loss import LightingAwareVAELoss, ssim
-    from dataset import get_dataloaders, MVTEC_CATEGORIES
+from .models.vae import ConvVAE
+from .losses.ssim_loss import LightingAwareVAELoss, ssim
+from .dataset import get_dataloaders, MVTEC_CATEGORIES
+from .handoff import categories_for
 
 
 def parse_args():
@@ -32,12 +28,6 @@ def parse_args():
     parser.add_argument("--device", type=str, default="cuda", help="cuda | cpu")
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
-
-
-def resolve_categories(spec: str):
-    if spec.strip().lower() == "all":
-        return list(MVTEC_CATEGORIES)
-    return [c.strip() for c in spec.split(",") if c.strip()]
 
 
 def train_one_epoch(model, loader, criterion, optimizer, device):
@@ -86,7 +76,6 @@ def train_category(category, args, device):
         splits_dir=args.splits_dir,
         batch_size=args.batch_size,
         image_size=224,
-        seed=args.seed,
     )
 
     model = ConvVAE(latent_dim=args.latent_dim, in_channels=3).to(device)
@@ -100,7 +89,7 @@ def train_category(category, args, device):
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs, eta_min=1e-6)
 
     ckpt_dir = os.path.join(args.checkpoint_dir, category)
-    os.makedirs(ckpt_dir, exist_ok=True)
+    os.makedirs(ckpt_dir, exist_ok=False)
     ckpt_path = os.path.join(ckpt_dir, f"best_vae_{category}.pth")
 
     best_val = float("inf")
@@ -147,7 +136,11 @@ def train_category(category, args, device):
 def main():
     args = parse_args()
     device = torch.device(args.device if (args.device == "cpu" or torch.cuda.is_available()) else "cpu")
-    categories = resolve_categories(args.categories)
+    categories = categories_for(args.categories, MVTEC_CATEGORIES)
+    for category in categories:
+        directory = os.path.join(args.checkpoint_dir, category)
+        if os.path.lexists(directory):
+            raise FileExistsError(f"Choose a fresh checkpoint directory. Already exists: {directory}")
     print(f"[*] Device: {device} | Categories ({len(categories)}): {', '.join(categories)}")
 
     summaries = []

@@ -8,20 +8,14 @@ import torch
 from PIL import Image
 from torchvision import transforms
 
-try:
-    from .models.vae import ConvVAE
-    from .score import compute_anomaly_map, percentile_score
-    from .dataset import MVTecTestDataset, MVTEC_CATEGORIES
-except ImportError:
-    from models.vae import ConvVAE
-    from score import compute_anomaly_map, percentile_score
-    from dataset import MVTecTestDataset, MVTEC_CATEGORIES
+from .models.vae import ConvVAE
+from .score import compute_anomaly_map, percentile_score
+from .dataset import MVTecTestDataset, MVTEC_CATEGORIES
+from .handoff import categories_for, checkpoint_file
 
 
 def _load_model(category, checkpoint_dir, latent_dim, device):
-    path = os.path.join(checkpoint_dir, category, f"best_vae_{category}.pth")
-    if not os.path.exists(path):
-        return None
+    path = checkpoint_file(checkpoint_dir, category)
     ckpt = torch.load(path, map_location=device)
     state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
     model = ConvVAE(latent_dim=latent_dim, in_channels=3).to(device)
@@ -32,13 +26,8 @@ def _load_model(category, checkpoint_dir, latent_dim, device):
 
 def benchmark_category(category, args, device, transform):
     model = _load_model(category, args.checkpoint_dir, args.latent_dim, device)
-    if model is None:
-        print(f"  [!] {category}: no checkpoint — skipping benchmark.")
-        return None
 
     test_ds = MVTecTestDataset(args.data_dir, category, image_size=224)
-    if len(test_ds) == 0:
-        return None
     sample_id = test_ds.samples[0]["sample_id"]
     image = transform(Image.open(os.path.join(args.data_dir, sample_id)).convert("RGB")).unsqueeze(0)
 
@@ -100,8 +89,11 @@ def main():
     parser.add_argument("--output", type=str, default="./outputs/vae/benchmark.json")
     args = parser.parse_args()
 
-    cats = list(MVTEC_CATEGORIES) if args.categories.strip().lower() == "all" \
-        else [c.strip() for c in args.categories.split(",") if c.strip()]
+    cats = categories_for(args.categories, MVTEC_CATEGORIES)
+    if os.path.lexists(args.output):
+        raise FileExistsError(args.output)
+    for category in cats:
+        checkpoint_file(args.checkpoint_dir, category)
     device = torch.device(args.device if (args.device == "cpu" or torch.cuda.is_available()) else "cpu")
     transform = transforms.Compose([transforms.Resize((224, 224)), transforms.ToTensor()])
     print(f"[*] Batch-1 benchmark on {device} | warmup={args.warmup} repeats={args.repeats}")
@@ -111,13 +103,13 @@ def main():
         med = float(np.mean([r["median_ms"] for r in results]))
         summary = {
             "device": str(device),
-            "median_of_category_medians_ms": med,
+            "mean_of_category_medians_ms": med,
             "p95_max_ms": float(max(r["p95_ms"] for r in results)),
             "peak_gpu_mib_max": float(max(r["peak_gpu_mib"] for r in results)),
             "per_category": results,
         }
-        os.makedirs(os.path.dirname(args.output), exist_ok=True)
-        with open(args.output, "w") as f:
+        os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
+        with open(args.output, "x") as f:
             json.dump(summary, f, indent=2)
         print(f"\n[*] Mean category median latency: {med:.3f} ms | peak GPU {summary['peak_gpu_mib_max']:.2f} MiB")
         print(f"[*] Saved -> {args.output}")

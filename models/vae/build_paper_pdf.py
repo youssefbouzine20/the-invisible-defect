@@ -2,6 +2,8 @@
 
 import os
 import subprocess
+import tempfile
+from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -281,7 +283,7 @@ def build_html():
 
 <div class="abstract-heading">Abstract</div>
 <p class="abstract-body">
-An autoencoder can reconstruct a defect and still assign a healthy product a large residual error. We evaluated a convolutional variational autoencoder (ConvVAE) trained from scratch on normal images for each of the 15 MVTec AD categories, using a composite structural objective combining L1, differentiable SSIM, Sobel surface gradients, and linearly annealed KL divergence. Across all 15 categories (2,451 validation and test images), the ConvVAE achieved a mean raw image AUROC of 0.7416 (0.7862 with location-specific median/MAD normalization), a mean image average precision (AP) of 0.8791, a mean pixel AUROC of 0.8525, and a mean pixel AP of 0.2634. On the reference Bottle split, it reached 0.9254 raw image AUROC (0.9651 adjusted), 0.8654 pixel AUROC, and 0.3816 pixel AP. Across categories, the mean absolute shift between healthy validation and unseen healthy test scores was 0.0298, indicating no systematic overfitting. Diagnostic analyses identify two texture-specific failure modes: upward nominal shift on Leather and Carpet, and partial KL collapse on Tile and Wood. Batch-1 GPU profiling on a Tesla T4 measured a mean category median latency of 4.724&nbsp;ms and peak GPU memory allocation of 142.47&nbsp;MiB.
+We trained a convolutional variational autoencoder (ConvVAE) on normal images from each of the 15 MVTec AD categories. On 1,725 test images, mean category image AUROC increased from 0.7416 for a raw percentile score to 0.7862 for a location-adjusted tail mean. On Hazelnut the same change reduced AUROC from 0.9482 to 0.6375. Both scores use one reconstruction. At 224&times;224 resolution, the raw map achieved mean pixel AUROC of 0.8525 and pixel average precision of 0.2634. On Bottle, the raw score detected 52 of 63 defective images at the shared validation cutoff and flagged four of 20 normal images. Nine of the eleven missed defects were contamination.
 </p>
 
 <h2><span class="secnum">1</span>Research question</h2>
@@ -308,18 +310,18 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 </tbody>
 </table>
 
-<p>The 128-dimensional bottleneck compresses 150,528 input scalars by a factor of 1,176:1. Rather than mean squared error, each model minimizes a composite variational objective:</p>
+<p>The encoder maps 150,528 input values to a 128-dimensional code. We minimize a composite variational objective.</p>
 <div class="eq-wrap">{eq_elbo}</div>
-<p>The first three terms supervise reconstruction quality: L1 penalizes absolute deviation, differentiable SSIM&nbsp;[2] over 11&times;11 Gaussian windows (&sigma;&nbsp;=&nbsp;1.5) reduces glare sensitivity, and the Sobel term preserves crisp edge gradients on luminance projections. The analytical diagonal Gaussian KL divergence is annealed linearly over the first 25 epochs:</p>
+<p>The reconstruction terms measure absolute error, structural disagreement using SSIM&nbsp;[2] over 11&times;11 Gaussian windows (&sigma;&nbsp;=&nbsp;1.5), and Sobel gradient mismatch in luminance. The KL weight increases linearly over the first 25 epochs.</p>
 <div class="eq-wrap">{eq_kl}</div>
 <p>Training runs for 150 epochs per category with AdamW (<code class="inline">lr=3e-4</code>, <code class="inline">weight_decay=1e-5</code>), cosine learning-rate decay to <code class="inline">1e-6</code>, batch size&nbsp;16, and seed&nbsp;42. Only the checkpoint achieving the lowest healthy-validation reconstruction loss (<code class="inline">L1 + (1 - SSIM)</code>) is retained. Total training time across all 15 categories on a Tesla T4 GPU was 46.6&nbsp;minutes.</p>
 
 <h2><span class="secnum">3</span>Scoring a reconstruction</h2>
 <p>At inference, the model runs in evaluation mode (<code class="inline">model.eval()</code> and <code class="inline">torch.inference_mode()</code>) and decodes the posterior mean &mu; deterministically. Each 224&times;224 anomaly map combines three cues before 15&times;15 Gaussian smoothing (&sigma;&nbsp;=&nbsp;2.0):</p>
 <div class="eq-wrap">{eq_map}</div>
-<p><strong>Raw image score and location adjustment.</strong> To prevent localized defects from being diluted by healthy background pixels, the raw image score takes the 99.5th percentile of the smoothed map. On identical reconstructions, we also evaluate a location-adjusted score fitted exclusively on the category&rsquo;s healthy fitting images using the per-pixel median <em>m</em>(<em>p</em>) and scaled median absolute deviation <em>d</em>(<em>p</em>):</p>
+<p><strong>Raw image score and location adjustment.</strong> To prevent localized defects from being diluted by healthy background pixels, the raw image score takes the 99.5th percentile of the smoothed map. On identical reconstructions, we also evaluate a location-adjusted score fitted exclusively on the category&rsquo;s healthy fitting images using the per-pixel median <em>m</em>(<em>p</em>) and median absolute deviation <em>d</em>(<em>p</em>):</p>
 <div class="eq-wrap">{eq_score}</div>
-<p>The adjusted image score averages the largest &lceil;0.01&nbsp;<em>HW</em>&rceil; pixels of <em>A</em>. Because every coordinate is normalized against healthy images at the same pixel position, object alignment directly governs whether adjustment helps or degrades ranking.</p>
+<p>The adjusted score averages the largest &lceil;0.01&nbsp;<em>HW</em>&rceil; pixels of <em>A</em>. We change normalization and pooling together. Both scores retain the same smoothed raw map <em>M</em> for localization. Sections 4 and 5 use masks resized by nearest neighbor to 224&times;224.</p>
 
 <h2><span class="secnum">4</span>Bottle: detailed analysis and operating point</h2>
 <p>Bottle serves as the reference operating-point category. On the official 83-image test split (20 healthy, 63 defective), the ConvVAE achieved 0.9254 raw image AUROC, 0.9651 location-adjusted image AUROC, 0.9775 image AP, 0.8654 pixel AUROC, and 0.3816 pixel AP. Healthy validation scores (mean 0.4015, max 0.4838) closely match unseen healthy test scores (mean 0.4226, max 0.5252), while defective bottles shift clearly upward (mean 0.5896).</p>
@@ -336,7 +338,7 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 </tbody>
 </table>
 
-<p>At the team&rsquo;s 41st-of-42 threshold (0.46558), the detector flagged 52 of 63 defective bottles. Detection reached 100.0% on <code class="inline">broken_large</code> (20/20, mean score 0.6274), 90.9% on <code class="inline">broken_small</code> (20/22, mean 0.6142), and 57.1% on <code class="inline">contamination</code> (12/21, mean 0.5278). Eight of the ten weakest missed defects were low-contrast <code class="inline">contamination</code> samples (lowest: <code class="inline">contamination/009.png</code> at 0.4011 and <code class="inline">019.png</code> at 0.4140), reflecting the smoothing limit of a Gaussian bottleneck on faint surface soiling.</p>
+<p>At the shared cutoff (rank 41 of 42, strict inequality), the raw score detected 20/20 large breaks, 20/22 small breaks and 12/21 contaminations. The eleven misses included nine contaminations and two small breaks. Eight of the ten lowest-scoring misses were contamination. The eleventh, <code class="inline">contamination/014.png</code> (0.46548), exceeded the interpolated P95 but fell below the shared cutoff.</p>
 
 <div class="fig">
   <img src="{fig_uri('exhibit_bottle_broken_small.png')}" alt="Bottle broken small">
@@ -391,41 +393,42 @@ An autoencoder can reconstruct a defect and still assign a healthy product a lar
 </tbody>
 </table>
 
-<p><strong>Generalization and diagnostic findings.</strong> Across all 15 categories, the mean absolute shift between healthy validation and unseen healthy test scores is 0.0298, showing no systematic overfitting. Three distinct category-level behaviors explain the remaining errors:</p>
-<p><em>Nominal shift on textures (Leather and Carpet).</em> On Leather, validation normal mean (0.2450, max 0.2967) shifts upward on test normals (0.3328, max 0.3687), producing 32/32 false alarms at the validation 95th-percentile threshold despite strong ranking (0.7259 image AUROC, 0.8745 pixel AUROC, 0.3691 pixel AP). Carpet shows a smaller upward shift (0.4680 to 0.6340, 12/28 false alarms). This points to a threshold calibration shift rather than memorization.</p>
-<p><em>Partial KL collapse (Tile and Wood).</em> Thirteen categories maintained active latent codes at epoch&nbsp;150 (KL 22.9 to 299.3). By contrast, Tile dropped to KL&nbsp;=&nbsp;3.39 (validation plateau 0.8936 at epoch&nbsp;71, pixel AUROC 0.3741) and Wood to KL&nbsp;=&nbsp;5.06 (validation plateau 0.4389 at epoch&nbsp;124, pixel AUROC 0.7169). Irregular high-frequency textures limit the expressiveness of a single 128-dimensional global vector without free-bits or spatial latent codes.</p>
-<p><em>Alignment sensitivity of location adjustment.</em> Per-pixel median/MAD normalization produced large gains on aligned objects and regular grids&mdash;Cable (+23.1 pts), Metal Nut (+20.4 pts), Transistor (+14.6 pts), Zipper (+11.4 pts), Capsule (+10.0 pts), Grid (+4.6 pts), and Bottle (+4.0 pts)&mdash;but dropped Hazelnut from 0.9482 to 0.6375 (&minus;31.1 pts) because hazelnuts appear at arbitrary rotations.</p>
+<p><strong>Normal scores and transfer.</strong> The mean absolute difference between validation and test normal-score means across categories was 0.0298. These means alone cannot rule out overfitting.</p>
+<p><em>Leather and Carpet.</em> Mean raw normal scores rose from 0.2450 to 0.3328 on Leather and from 0.4680 to 0.6340 on Carpet. The standalone interpolated validation P95 gave 32/32 and 12/28 false alarms respectively. The joint study uses a separate rank rule.</p>
+<p><em>Tile and Wood.</em> At epoch 150, KL was 3.39 on Tile and 5.06 on Wood, compared with 22.9 to 299.3 elsewhere. Testing for posterior collapse would require further evidence of how the decoder uses the latent code.</p>
+<p><em>Category differences.</em> Image AUROC rose by 23.1 percentage points on Cable but fell by 31.1 points on Hazelnut. Orientation could affect location normalization. This experiment did not isolate orientation or pooling.</p>
 
 <div class="fig">
   <img src="{fig_uri('fig_auroc_per_category.png')}" alt="Per-category AUROC">
   <div class="caption"><strong>Figure 3.</strong> Per-category raw and location-adjusted image AUROC alongside pixel AUROC across all 15 categories.</div>
 </div>
 
-<h2><span class="secnum">6</span>Latency, memory, and comparison with CAE</h2>
-<p>Batch-1 inference latency was measured on a Tesla T4 GPU using 10 warm-up passes followed by 50 CUDA-synchronized iterations per category, timing from prepared CPU tensor input to CPU anomaly score and map. Mean category median latency was 4.724&nbsp;ms (fastest: Metal Nut at 4.567&nbsp;ms; slowest: Bottle at 5.034&nbsp;ms), maximum p95 latency was 8.195&nbsp;ms (Tile), peak host RAM traced by <code class="inline">tracemalloc</code> was 0.818&nbsp;MiB, and peak PyTorch GPU memory allocated was 142.47&nbsp;MiB.</p>
+<h2><span class="secnum">6</span>Timing and comparison across methods</h2>
+<p>The standalone T4 benchmark timed one prepared image per category, with 10 warm-ups and 50 timed calls. The mean of category medians was 4.724&nbsp;ms. Peak PyTorch allocation was 142.47&nbsp;MiB. The joint benchmark used all test images over three passes. Its pooled VAE Raw median was 7.871&nbsp;ms.</p>
 
-<div class="tbl-caption"><strong>Table 5.</strong> Comparison against the companion CAE study on the shared MVTec AD protocol.</div>
+<div class="tbl-caption"><strong>Table 5.</strong> Joint evaluation. Equal category weights, native masks and the same test images for all methods.</div>
 <table class="booktabs">
 <thead>
-<tr><th>Model</th><th class="ctr">Pre-trained</th><th class="num">Bottle Img AUROC</th><th class="num">15-cat Img AUROC</th><th class="num">15-cat Pix AUROC</th><th class="num">15-cat Pix AP</th></tr>
+<tr><th>Configuration</th><th class="num">Image AUROC</th><th class="num">Image AP</th><th class="num">Pixel AUROC</th><th class="num">Pixel AP</th></tr>
 </thead>
 <tbody>
-<tr><td>CAE, raw RGB (Omar)</td><td class="ctr">No</td><td class="num">.665&ndash;.691</td><td class="num">.6312</td><td class="num">.7458</td><td class="num">.1397</td></tr>
-<tr><td>CAE, dual scorer (Omar)</td><td class="ctr">No</td><td class="num">.9160</td><td class="num">.7316</td><td class="num">.7898</td><td class="num">.2001</td></tr>
-<tr><td>ConvVAE, raw (Rime)</td><td class="ctr">No</td><td class="num">.9254</td><td class="num">.7416</td><td class="num">.8525</td><td class="num">.2634</td></tr>
-<tr class="summary-row"><td>ConvVAE, adjusted (Rime)</td><td class="ctr">No</td><td class="num">.9651</td><td class="num">.7862</td><td class="num">.8525</td><td class="num">.2634</td></tr>
+<tr><td>CAE Reference</td><td class="num">.6312</td><td class="num">.8194</td><td class="num">.7458</td><td class="num">.1397</td></tr>
+<tr><td>CAE Adjusted</td><td class="num">.7316</td><td class="num">.8811</td><td class="num">.6733</td><td class="num">.1573</td></tr>
+<tr><td>VAE Raw</td><td class="num">.7416</td><td class="num">.8791</td><td class="num">.8529</td><td class="num">.2645</td></tr>
+<tr><td>VAE Adjusted</td><td class="num">.7862</td><td class="num">.8986</td><td class="num">.8529</td><td class="num">.2645</td></tr>
+<tr><td>Custom PatchCore</td><td class="num">.8685</td><td class="num">.9353</td><td class="num">.9465</td><td class="num">.4332</td></tr>
 </tbody>
 </table>
 
-<p>Without any external pre-training, ConvVAE exceeds the companion CAE baseline across every 15-category ranking and localization mean: +11.04&nbsp;pts raw image AUROC (+5.46&nbsp;pts adjusted), +6.27&nbsp;pts pixel AUROC over dual CAE, and +6.33&nbsp;pts pixel AP over dual CAE (more than double Bottle pixel AP: 0.3816 vs. 0.166). Its heavier transposed-convolution decoder runs at 4.72&nbsp;ms median versus 1.65&nbsp;ms for the smaller dual CAE.</p>
+<p>Table 5 uses the team&rsquo;s native-resolution comparison. Both VAE rows share one map. CAE Adjusted uses the adjusted residual map. The separate dual CAE experiment&nbsp;[4] uses a different localization map.</p>
 
 <h2><span class="secnum">7</span>Limitations and conclusion</h2>
-<p>Three structural limits define the operating boundary of ConvVAE on MVTec AD: (1)&nbsp;the unimodal Gaussian bottleneck mildly smooths low-contrast surface contamination, accounting for 8 of 11 missed Bottle defects; (2)&nbsp;Tile (KL&nbsp;=&nbsp;3.39) and Wood (KL&nbsp;=&nbsp;5.06) exhibit partial KL collapse under the global 128-dimensional code, motivating free-bits regularization or spatial latent grids; and (3)&nbsp;fixed-coordinate normalization assumes spatial alignment, causing Hazelnut to drop sharply under arbitrary rotation. Results use one training seed (42) at 224&times;224 resolution on the shared team splits.</p>
+<p>We used one training seed per category. Some scoring choices followed inspection of test results. An independent evaluation on new examples would be needed to confirm these exploratory findings.</p>
 
 <div class="page-break"></div>
 
 <h2><span class="secnum">A</span>Code walkthrough and reproduction</h2>
-<p>All code resides in <code class="inline">models/vae/</code> and executes from the repository root against the shared <code class="inline">splits/</code> manifests and <code class="inline">data/raw/mvtec-ad/</code> images.</p>
+<p>These excerpts illustrate the method. The archived notebook produced the published run. See the VAE guide for the separate command-line workflow.</p>
 
 <h3>A.1 Core variational module (<code class="inline">models/vae.py</code>)</h3>
 <pre class="code">class ConvVAE(nn.Module):
@@ -484,10 +487,8 @@ with torch.inference_mode():
     heatmap = compute_anomaly_map(image, recon, sigma=2.0)
     raw_score = percentile_score(heatmap, 99.5)
     adj_score = ref.adjusted_score(heatmap)</pre>
-<pre class="code">python -m models.vae.train --categories all --data_dir data/raw/mvtec-ad --splits_dir splits --epochs 150 --device cuda
-python -m models.vae.export_predictions --categories all --data_dir data/raw/mvtec-ad --splits_dir splits --run_id run-all15 --use_location_adjust
-python -m models.vae.benchmark --categories all --data_dir data/raw/mvtec-ad --checkpoint_dir checkpoints
-python -m data_tools.evaluate --run-dir outputs/vae/run-all15 --output outputs/vae/vae-evaluation-replay.json</pre>
+<pre class="code">python -m unittest -v models.vae.test_handoff
+python -m data_tools.verify_comparison</pre>
 
 <h3>References</h3>
 <ol class="refs">
@@ -548,7 +549,7 @@ python -m data_tools.evaluate --run-dir outputs/vae/run-all15 --output outputs/v
 <div class="plate-title">Location adjustment and detection&ndash;localization balance</div>
 <div class="fig">
   <img class="plate-img" src="{fig_uri('fig_adjust_delta.png')}" alt="Adjustment delta">
-  <div class="caption"><strong>Figure 12.</strong> Change in image AUROC after location adjustment. Aligned parts gain substantially while rotated Hazelnut drops.</div>
+  <div class="caption"><strong>Figure 12.</strong> Change in image AUROC after changing normalization and pooling together.</div>
 </div>
 <div class="fig">
   <img class="plate-img" src="{fig_uri('fig_detection_vs_localization.png')}" alt="Detection vs localization">
@@ -600,19 +601,19 @@ python -m data_tools.evaluate --run-dir outputs/vae/run-all15 --output outputs/v
 
 def render_pdf():
     browser = CHROME if os.path.exists(CHROME) else EDGE
-    assert os.path.exists(browser), "No Chromium browser found!"
-    cmd = [
-        browser,
-        "--headless",
-        "--disable-gpu",
-        "--no-pdf-header-footer",
-        f"--print-to-pdf={OUT_PDF}",
-        "file:///" + HTML_PATH.replace("\\", "/"),
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    assert res.returncode == 0 and os.path.exists(OUT_PDF), f"PDF failed: {res.stderr}"
-    size_kb = os.path.getsize(OUT_PDF) // 1024
-    print(f"Rendered clean PDF: {OUT_PDF} ({size_kb} KB)")
+    if not os.path.isfile(browser):
+        raise FileNotFoundError("Chrome or Edge is required to print this report.")
+    with tempfile.TemporaryDirectory(dir=HERE, ignore_cleanup_errors=True) as root:
+        pdf = Path(root) / "report.pdf"
+        subprocess.run([
+            browser, "--headless", "--disable-gpu", "--disable-background-networking",
+            "--no-pdf-header-footer", "--no-first-run", f"--user-data-dir={root}/profile",
+            f"--print-to-pdf={pdf}", Path(HTML_PATH).as_uri(),
+        ], check=True, timeout=100, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if not pdf.is_file() or not pdf.stat().st_size:
+            raise RuntimeError("No PDF produced")
+        pdf.replace(OUT_PDF)
+    print("Rendered", OUT_PDF)
 
 
 if __name__ == "__main__":

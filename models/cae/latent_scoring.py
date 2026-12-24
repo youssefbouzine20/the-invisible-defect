@@ -20,6 +20,7 @@ from .coarse_scoring import coarse_rgb_kernel, coarse_rgb_map, pooling, upsample
 from .evaluate_denoising import VALIDATION_SEEDS, model_grid_mask, real_residuals
 from .export import load_checkpoint
 from .model import reconstruction_error
+from .split_manifest import require_split
 from .ssim_scoring import METRICS
 from .train_denoising import CATEGORIES, TextureCorruption
 
@@ -63,9 +64,7 @@ def run_category(root, run, category, device, saved_rgb):
     checkpoint = CHECKPOINTS / f"{category}-denoising.pt"
     model, saved = load_checkpoint(checkpoint, device)
     manifest = Path(f"splits/{category}.json")
-    split_digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
-    if split_digest != saved["metadata"]["split_sha256"]:
-        raise ValueError(f"Healthy splits differ for {category}.")
+    split_digest = require_split(manifest, saved["metadata"]["split_sha256"])
     ids = {split: category_image_ids(root, manifest, category, split) for split in ("train", "validation", "test")}
 
     def prepare(name):

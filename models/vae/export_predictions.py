@@ -16,14 +16,10 @@ except ImportError:
     roc_auc_score = None
     average_precision_score = None
 
-try:
-    from .models.vae import ConvVAE
-    from .score import compute_anomaly_map, percentile_score, LocationReference
-    from .dataset import load_split_ids, MVTecTestDataset, MVTEC_CATEGORIES
-except ImportError:
-    from models.vae import ConvVAE
-    from score import compute_anomaly_map, percentile_score, LocationReference
-    from dataset import load_split_ids, MVTecTestDataset, MVTEC_CATEGORIES
+from .models.vae import ConvVAE
+from .score import compute_anomaly_map, percentile_score, LocationReference
+from .dataset import MVTecTestDataset, MVTEC_CATEGORIES
+from .handoff import categories_for, checkpoint_file, new_run, split_ids, official_samples
 
 
 def get_git_commit() -> str:
@@ -38,9 +34,7 @@ def _eval_transform(image_size: int = 224):
 
 
 def _load_checkpoint(category, checkpoint_dir, latent_dim, device):
-    path = os.path.join(checkpoint_dir, category, f"best_vae_{category}.pth")
-    if not os.path.exists(path):
-        return None, path
+    path = checkpoint_file(checkpoint_dir, category)
     ckpt = torch.load(path, map_location=device)
     state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
     model = ConvVAE(latent_dim=latent_dim, in_channels=3).to(device)
@@ -51,26 +45,18 @@ def _load_checkpoint(category, checkpoint_dir, latent_dim, device):
 
 def export_category(category, args, device):
     """Score validation + test samples for one category and return (records, metrics)."""
-    model, ckpt_path = _load_checkpoint(category, args.checkpoint_dir, args.latent_dim, device)
-    if model is None:
-        print(f"  [!] {category}: checkpoint not found at {ckpt_path} — skipping.")
-        return [], None
+    model, _ = _load_checkpoint(category, args.checkpoint_dir, args.latent_dim, device)
 
     transform = _eval_transform(224)
     dataset_root = args.data_dir
 
-    split = load_split_ids(os.path.join(args.splits_dir, f"{category}.json"), category)
-    if split is None:
-        print(f"  [!] {category}: split file missing — using directory scan for validation.")
-        train_ids, val_ids = [], []
-    else:
-        train_ids, val_ids = split
+    train_ids, val_ids = split_ids(dataset_root, args.splits_dir, category)
 
     test_ds = MVTecTestDataset(dataset_root, category, image_size=224)
 
     # --- Step 1: fit the location-specific nominal reference on healthy fitting images ---
     ref = None
-    if args.use_location_adjust and len(train_ids) > 0:
+    if args.use_location_adjust:
         fit_maps = []
         with torch.inference_mode():
             for sid in train_ids:
@@ -80,22 +66,22 @@ def export_category(category, args, device):
         ref = LocationReference.fit(np.stack(fit_maps, axis=0), floor=0.01)
 
     # --- Step 2: score validation (nominal) samples ---
-    records, val_scores, val_adj_scores = [], [], []
+    records, val_scores = [], []
     with torch.inference_mode():
         for sid in val_ids:
             t = transform(Image.open(os.path.join(dataset_root, sid)).convert("RGB")).unsqueeze(0).to(device)
             recon, _, _ = model(t)
             heat = compute_anomaly_map(t, recon, sigma=args.sigma)
             score = percentile_score(heat, 99.5)
-            adj = ref.adjusted_score(heat) if ref is not None else score
+            adj = ref.adjusted_score(heat) if ref is not None else None
             val_scores.append(score)
-            val_adj_scores.append(adj)
 
             rel = os.path.splitext(os.path.relpath(sid, category))[0]
             map_rel = f"maps/{category}/{rel}.npy".replace("\\", "/")
             full = os.path.join(args.run_dir, map_rel)
             os.makedirs(os.path.dirname(full), exist_ok=True)
-            np.save(full, heat)
+            with open(full, "xb") as stream:
+                np.save(stream, heat)
 
             records.append({
                 "sample_id": sid.replace("\\", "/"),
@@ -108,7 +94,7 @@ def export_category(category, args, device):
                 "map_path": map_rel,
             })
 
-        # --- Step 3: score test samples with native masks ---
+        # --- Step 3: standalone metrics use nearest-neighbor masks at 224 x 224 ---
         test_labels, test_scores, test_adj = [], [], []
         test_pix_labels, test_pix_scores = [], []
         for i in range(len(test_ds)):
@@ -117,13 +103,14 @@ def export_category(category, args, device):
             recon, _, _ = model(t)
             heat = compute_anomaly_map(t, recon, sigma=args.sigma)
             score = percentile_score(heat, 99.5)
-            adj = ref.adjusted_score(heat) if ref is not None else score
+            adj = ref.adjusted_score(heat) if ref is not None else None
 
             rel = os.path.splitext(os.path.relpath(sample_id, category))[0]
             map_rel = f"maps/{category}/{rel}.npy".replace("\\", "/")
             full = os.path.join(args.run_dir, map_rel)
             os.makedirs(os.path.dirname(full), exist_ok=True)
-            np.save(full, heat)
+            with open(full, "xb") as stream:
+                np.save(stream, heat)
 
             records.append({
                 "sample_id": sample_id.replace("\\", "/"),
@@ -156,7 +143,8 @@ def export_category(category, args, device):
     }
     if roc_auc_score is not None and len(set(test_labels)) > 1:
         metrics["image_auroc"] = float(roc_auc_score(test_labels, test_scores) * 100.0)
-        metrics["adjusted_image_auroc"] = float(roc_auc_score(test_labels, test_adj) * 100.0)
+        if ref is not None:
+            metrics["adjusted_image_auroc"] = float(roc_auc_score(test_labels, test_adj) * 100.0)
         metrics["pixel_auroc"] = float(roc_auc_score(test_pix_labels, test_pix_scores) * 100.0)
 
     print(f"  [{category:<11}] val {metrics['n_val']:>3} test {metrics['n_test']:>3} | "
@@ -171,7 +159,7 @@ def export():
     parser.add_argument("--splits_dir", type=str, default="./splits")
     parser.add_argument("--checkpoint_dir", type=str, default="./checkpoints")
     parser.add_argument("--categories", type=str, default="all", help="'all' or comma-separated categories")
-    parser.add_argument("--run_id", type=str, default="run-01")
+    parser.add_argument("--run_id", required=True, help="New directory name under output_root")
     parser.add_argument("--output_root", type=str, default="./outputs/vae")
     parser.add_argument("--latent_dim", type=int, default=128)
     parser.add_argument("--sigma", type=float, default=2.0, help="Gaussian smoothing width of the anomaly map")
@@ -180,14 +168,14 @@ def export():
     parser.add_argument("--device", type=str, default="cuda")
     args = parser.parse_args()
 
-    if args.categories.strip().lower() == "all":
-        cats = list(MVTEC_CATEGORIES)
-    else:
-        cats = [c.strip() for c in args.categories.split(",") if c.strip()]
+    cats = categories_for(args.categories, MVTEC_CATEGORIES)
+    for category in cats:
+        checkpoint_file(args.checkpoint_dir, category)
+        split_ids(args.data_dir, args.splits_dir, category)
+        official_samples(args.data_dir, category)
 
     device = torch.device(args.device if (args.device == "cpu" or torch.cuda.is_available()) else "cpu")
-    args.run_dir = os.path.join(args.output_root, args.run_id)
-    os.makedirs(args.run_dir, exist_ok=True)
+    args.run_dir = new_run(args.output_root, args.run_id)
     print(f"[*] Exporting ConvVAE predictions for {len(cats)} categories -> {args.run_dir} | device={device}")
 
     all_records, all_metrics = [], []
@@ -195,12 +183,13 @@ def export():
     for category in cats:
         recs, m = export_category(category, args, device)
         all_records.extend(recs)
-        if m is not None:
-            all_metrics.append(m)
+        all_metrics.append(m)
 
     df = pd.DataFrame(all_records)
     csv_path = os.path.join(args.run_dir, "predictions.csv")
-    df.to_csv(csv_path, index=False)
+    if not args.use_location_adjust:
+        df = df.drop(columns=["adjusted_score"])
+    df.to_csv(csv_path, index=False, mode="x")
     print(f"\n[*] Saved {len(df)} prediction rows -> {csv_path}")
 
     def _mean(key):
@@ -225,17 +214,8 @@ def export():
         "mean_adjusted_image_auroc": _mean("adjusted_image_auroc"),
         "mean_pixel_auroc": _mean("pixel_auroc"),
         "per_category": all_metrics,
-        "training_settings": {
-            "image_size": [3, 224, 224],
-            "epochs": 150,
-            "batch_size": 16,
-            "optimizer": "AdamW",
-            "learning_rate": 3e-4,
-            "scheduler": "CosineAnnealingLR (eta_min=1e-6)",
-            "loss": "L1 (1.0) + SSIM (1.0) + Sobel gradient (0.5) + annealed KL (0.0003, warmup 25 epochs)",
-            "latent_dim": args.latent_dim,
-            "augmentation": "RandomAffine(degrees=2, translate=(0.02, 0.02)) + ColorJitter(brightness=0.04, contrast=0.03)",
-        },
+        "latent_dim": args.latent_dim,
+        "pixel_metrics": "Nearest-neighbor masks at 224 x 224, standalone evaluation",
         "scoring_rules": {
             "inference_mode": "Deterministic (latent mean mu decoded)",
             "anomaly_map": f"0.4*L1 + 0.4*(1-SSIM) + 0.2*Sobel, Gaussian smoothing sigma={args.sigma}",
@@ -244,14 +224,15 @@ def export():
                                      if args.use_location_adjust else "disabled",
         },
     }
-    with open(os.path.join(args.run_dir, "run.json"), "w") as f:
+    with open(os.path.join(args.run_dir, "run.json"), "x") as f:
         json.dump(run_info, f, indent=2)
     print(f"[*] Saved run metadata -> {os.path.join(args.run_dir, 'run.json')}")
     print(f"[*] Total time: {(time.time() - start) / 60:.2f} min")
     if run_info["mean_image_auroc"] is not None:
-        print(f"\n[*] 15-category mean Image AUROC : {run_info['mean_image_auroc']:.2f}%")
-        print(f"[*] 15-category mean Adj AUROC   : {run_info['mean_adjusted_image_auroc']:.2f}%")
-        print(f"[*] 15-category mean Pixel AUROC : {run_info['mean_pixel_auroc']:.2f}%")
+        print(f"[*] {len(cats)} categories | mean Image AUROC: {run_info['mean_image_auroc']:.2f}%")
+        if args.use_location_adjust:
+            print(f"[*] Mean adjusted AUROC: {run_info['mean_adjusted_image_auroc']:.2f}%")
+        print(f"[*] Mean Pixel AUROC: {run_info['mean_pixel_auroc']:.2f}%")
 
 
 if __name__ == "__main__":

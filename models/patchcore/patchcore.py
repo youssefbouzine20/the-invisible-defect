@@ -1,6 +1,4 @@
 import argparse
-import csv
-import hashlib
 import json
 import platform
 import subprocess
@@ -17,7 +15,9 @@ from torchvision.models import ResNet18_Weights
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from data_tools.preparation import category_image_ids, prepare_image
+from data_tools.preparation import prepare_image
+from models.patchcore import handoff
+from models.patchcore.handoff import sha256
 
 
 MEAN = torch.tensor((0.485, 0.456, 0.406)).view(1, 3, 1, 1)
@@ -135,16 +135,8 @@ def git_commit():
         return "unknown"
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def run_folder(run_id):
-    return PROJECT_ROOT / "outputs" / "patchcore" / run_id
+    return handoff.run_folder(PROJECT_ROOT, run_id)
 
 
 def export_category(category, run_id, device_name, seed=42, coreset_ratio=0.10,
@@ -153,21 +145,39 @@ def export_category(category, run_id, device_name, seed=42, coreset_ratio=0.10,
         raise ValueError("coreset_ratio must be in (0, 1]")
     if batch_size < 1:
         raise ValueError("batch_size must be at least 1")
-    if not run_id or Path(run_id).name != run_id or run_id in {".", ".."}:
-        raise ValueError("run_id must be a single directory name")
+
+    def metadata():
+        device = torch.device(device_name)
+        return {
+            "method": "PatchCore",
+            "git_commit": git_commit(),
+            "source_file": "models/patchcore/patchcore.py",
+            "source_sha256": sha256(Path(__file__).resolve()),
+            "python": platform.python_version(),
+            "torch": torch.__version__,
+            "torchvision": __import__("torchvision").__version__,
+            "numpy": np.__version__,
+            "device": str(device),
+            "platform": platform.platform(),
+            "hardware": (torch.cuda.get_device_name(device) if device.type == "cuda"
+                         else platform.processor() or "CPU (processor name unavailable)"),
+            "seed": seed,
+            "handoff_sha256": sha256(Path(handoff.__file__)),
+        }
+
+    def export_one(name, output, ids):
+        return _export_one(name, output, ids, device_name, seed, coreset_ratio, batch_size)
+
+    return handoff.export_run(PROJECT_ROOT, run_id, category, export_one, metadata)
+
+
+def _export_one(category, output, ids, device_name, seed, coreset_ratio, batch_size):
+    print(f"\n=== PatchCore: {category} ===")
     dataset_root = PROJECT_ROOT / "data" / "raw" / "mvtec-ad"
     manifest_path = PROJECT_ROOT / "splits" / f"{category}.json"
-    output = run_folder(run_id)
-    output.mkdir(parents=True, exist_ok=True)
-
-    train_ids = category_image_ids(dataset_root, manifest_path, category, "train")
-    validation_ids = category_image_ids(
-        dataset_root, manifest_path, category, "validation"
-    )
-    test_ids = category_image_ids(dataset_root, manifest_path, category, "test")
-    if len(train_ids) + len(validation_ids) != len(set(train_ids + validation_ids)):
-        raise RuntimeError("Training and validation IDs overlap")
-
+    train_ids = ids["train"]
+    validation_ids = ids["validation"]
+    test_ids = ids["test"]
     device = torch.device(device_name)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
@@ -198,7 +208,6 @@ def export_category(category, run_id, device_name, seed=42, coreset_ratio=0.10,
         memory_path,
     )
 
-    predictions_path = output / "predictions.csv"
     new_rows = []
     inference_started = time.perf_counter()
     for split_name, split_ids in (
@@ -209,61 +218,21 @@ def export_category(category, run_id, device_name, seed=42, coreset_ratio=0.10,
             score, heatmap = score_image(
                 extractor, sample_id, dataset_root, memory_bank, device
             )
-            sample_parts = Path(sample_id).parts
-            subtype_and_name = Path(*sample_parts[2:])
-            relative_map = (
-                Path(category)
-                / split_name
-                / subtype_and_name.with_suffix(".npy")
-            )
+            relative_map = handoff.map_name(sample_id, split_name)
             map_path = output / relative_map
             map_path.parent.mkdir(parents=True, exist_ok=True)
-            np.save(map_path, heatmap.astype(np.float32), allow_pickle=False)
+            with map_path.open("xb") as stream:
+                np.save(stream, heatmap.astype(np.float32), allow_pickle=False)
             new_rows.append({
                 "sample_id": sample_id,
                 "split": split_name,
                 "anomaly_score": format(score, ".10g"),
-                "map_path": relative_map.as_posix(),
+                "map_path": relative_map,
             })
     inference_seconds = time.perf_counter() - inference_started
 
-    # Keep completed categories in a shared run and replace only this category on rerun.
-    existing_rows = []
-    if predictions_path.is_file():
-        with predictions_path.open(newline="", encoding="utf-8") as stream:
-            existing_rows = [
-                row for row in csv.DictReader(stream)
-                if not row.get("sample_id", "").startswith(f"{category}/")
-            ]
-    fieldnames = ["sample_id", "split", "anomaly_score", "map_path"]
-    with predictions_path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(existing_rows)
-        writer.writerows(new_rows)
-
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    run_json_path = output / "run.json"
-    run_data = {}
-    if run_json_path.exists():
-        run_data = json.loads(run_json_path.read_text(encoding="utf-8"))
-    run_data.update({
-        "method": "PatchCore",
-        "git_commit": git_commit(),
-        "source_file": "models/patchcore/patchcore.py",
-        "source_sha256": sha256(Path(__file__).resolve()),
-        "python": platform.python_version(),
-        "torch": torch.__version__,
-        "torchvision": __import__("torchvision").__version__,
-        "numpy": np.__version__,
-        "device": str(device),
-        "platform": platform.platform(),
-        "hardware": (torch.cuda.get_device_name(device) if device.type == "cuda"
-                     else platform.processor() or "CPU (processor name unavailable)"),
-        "seed": seed,
-        "categories": run_data.get("categories", {}),
-    })
-    run_data["categories"][category] = {
+    config = {
         "split_version": manifest["version"],
         "split_seed": manifest["seed"],
         "backbone_weights": "torchvision ResNet18_Weights.IMAGENET1K_V1",
@@ -292,85 +261,13 @@ def export_category(category, run_id, device_name, seed=42, coreset_ratio=0.10,
         "export_inference_seconds_including_image_preparation": round(inference_seconds, 6),
         "seconds_per_exported_image": round(inference_seconds / (len(validation_ids) + len(test_ids)), 6),
     }
-    run_json_path.write_text(json.dumps(run_data, indent=2) + "\n", encoding="utf-8")
-    print(f"Exported {category}: {len(validation_ids) + len(test_ids)} rows")
-    return output
+    print(f"Exported {category}: {len(new_rows)} rows")
+    return new_rows, config
 
 
 def validate_export(run_id, category):
-    if not run_id or Path(run_id).name != run_id or run_id in {".", ".."}:
-        raise ValueError("run_id must be a single directory name")
-    output = run_folder(run_id)
-    predictions_path = output / "predictions.csv"
-    run_json_path = output / "run.json"
-    if not predictions_path.is_file() or not run_json_path.is_file():
-        raise RuntimeError(f"Incomplete run folder: {output}")
-    with predictions_path.open(newline="", encoding="utf-8") as stream:
-        rows = list(csv.DictReader(stream))
-    dataset_root = PROJECT_ROOT / "data" / "raw" / "mvtec-ad"
-    if category == "all":
-        categories = sorted(
-            path.stem for path in (PROJECT_ROOT / "splits").glob("*.json")
-        )
-        unexpected = {
-            row["sample_id"].split("/")[0] for row in rows
-        } - set(categories)
-        if unexpected:
-            raise RuntimeError(f"Unknown categories in predictions: {sorted(unexpected)}")
-    else:
-        categories = [category]
-    total = 0
-    for current in categories:
-        manifest_path = PROJECT_ROOT / "splits" / f"{current}.json"
-        validation_ids = category_image_ids(
-            dataset_root, manifest_path, current, "validation"
-        )
-        test_ids = category_image_ids(dataset_root, manifest_path, current, "test")
-        expected = validation_ids + test_ids
-        category_rows = [
-            row for row in rows
-            if row["sample_id"].startswith(f"{current}/")
-        ]
-        actual = [row["sample_id"] for row in category_rows]
-        if len(category_rows) != len(expected) or len(actual) != len(set(actual)):
-            raise RuntimeError(
-                f"{current}: expected {len(expected)} unique rows, found {len(category_rows)}"
-            )
-        if set(actual) != set(expected):
-            raise RuntimeError(
-                f"{current}: prediction IDs do not match the saved split and test set"
-            )
-        expected_split = {sample_id: "validation" for sample_id in validation_ids}
-        expected_split.update({sample_id: "test" for sample_id in test_ids})
-        for row in category_rows:
-            if row["split"] != expected_split[row["sample_id"]]:
-                raise RuntimeError(f"Incorrect split for {row['sample_id']}")
-            score = float(row["anomaly_score"])
-            if not np.isfinite(score):
-                raise RuntimeError(f"Non-finite score for {row['sample_id']}")
-            relative_map = Path(row["map_path"])
-            map_path = (output / relative_map).resolve()
-            if not map_path.is_relative_to(output.resolve()):
-                raise RuntimeError(f"Map path escapes the run folder: {row['map_path']}")
-            if not map_path.is_file():
-                raise RuntimeError(f"Missing map: {row['map_path']}")
-            heatmap = np.load(map_path, allow_pickle=False)
-            if heatmap.shape != (224, 224) or heatmap.dtype != np.float32:
-                raise RuntimeError(f"Invalid map: {row['map_path']}")
-            if not np.isfinite(heatmap).all():
-                raise RuntimeError(f"Non-finite map: {row['map_path']}")
-        run_data = json.loads(run_json_path.read_text(encoding="utf-8"))
-        category_config = run_data.get("categories", {}).get(current)
-        if not category_config:
-            raise RuntimeError(f"Missing {current} configuration in run.json")
-        memory_path = output / category_config["memory_bank_filename"]
-        if not memory_path.is_file():
-            raise RuntimeError(f"Missing memory bank: {memory_path.name}")
-        if sha256(memory_path) != category_config.get("memory_bank_sha256"):
-            raise RuntimeError(f"Memory bank checksum mismatch: {memory_path.name}")
-        print(f"Validated {current}: {len(category_rows)} predictions and heatmaps")
-        total += len(category_rows)
-    print(f"Validated {total} predictions and heatmaps in {output}")
+    total = handoff.validate_export(PROJECT_ROOT, run_id, category)
+    print(f"Validated {total} predictions and heatmaps in {run_folder(run_id)}")
 
 
 def parser():
@@ -394,22 +291,14 @@ def parser():
 def main():
     args = parser().parse_args()
     if args.command == "all":
-        if args.category == "all":
-            categories = sorted(
-                path.stem for path in (PROJECT_ROOT / "splits").glob("*.json")
-            )
-        else:
-            categories = [args.category]
-        for category in categories:
-            print(f"\n=== PatchCore: {category} ===")
-            export_category(
-                category,
-                args.run_id,
-                args.device,
-                seed=args.seed,
-                coreset_ratio=args.coreset_ratio,
-                batch_size=args.batch_size,
-            )
+        export_category(
+            args.category,
+            args.run_id,
+            args.device,
+            seed=args.seed,
+            coreset_ratio=args.coreset_ratio,
+            batch_size=args.batch_size,
+        )
     else:
         validate_export(args.run_id, args.category)
 

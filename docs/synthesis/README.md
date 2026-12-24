@@ -1,0 +1,210 @@
+# The Invisible Defect: Beyond Reconstruction
+
+[Report PDF](synthesis.pdf) · [LaTeX source](synthesis.tex)
+
+**Youssef Bouzine, Omar Jebbari, Rime Khazraoui and Houssam El Mezgueldi**
+
+ENSA Tétouan  /  Deep Learning  /  MVTec AD  /  December 2026
+
+> Custom PatchCore ranked defects best and gave the strongest average localization. At the validation cutoffs, it still missed 626 of 1,258 defective images. The reference CAE was fastest at a median of 2.14 ms per image.
+
+### What could an inspector rely on?
+
+We asked whether a system fitted to normal products could flag a defective image, show where the defect lies and return an answer quickly. We compared three methods on all 15 MVTec AD categories. Two scoring rules for each autoencoder gave five image scores. The VAE rules share one localization map, leaving four distinct map families.
+
+### Table 1. Detection and localization across 15 categories
+
+| Configuration | Image AUROC | Image AP | Recall | F1 | Pixel AUROC | Pixel AP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CAE Reference | 63.12 | 81.94 | 19.99 | 26.10 | 74.58 | 13.97 |
+| CAE Adjusted | 73.16 | 88.11 | 30.91 | 38.72 | 67.33 | 15.73 |
+| VAE Raw | 74.16 | 87.91 | 37.40 | 47.72 | 85.29 | 26.45 |
+| VAE Adjusted | 78.62 | 89.86 | 38.04 | 47.75 | 85.29 | 26.45 |
+| Custom PatchCore | 86.85 | 93.53 | 54.43 | 62.65 | 94.65 | 43.32 |
+
+*All entries are percentages. Each category has equal weight. AP denotes average precision. Recall and F1 use the original category-specific cutoffs. Image and pixel AUROC measure ranking across thresholds.*
+
+### The trade-off
+
+Relative to the adjusted VAE, custom PatchCore gained 8.23 percentage points in image AUROC and 16.88 points in pixel AP. Its median latency was slightly lower on the same Tesla T4, while its largest GPU allocation was 278.47 MiB versus 74.50 MiB. The choice changes when memory is scarce or when a missed defect is especially costly.
+
+### Study population
+
+The 5,354 images included 2,903 normal training images, 726 normal validation images and 1,725 official test images. Of the test images, 467 were normal and 1,258 defective. The five scores produced 8,625 decisions on these same images. We used the full 15-category runs throughout, including for Bottle.
+
+## Which method led on each product?
+
+![Image AUROC and pixel average precision by category](figures/01_category_results.png)
+
+*Figure 1. Outlines mark the largest value in each row within each panel. All cells use the same 0 to 100% scale. The macro row gives each category one vote. The VAE column represents the shared raw map.*
+
+### Detection
+
+Custom PatchCore led image AUROC on 10 categories. The adjusted VAE led on Cable, Grid, Toothbrush and Transistor. The adjusted CAE led on Screw. Some differences were small. On Cable the adjusted VAE scored 78.35% against 77.89% for PatchCore. This ordering is descriptive and could change on a new sample.
+
+### Localization
+
+Custom PatchCore led pixel AP on 13 categories. The VAE led on Grid and Hazelnut. Pixel AUROC also favored PatchCore in 13 categories, with different exceptions, Pill and Transistor. Pixel AP depends on how much of the image is defective, so comparisons within one category are particularly useful.
+
+On Carpet, the adjusted CAE missed all 89 defects. PatchCore detected 70 and produced three false alarms among 28 normal images. Its pixel AP reached 51.2%, compared with 1.5% for the adjusted CAE. This category accounts for one of the clearest differences between patch matching and reconstruction in our study.
+
+> On Grid, PatchCore reached 89.2% pixel AUROC but only 5.0% pixel AP. A high rank against the many normal pixels can coexist with poor precision among the highest responses.
+
+## What changed after score adjustment?
+
+![Paired change in image AUROC after adjusting each reconstruction score](figures/02_scoring_changes.png)
+
+*Figure 2. Each point is adjusted minus reference or raw image AUROC in percentage points (pp). Both variants in each pair use the same category checkpoint. Positive values favor adjustment.*
+
+### CAE  /  Omar Jebbari
+
+The convolutional autoencoder (CAE) reconstructs RGB images and averages the largest 1% of pixel errors. Adjusting the map using normal training residuals improved image AUROC in 10 categories. Mean image AUROC rose by 10.04 points. The ten object categories gained 16.00 points on average, while the five textures lost 1.89. Pixel AUROC fell by 7.25 points, even as pixel AP rose by 1.75 points. The two localization metrics emphasize different parts of the ranking.
+
+The largest CAE gain occurred on Toothbrush (+49.72 points), where the test set holds just 12 normal and 30 defective images. The same adjustment reduced image AUROC on all five textures. These results describe the observed categories, with no independent replication of the group difference.
+
+### VAE  /  Rime Khazraoui
+
+The variational autoencoder (VAE) decodes the latent mean and combines intensity, structural and edge errors. The raw score uses the 99.5th percentile. The adjusted score averages the top 1% after location-specific normalization. It improved image AUROC in 12 categories, with a mean gain of 4.46 points. On Hazelnut it fell from 94.82% to 63.75%, and detections fell from 42 to 5 of 70 defective images.
+
+> Adjustment changed both the VAE normalization and the way pixels were combined. This comparison cannot separate their contributions. Both configurations retain the same exported localization map.
+
+## When does a good ranking miss a defect?
+
+![Validation and test score distributions on Grid, Screw and Leather](figures/03_fixed_cutoffs.png)
+
+*Figure 3. Each dot is an image. The vertical axis is the model score in its own units. The dashed line is the frozen cutoff. Counts below each group show scores strictly above the cutoff. Horizontal jitter separates overlapping points.*
+
+### Two ways an alarm rule can fail
+
+On Grid, the adjusted VAE ranked defective images above normal images with 97.83% AUROC, yet only 20 of 57 defects crossed the cutoff. The adjusted CAE showed a similar pattern on Screw, with 95.22% AUROC and 16 detections in 119 defective images. Neither case produced a false alarm.
+
+On Leather, every normal test image exceeded the adjusted VAE cutoff. The scores for these 32 images were higher than those typically seen on normal validation images. The data establish a shift in observed scores. They do not identify its physical cause.
+
+### Table 2. Test decisions at the frozen cutoffs
+
+| Configuration | Detected | Missed | False alarms | Correct normal |
+| --- | ---: | ---: | ---: | ---: |
+| CAE Reference | 247 | 1,011 | 43 | 424 |
+| CAE Adjusted | 334 | 924 | 47 | 420 |
+| VAE Raw | 418 | 840 | 64 | 403 |
+| VAE Adjusted | 414 | 844 | 53 | 414 |
+| Custom PatchCore | 632 | 626 | 29 | 438 |
+
+*These are counts across individual images. PatchCore recall is 632/1,258 = 50.24% when images receive equal weight. The 54.43% in Table 1 gives each category equal weight. Both use the same decisions.*
+
+The adjusted VAE produced 11 fewer false alarms than the raw VAE, but also detected four fewer defects overall. Its higher macro recall reflects the equal weight assigned to small and large categories.
+
+## Small defects and the location of the peak
+
+![Detection and peak-hit rates within each native mask area band](figures/04_defect_size.png)
+
+*Figure 4. Each marker uses all defective images in that band as its denominator. A peak hit means at least one pixel tied for the global maximum lies in the native mask. An alert and a peak hit can occur on different images. The connecting line shows their rate difference.*
+
+### Table 3. How often did both conditions hold?
+
+| Configuration | Under 0.1% | 0.1% to under 1% | 1% or more | All defects |
+| --- | ---: | ---: | ---: | ---: |
+| CAE Reference | 1 / 17 | 48 / 482 | 132 / 759 | 181 / 1,258 |
+| CAE Adjusted | 1 / 17 | 52 / 482 | 193 / 759 | 246 / 1,258 |
+| VAE Raw | 2 / 17 | 72 / 482 | 235 / 759 | 309 / 1,258 |
+| VAE Adjusted | 2 / 17 | 75 / 482 | 219 / 759 | 296 / 1,258 |
+| Custom PatchCore | 4 / 17 | 161 / 482 | 364 / 759 | 529 / 1,258 |
+
+*This descriptive count requires both an alert and a peak hit on the same defective image. A single peak does not measure how well the map covers the defect.*
+
+Of the 632 defective images flagged by PatchCore, 529 had a peak inside the annotation and 103 had all peaks outside. On a further 264 defective images a peak was inside the mask but the score fell at or below the cutoff.
+
+### Why the smallest band needs care
+
+PatchCore flagged 10 of 17 images below 0.1% mask area. It placed a maximum inside the mask in six and met both criteria in four. The VAE map had ten peak hits, yet each VAE score flagged only two images. Seven cases came from Capsule, seven from Pill, two from Leather and one from Screw. The mix of categories and the small denominator limit conclusions about size.
+
+### Defect type also matters
+
+PatchCore detected all 42 broken bottles and 18 of 21 contaminated bottles. In Pill, it detected 15 of 25 color defects and none of 26 cracks. Grouping these cases by size alone would hide those differences.
+
+## Reading the maps beside the decisions
+
+![Four real test images with native contours and exported anomaly maps](figures/05_case_maps.png)
+
+*Figure 5. Cyan outlines trace the native annotation. Each map uses its own minimum and maximum to show spatial detail. Brightness is relative within one map. VAE captions list raw then adjusted decisions. Each example is file 000 from the indicated test folder, selected to illustrate contrasting outcomes.*
+
+**Bottle and Carpet.** On the small break, both adjusted scores miss an image that both raw scores flag. All four maps put a peak inside the mask. Only PatchCore flags the Carpet color defect. The VAE still reaches 76.4% pixel AP on this individual image.
+
+**Grid and Leather.** All five scores miss the broken grid. The CAE and VAE peaks fall inside the mask while the PatchCore peak is outside. The normal Leather image triggers all four reconstruction scores. PatchCore correctly leaves it unflagged.
+
+**How to read a bright region.** The grid image illustrates why a visible peak can coexist with a miss. Its location depends on the pattern within that image. The decision depends on the score relative to a cutoff learned from other images. The original scores determine every caption.
+
+## What does inference cost?
+
+![Median and 95th-percentile latency with peak GPU allocations](figures/06_inference_cost.png)
+
+*Figure 6. Tesla T4, FP32, batch one. Each latency summary pools three passes over 1,725 test images. GPU memory is the highest peak allocation tracked by PyTorch across 15 categories.*
+
+### Table 4. Timing and memory under the shared protocol
+
+| Configuration | Median ms | P95 ms | Images/s | GPU MiB | RAM MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CAE Reference | 2.142 | 2.865 | 440.86 | 10.93 | 1,351.45 |
+| CAE Adjusted | 2.873 | 7.163 | 292.06 | 10.93 | 1,351.78 |
+| VAE Raw | 7.871 | 12.039 | 113.94 | 74.50 | 1,542.15 |
+| VAE Adjusted | 7.871 | 11.531 | 115.77 | 74.50 | 1,543.81 |
+| Custom PatchCore | 7.463 | 10.296 | 127.56 | 278.47 | 1,451.97 |
+
+*Serial throughput uses mean latency. RAM is the largest worker peak RSS including setup, libraries and prepared inputs. The GPU column excludes CUDA allocations outside PyTorch's counters.*
+
+### What the timer includes
+
+Each category and configuration ran in a fresh process. Ten normal validation images warmed up each worker. The synchronized timer started with the prepared image in CPU memory and stopped when the score and map were back on the CPU. Loading, decoding, resizing and export were excluded. Larger categories contribute more observations to the pooled latency.
+
+### Choosing under constraints
+
+The reference CAE had the lowest median in all 15 categories. PatchCore took 3.48 times as long at the pooled median. Its peak GPU allocation ranged from 61.31 MiB to 278.47 MiB, with the largest peak on Hazelnut. The two VAE medians agree to three decimals. A single T4 session gives limited evidence about small speed differences or full production throughput.
+
+The GPU figures also depend on the category. The sampled bank stores 3,763 descriptors for Toothbrush and 24,539 for Hazelnut. A deployment budget also needs memory for the CUDA runtime and image processing outside the measured worker.
+
+## What the evidence supports
+
+> Custom PatchCore is the strongest starting point for joint detection and localization in this study. The reference CAE sets the speed baseline. Before using either for inspection, the team would need an acceptable miss rate and false-alarm budget for each product.
+
+### How we kept the comparison consistent
+
+For each category we split normal training IDs about 80/20 with seed 42. All methods used the full frame at 224 x 224. For n validation scores the one-based cutoff rank was min(n, ceil(0.95 x (n + 1))). Only scores strictly above the cutoff triggered an alert. Calibration scores also determined the cutoff, so their exceedance rate cannot independently estimate test false alarms.
+
+Youssef aligned the exported predictions by image ID. The common evaluator resized each continuous heatmap bilinearly to the original mask resolution and pooled all test pixels within category, including normal images. The VAE-only export instead evaluates resized masks. This synthesis uses the common evaluator throughout. The VAE pixel AUROC is 85.29% here and 85.25% in the individual study.
+
+### Scope of the three methods
+
+Omar's two CAE scores reuse identical weights. His separate coarse-map experiment reported 20.01% macro pixel AP, versus 13.97% for the reference. It remains exploratory and outside the five timed configurations. The Carpet architecture pilot retained 3,136 latent values while changing geometry and other settings. The optional controlled bottleneck-size comparison remains open.
+
+Rime's VAE and Omar's CAE learned from normal product images. Houssam's custom PatchCore used an ImageNet-pretrained ResNet-18, features from layers 2 and 3 and a random 10% sample of normal patch descriptors. It scores the maximum interpolated nearest-neighbor distance. This differs from the proposed Anomalib implementation. External pretraining also limits attribution of the performance gap to the scoring method alone.
+
+### Validation replay
+
+A validation replay reproduced 3,592 of 3,630 decisions. All 38 changes occurred at exact ties in the saved scores. All 3,555 decisions away from a tie agreed. The team retained the original strict rule and the original test results.
+
+### Limits and next experiment
+
+The team explored some scoring variants after inspecting test results. These comparisons are exploratory. One split and one fitted run per recipe cannot quantify training variability. Repeated timings reuse the same images. Upsampling cannot recover detail lost at 224 x 224.
+
+On Grid, a PatchCore maximum touched the border in 54 of 57 defective images. In 53 of those images no maximum hit the mask. This association suggests a follow-up experiment. Predefine an edge-aware scoring rule, calibrate on separate normal data and evaluate once on new images, including defects at the edge. Keep the current thresholds and results fixed.
+
+---
+
+### Evidence and reproduction
+
+The common evaluation and timing records come from [project snapshot abf55a8](https://github.com/youssefbouzine20/the-invisible-defect/tree/abf55a8b86fddd45db4c7f7bcbc74b061c179eda). The timing study used t4-002 exclusively. The earlier Bottle pilot and the incomplete timing run are excluded.
+
+| Material | Evidence |
+| --- | --- |
+| Table 1 and Figures 1-2 | [Macro results](../../outputs/comparison/all15/macro.csv), [image scores by category](../../outputs/comparison/all15/image_metrics.csv), [pixel metrics](../../outputs/comparison/all15/pixel_metrics.csv) |
+| Figure 3 and Table 2 | [All decisions](../../outputs/comparison/all15/per_image.csv), [VAE validation scores](../../outputs/vae/run-all15/predictions.csv), [CAE validation scores](../../outputs/cae/adjusted-cae16/predictions.csv) |
+| Figure 4 and Table 3 | [Size bands](../../outputs/comparison/all15/by_size.csv), [defect types](../../outputs/comparison/all15/by_defect.csv), [per-image records](../../outputs/comparison/all15/per_image.csv). Count each defective row where both alert and peak_hit are true for a given configuration. |
+| Figure 5 | [Export folders and mask protocol](../../docs/experiment_protocol.md), [visual examples](figures/05_case_maps.pdf) and [border diagnostics](../../outputs/comparison/cae_vs_patchcore/boundary.csv). Test folders are bottle/broken_small, carpet/color, grid/broken and leather/good. |
+| Figure 6 and Table 4 | [Overall timing](../../outputs/benchmarks/t4-002/overall.csv), [category timings](../../outputs/benchmarks/t4-002/by_category.csv), [runtime settings](../../outputs/benchmarks/t4-002/protocol.json) |
+| Team evidence | [Omar's CAE study, pp. 5 and 7-8](../cae-paper/cae-paper.pdf), [Rime's VAE study, pp. 1-4](../../models/vae/REPORT_VAE.pdf), [VAE mask processing](../../models/vae/dataset.py), [Houssam's PatchCore design](../../models/patchcore/README.md) |
+
+To rebuild the report, run `tectonic synthesis.tex` from `docs/synthesis/` or compile twice with XeLaTeX. Keep the six PDF figures in `figures/` and the [ENSA Tétouan logo](https://ensate.uae.ac.ma/wp-content/uploads/2025/10/logo.png) beside the TeX file. The instructor and academic year follow the [Deep Learning course page](https://anassbelcaid.github.io/deeplearning-course/index.html).
+
+From the project root, run `python docs/synthesis/figures.py` in the existing environment to regenerate the [PNG and PDF figures](figures/). The script only reads saved study results and images. It replaces the six matching figure pairs.
+
+Figure 5 uses images from Bergmann et al., [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad), 2019. The composites add mask outlines, maps and decision labels. The dataset and adapted image panels are distributed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

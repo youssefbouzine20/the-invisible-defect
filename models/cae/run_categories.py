@@ -1,13 +1,13 @@
 """Train a fresh CAE per category and export a combined run."""
 
 import argparse
-import hashlib
 from dataclasses import asdict
 from pathlib import Path
 
 import torch
 
 from .export import export_many
+from .split_manifest import require_split
 from .train import Settings, train
 
 
@@ -22,8 +22,8 @@ def run_categories(root, categories, settings, device, checkpoint_dir, run_dir):
             manifest = Path("splits") / f"{category}.json"
             expected = {
                 "category": category, "settings": asdict(settings), "device": str(device),
-                "split_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
             }
+            require_split(manifest, metadata.get("split_sha256"))
             if any(metadata.get(name) != value for name, value in expected.items()):
                 raise ValueError(f"Existing checkpoint does not match this run: {checkpoint}")
             print(f"Reusing {checkpoint}", flush=True)
