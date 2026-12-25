@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Invisible Defect · MVTec AD</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body>
+<header><div class="wrap mast">
+ <a class="brand" href="#inspect" aria-label="The Invisible Defect home">
+ <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.2"><path d="M21 3.5a14.8 14.8 0 1 0 11.5 12"/><path d="M21 11a7.6 7.6 0 1 0 4.1 4.6"/></g><path fill="currentColor" d="m24 9 5-6 5 5-6 5z"/></svg>
+ The Invisible Defect</a>
+ <nav aria-label="Project views">
+ <a href="#inspect"><i data-i="scan"></i>Inspection</a>
+ <a href="#results"><i data-i="chart"></i>Results</a>
+ <a href="#lab"><i data-i="flask"></i>Bottle lab</a>
+ </nav>
+ <div class="right"><span id="mode">Saved predictions</span><button class="icon" id="help" aria-label="How to read the results" title="How to read the results"><i data-i="help"></i></button></div>
+</div></header>
+<main class="wrap">
+ <div id="message" role="status">Loading the test set…</div>
+ <section id="work" hidden>
+  <div class="toolbar">
+   <div class="select title" id="catBox"><select id="cat" aria-label="Category"></select><i data-i="down"></i></div>
+   <h1 id="labTitle" hidden>Bottle lab</h1><span id="externalTag" hidden>External image · unlabelled</span>
+   <div class="select control"><select id="defect" aria-label="Test group"></select><i data-i="down"></i></div>
+   <div class="step control">
+     <button id="prev" aria-label="Previous sample" title="Previous sample (←)"><i data-i="left"></i></button>
+     <div class="select"><select id="sample" aria-label="Test sample"></select><i data-i="down"></i></div>
+     <button id="next" aria-label="Next sample" title="Next sample (→)"><i data-i="right"></i></button>
+   </div>
+   <div class="actions">
+    <button id="random" title="Random sample in this category" class="control"><i data-i="shuffle"></i>Random sample</button>
+    <button id="full" class="control icon" title="Full screen" aria-label="Full screen"><i data-i="full"></i></button>
+   </div>
+  </div>
+  <div class="grid">
+   <section class="panel viewer" aria-label="Image comparison">
+    <div class="viewerHead"><div class="name"><i data-i="image"></i>Original</div>
+      <div class="name"><i data-i="layers"></i><span id="mapTitle"></span></div></div>
+    <div class="photos" id="photos">
+     <div class="photo original"><div class="layer"><img alt="Original test sample" id="original"><img alt="" class="mask" id="mask" hidden></div></div>
+     <div class="photo heat"><div class="layer"><img alt="" id="under"><img alt="Relative anomaly intensity" id="heat"><img alt="" class="mask" id="secondMask" hidden></div></div>
+     <div id="grip" hidden><i data-i="move"></i></div>
+     <input type="range" id="divider" min="0" max="100" value="50" aria-label="Reveal original" hidden>
+    </div>
+    <div class="tools">
+     <label class="switch"><input type="checkbox" id="truth" checked><span></span>Ground truth</label>
+     <div class="heatGuide" title="Relative intensity within this map">Low <b></b> High</div>
+     <div class="group">
+      <button id="zoom" class="icon" title="Magnify both views" aria-label="Magnify both views" aria-pressed="false"><i data-i="zoom"></i></button>
+      <button id="split" class="icon" title="Drag to compare" aria-label="Drag to compare" aria-pressed="false"><i data-i="split"></i></button>
+     </div>
+    </div>
+   </section>
+   <section class="panel decisions" aria-label="Scores and thresholds">
+    <div class="decHead"><h2 id="decTitle">Model decisions</h2><span id="count"></span></div>
+    <div class="modelGrid labels"><span>Model</span><span>Score</span><span>Cutoff</span><span>Decision</span></div>
+    <div id="models"></div>
+    <div id="detail" aria-live="polite"></div>
+   </section>
+  </div>
+  <section class="gallery" id="gallery">
+   <div class="line"><h2>Categories <span>15</span></h2><div class="scrollBtns">
+    <button class="icon" id="back" aria-label="Scroll categories left"><i data-i="left"></i></button>
+    <button class="icon" id="forward" aria-label="Scroll categories right"><i data-i="right"></i></button>
+   </div></div>
+   <div id="strip"></div>
+  </section>
+  <section id="labControls" hidden>
+   <div class="panel run"><div><h2>Live Bottle inference</h2><p id="availability"></p></div>
+    <button id="rerun" class="control primary">Run both on CPU</button>
+    <button id="upload" class="control">Open image</button>
+    <input hidden id="file" type="file" accept="image/png,image/jpeg">
+    <button id="reset" class="control" hidden>Show saved sample</button>
+   </div>
+   <div class="line"><h2>Paired test · 83 bottles</h2></div><div id="paired" class="panel tableWrap"></div>
+   <p class="note">One run per width. Four decisions differed across 83 images. This follow-up uses its own checkpoints and cutoffs.</p>
+  </section>
+ </section>
+ <section id="results" hidden>
+   <div class="toolbar"><h1>Results</h1><div class="select control"><select id="scope" aria-label="Category for results"></select><i data-i="down"></i></div></div>
+   <div class="line"><h2 id="scopeTitle"></h2></div>
+   <div class="panel tableWrap" id="scores"></div>
+   <p class="note" id="method"></p>
+   <div class="line"><h2>Comparison across categories</h2><div class="select control"><select id="measure" aria-label="Metric"><option value="image_auroc">Image AUROC</option><option value="pixel_ap">Pixel AP</option><option value="f1">F1</option><option value="recall">Recall</option></select><i data-i="down"></i></div></div>
+   <div class="panel tableWrap" id="matrix"></div>
+ </section>
+ <footer><span>MVTec AD · ENSA Tétouan</span><span id="source"></span></footer>
+</main>
+<dialog id="info"><form method="dialog"><button class="icon" aria-label="Close"><i data-i="close"></i></button></form>
+<h2>Reading the inspection</h2>
+<p>Select a model row to see its map. Use the arrow keys to move through samples. Magnify both images, or drag the comparison line across the same location.</p>
+<h3>Ground truth</h3><p>The mint outline marks the annotated defect. A normal image has no defect mask. The outline plays no role in the prediction.</p>
+<h3>Alert rule</h3><p>Each model has its own scale. An alert requires a score strictly above the cutoff fixed on normal validation images. Rounded values may appear equal.</p>
+<h3>Heatmaps</h3><p>Dark blue to yellow shows low to high response within one map, blended with the image. Brightness cannot be compared across images or models. The two VAE scores share a map.</p>
+<h3>About the study</h3><p>The main comparison uses saved predictions for 1,725 test images across 15 categories. Bottle lab is a separate experiment. Only a CPU run in that tab computes a new prediction.</p>
+<p>Youssef Bouzine · Omar Jebbari · Rime Khazraoui · Houssam El Mezgueldi</p>
+</dialog>
+</body></html>

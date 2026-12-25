@@ -2,7 +2,7 @@
 
 How well can a model trained on normal products detect and locate a defect it has never seen? We compared two reconstruction models and a custom PatchCore implementation on all 15 categories of MVTec AD.
 
-**[Open the comparison notebook](notebooks/all15_comparison.ipynb)** · [Results by category](outputs/comparison/all15/image_metrics.csv) · [Evaluation protocol](docs/experiment_protocol.md) · [Notebook guide](#notebook-guide) · [Delivery checklist](docs/project_progress.md)
+**[Live demo](https://youssefbzbz-invisible-defect-demo.static.hf.space/) / [Presentation](docs/presentation/) / [Open the comparison notebook](notebooks/all15_comparison.ipynb)** · [Results by category](outputs/comparison/all15/image_metrics.csv) · [Evaluation protocol](docs/experiment_protocol.md) · [Offline viewer](app/README.md) · [Notebook guide](#notebook-guide) · [Delivery checklist](docs/project_progress.md)
 
 ## Results
 
