@@ -164,4 +164,6 @@ This comparison can reveal changed outputs. It reuses the same metric implementa
 
 ### Document inspection
 
-The 20-page CAE report, 16-page VAE report and nine-page synthesis all rendered without blank pages. For the joint presentation, use the six figures from [the synthesis](synthesis/figures/). Keep the independent CAE and VAE experiments labeled with their original protocols.
+The 20-page CAE report, 16-page VAE report and the original nine-page synthesis all rendered without blank pages. For the joint presentation, use the six figures from [the synthesis](synthesis/figures/). Keep the independent CAE and VAE experiments labeled with their original protocols.
+
+On 25 December 2026 the [extended synthesis](synthesis/synthesis.pdf) grew to 35 pages with technical appendices for both autoencoders. We checked the frozen SSIM and coarse RGB results, all four laptop timing summaries, both VAE image AUROCs across 15 categories, paired Bottle decisions and pixel metrics by product group against the saved exports. The standalone LaTeX archive compiled independently with matching text on every page. Table 3 uses the same frozen decisions as Table 2.

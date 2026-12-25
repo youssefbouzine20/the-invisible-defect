@@ -25,6 +25,14 @@
 \newenvironment{resulttable}[1]{\par\medskip\noindent\begin{minipage}{\linewidth}
   \centering\captionsetup{position=above}\captionof{table}{#1}\small}
   {\end{minipage}\par\medskip}
+\newcommand{\repo}[2]{\href{https://github.com/youssefbouzine20/the-invisible-defect/blob/afb9ab4/#1}{#2}}
+\newcommand{\plate}[3][1]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+  \centering\includegraphics[width=#1\linewidth]{#2}
+  \captionof{figure}{#3}
+  \end{minipage}\par\medskip}
+\setcounter{tocdepth}{1}
+\input{category_rows.tex}
 \begin{document}
 
 \begin{titlepage}
@@ -66,28 +74,74 @@ Houssam El Mezgueldi\par}
 {\large Academic year 2026--2027\par}
 \vspace*{0.4cm}
 \end{titlepage}
+\pagenumbering{roman}
+\tableofcontents
+\bigskip
+\subsection*{Reading the results}
+Sections 1--7 compare five scoring rules on the same images. Section~\ref{sec:paired} shows where they disagree. Sections 8--12 investigate their failures and document the separate Bottle experiment. Section 13 explains which results we could reproduce. Appendix A lists alarm counts. Appendices~\ref{app:cae} and~\ref{app:vae} examine the CAE trials and the ConvVAE study in detail.
+
+We use \emph{detection} for a decision about a whole image and \emph{localization} for the position of suspicious pixels. A high anomaly score is evidence for an alert under a particular rule. Its numerical value is not a probability of damage.
+\newpage
+\pagenumbering{arabic}
 
 \begin{abstract}
-We compared a convolutional autoencoder (CAE), a variational autoencoder (VAE) and a custom implementation of PatchCore on all 15 categories of MVTec AD. PatchCore achieved the highest mean image AUROC (86.85\%) and pixel average precision (43.32\%). The reference CAE had the lowest median latency (2.14\,ms per image). At thresholds estimated from normal validation images, PatchCore detected 632 of 1,258 defective images. This gap between ranking and detection motivated a closer examination of the alarm thresholds and the locations of the strongest responses.
+We compared two autoencoders and a custom PatchCore detector on 15 MVTec AD categories using only normal products for category fitting. PatchCore led on mean area under the receiver operating characteristic curve (AUROC) for images (86.85\%) and pixels (94.65\%). Its mean pixel average precision was 43.32\%. At cutoffs derived from normal validation scores it detected 632 of 1,258 defective products. Among 17 defects covering less than 0.1\% of the image, only four triggered a PatchCore alert with a map maximum inside the defect. The reference convolutional autoencoder was fastest at 2.14\,ms per prepared image on a Tesla T4. In a separate Bottle experiment, narrowing the code reduced false alarms from six to four among 20 intact bottles, contrary to our prediction. We interpret the results as exploratory because some scoring choices followed test inspection.
 \end{abstract}
 
 \section{Experimental design}
 
-Industrial inspection often provides many examples of acceptable products and few examples of any particular fault. We asked how well a model fitted to normal images can detect a defective product, locate the fault and return a decision within a short processing time.
+Would a model trained on intact products flag a small break, point to the damaged area and return a decision quickly? A reconstruction model can copy a defect or smooth an ordinary reflection. A patch matcher can flag an unfamiliar but harmless texture. We measured image ranking, pixel localization and processing time separately to distinguish these failures.
 
 \subsection{Data and evaluation}
 
-We used the official MVTec AD test set \cite{mvtec}. For each category we shuffled the normal training images with seed 42 and reserved approximately 20\% for validation. Across the 5,354 images, this gave 2,903 training images, 726 validation images and 1,725 test images. The test set contained 467 normal images and 1,258 defective images.
+The proposal began with Bottle and optional Tile. We extended the comparison to all 15 categories \cite{study}. We shuffled normal training IDs within each category with seed 42 and reserved about 20\% for validation. Of 5,354 images, 2,903 went to fitting, 726 to validation and 1,725 to the official test set \cite{mvtec}. The latter included 467 normal and 1,258 defective images.
 
 Each model received a full-frame RGB image resized to $224\times224$. We evaluated image scores against the official labels. For localization, we bilinearly interpolated each continuous anomaly map to the original mask resolution. We pooled pixels within each category, including the background pixels of normal images. We then averaged each metric over the 15 categories with equal weights.
 
 \subsection{Models and scores}
 
-\textit{Convolutional autoencoder.} We trained one CAE per category to minimize absolute reconstruction error. The reference score averages the largest 1\% of pixel residuals. A second score adjusts residuals using a location-specific median and scale estimated from normal training images. The two scores use the same weights.
+\textit{Convolutional autoencoder (CAE).} We trained one CAE per category to minimize absolute reconstruction error. The reference score averages the largest 1\% of pixel residuals. A second score adjusts residuals using a location-specific median and scale estimated from normal training images. The two scores use the same weights.
 
-\textit{Variational autoencoder.} We decoded the mean of the latent distribution and combined intensity, structural and gradient errors. The raw score is the 99.5th percentile of the smoothed map. The adjusted score averages its largest 1\% of responses after normalization against the training reference. Both scores share one exported localization map.
+\textit{Variational autoencoder (VAE).} We decoded the latent mean \cite{vae} and combined errors in intensity, structural similarity (SSIM) \cite{ssim} and gradients. The raw score is the 99.5th percentile of the smoothed map. The adjusted score averages its largest 1\% of responses after normalization against the training reference. Both scores share one exported localization map.
 
-\textit{Patch matching.} Our variant of PatchCore \cite{patchcore} uses layers 2 and 3 of an ImageNet-pretrained ResNet-18. Each training image yields $28\times28$ descriptors of dimension 384. We retain a random 10\% sample in a separate bank for each category. Each query patch receives its distance to the nearest stored descriptor. The image score is the maximum of the interpolated distance map.
+\textit{Patch matching.} We implemented a PatchCore variant in PyTorch in place of the proposed Anomalib pipeline. Layers 2 and 3 of an ImageNet-pretrained ResNet-18 yield $28\times28$ descriptors of dimension 384. We sample 10\% for the category bank. The score is the maximum of the interpolated nearest-neighbor distance map \cite{patchcore}.
+
+\newpage
+\subsection{From an image identifier to a test decision}
+
+The filename \texttt{013.png} occurs in several folders. In the paired Bottle experiment, one such file contains a large break and another shows an intact product. Joining results on the filename alone would assign contradictory labels to a single record. We used the complete dataset-relative path, including the category, split and defect folder, as the identifier.
+
+The \repo{outputs/audit/all.json}{saved data audit} matched 1,258 defective images to their masks across the 15 categories and reported zero integrity issues. Normal images received an all-zero mask at their original resolution. These checks establish that a mask is available for each annotated image. They cannot establish that its outline captures every damaged pixel.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}
+\toprule
+Stage & Images & What the pipeline uses\\
+\midrule
+Fit & 2,903 & Normal appearance, weights or patch descriptors\\
+Validate & 726 & Normal scores for checkpoint or cutoff selection\\
+Test, normal & 467 & False alarms and background pixels\\
+Test, defective & 1,258 & Misses, detections and annotated pixels\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Each of the four exports contains $726+1{,}725=2{,}451$ maps. The VAE export carries two image scores for each map. This yields $5\times1{,}725=8{,}625$ decisions on 1,725 distinct test images. All methods face the same cases. Treating the decisions as independent observations would count each product five times.
+
+\subsection{What remained independent}
+
+Only normal fitting images supplied the category weights, reference statistics and patch banks. We used normal validation images for checkpoint selection and cutoffs. The proposal reserved the test set for final evaluation. In practice, errors on Bottle motivated the CAE adjustment before we evaluated it again on Bottle \cite{transfer}. We retained the official split, but this second look prevents a claim of independent confirmation.
+
+\subsection{How we counted the errors}
+
+For a fixed cutoff, a true positive (TP) is a defective image that triggers an alert. A false positive (FP) is a normal image that triggers one. A false negative (FN) is a missed defect and a true negative (TN) is an intact product that passes. We report
+\[
+ \mathrm{Recall}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\quad
+ \mathrm{FPR}=\frac{\mathrm{FP}}{\mathrm{FP}+\mathrm{TN}},\quad
+ F_1=\frac{2\mathrm{TP}}{2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}.
+\]
+At image level, AUROC gives the fraction of defective--normal pairs that the model orders correctly, with half credit for a tie. At pixel level the positives are annotated pixels. Background often dominates the pixel count, which makes precision particularly useful. Category pixel AP pools all pixels before ranking. A median of per-image AP values instead gives each defective image one entry.
 
 \newpage
 \section{Detection and localization}
@@ -114,20 +168,20 @@ Custom PatchCore & \textbf{86.85} & \textbf{93.53} & \textbf{54.43} & \textbf{62
 
 PatchCore led image AUROC in ten categories. The adjusted VAE led on Cable, Grid, Toothbrush and Transistor. The adjusted CAE led on Screw. The margin on Cable was small, with 78.35\% for the adjusted VAE and 77.89\% for PatchCore.
 
-PatchCore led pixel AP in thirteen categories. The VAE led on Grid and Hazelnut. On Grid, PatchCore achieved 89.2\% pixel AUROC and only 5.0\% pixel AP. Many normal pixels scored below defective pixels, yet the highest responses included enough background to reduce precision substantially.
+Among the four main maps, PatchCore led pixel AP in thirteen categories. The VAE led on Grid and Hazelnut. On Grid, PatchCore achieved 89.2\% pixel AUROC and only 5.0\% pixel AP. Many normal pixels scored below defective pixels, yet the highest responses included enough background to reduce precision substantially.
 
 \newpage
 \section{Effect of the scoring rule}
 
 A reconstruction model may assign high error to normal texture or reproduce part of an anomaly. We examined whether accounting for the spatial distribution of normal errors improves detection. Within each model family we held the category checkpoint fixed and compared the two scoring rules on the same test images.
 
-\figblock{02_scoring_changes}{Change in image AUROC in percentage points (pp). Each value is the adjusted score minus its reference or raw counterpart.}
+\figblock{02_scoring_changes}{Change in image AUROC in percentage points (pp). We subtract the reference CAE or raw VAE AUROC from the corresponding adjusted AUROC.}
 
 \subsection{Convolutional autoencoder}
 
-Adjustment improved image AUROC in ten categories and raised the overall mean by 10.04 percentage points. The mean gain was 16.00 points for the ten object categories. All five texture categories declined, by 1.89 points on average. The largest gain occurred on Toothbrush, whose test set contains only 12 normal and 30 defective images.
+Adjustment improved image AUROC in ten categories and raised the overall mean by 10.04 percentage points. The mean gain was 16.00 points for the ten object categories. All five texture categories declined, by 1.89 points on average. Toothbrush had the largest gain, with only 12 normal and 30 defective test images.
 
-The change in image ranking did not carry over uniformly to localization. Mean pixel AUROC fell by 7.25 percentage points while pixel AP rose by 1.75 points. On Carpet, both CAE rules missed all 89 defective images. PatchCore detected 70 and raised three false alarms among 28 normal images.
+Excluding Bottle, mean image AUROC rose from 62.88\% to 71.84\%. We already knew the baseline results for these 14 categories, so this is a descriptive transfer check. Mean pixel AUROC fell by 7.25 percentage points while pixel AP rose by 1.75 points. On Carpet, both CAE rules missed all 89 defective images. PatchCore detected 70 and raised three false alarms among 28 normal images.
 
 \subsection{Variational autoencoder}
 
@@ -143,7 +197,7 @@ Let $s_{(1)}\leq\cdots\leq s_{(n)}$ denote the sorted normal validation scores f
  k=\min\{n,\lceil 0.95(n+1)\rceil\}, \qquad
  \tau=s_{(k)},\qquad \widehat{y}(x)=\mathbf{1}\{s(x)>\tau\}.
 \]
-An image whose score equals the cutoff is classified as normal. The fraction of validation scores above $\tau$ is determined by the same sample used to select it. The false-alarm rate on unseen normal images can differ substantially.
+A score equal to the cutoff passes inspection. The fraction of validation scores above $\tau$ is determined by the same sample used to select it. Using the same validation images for model selection and calibration gives no independent guarantee of a 5\% false-alarm rate.
 
 \figblock{03_fixed_cutoffs}{Each point represents one image. The dashed line marks the cutoff. Counts beneath the groups give the number of scores above it. Score units differ between panels.}
 
@@ -163,7 +217,33 @@ Custom PatchCore & 632 & 626 & 29 & 438\\
 
 On Grid, the adjusted VAE achieved 97.83\% image AUROC but only 20 of 57 defects exceeded the cutoff. Similarly, the adjusted CAE detected 16 of 119 defective screws with 95.22\% AUROC. Neither case produced a false alarm. On Leather, all 32 normal test images exceeded the adjusted VAE cutoff. The scores show a shift relative to the validation sample, but the cause remains unknown.
 
-PatchCore detected $632/1{,}258=50.24\%$ of defective images. Its mean category recall was 54.43\% (Table~\ref{tab:main}). The first calculation gives each image equal weight and the second gives each category equal weight.
+PatchCore detected $632/1{,}258=50.24\%$ of defective images. Its mean category recall was 54.43\% (Table~\ref{tab:main}). The first calculation weights defective images equally and the second weights categories equally.
+
+\newpage
+\subsection{Do the models miss the same products?}\label{sec:paired}
+
+A gain in the total number of detections can hide defects that a new rule stops catching. We matched the decisions by complete image path and counted disagreements separately on defective and normal products. All cutoffs stayed fixed.
+
+\begin{resulttable}{Decisions on the same 1,258 defective and 467 normal images. On a defective row, A only counts detections unique to A within that pair. On a normal row, it counts false alarms unique to A.}\label{tab:paired}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+\toprule
+Rule A & Rule B & Test group & Both alert & A only & B only & Neither\\
+\midrule
+\pairedrows
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\textbf{PatchCore and the adjusted VAE.} PatchCore found 303 defects that the adjusted VAE missed. The reverse occurred on 85 images. The two rules missed the same 541 defects. Of the 29 false alarms from PatchCore, 18 were specific to it within this pair. Choosing the model with the highest mean AUROC would still lose some detections made by the other model.
+
+\textbf{Two VAE scores.} Adjustment gained 95 detections and lost 99. The total fell from 418 to 414 despite a gain of 4.46 percentage points in mean image AUROC. Giving each category equal weight raises mean recall from 37.40\% to 38.04\%. These summaries answer different questions about ranking, the typical category and the full set of products.
+
+\textbf{Two CAE scores.} Adjustment gained 107 detections and lost 20. It introduced eight false alarms and removed four. The increase of 87 detections therefore came with a net increase of four false alarms.
+
+\subsection{Which failures persisted across all five rules?}
+
+All five rules missed 481 defective images. Pill contributed 93, Screw 80 and Capsule 77. All five flagged 146 defective images and nine intact images. Even unanimous decisions can be wrong. The two CAE scores share a reconstruction and the VAE scores share a map, so agreement among five rules does not supply five independent pieces of evidence.
 
 \newpage
 \section{Defect size and localization}
@@ -192,7 +272,7 @@ Of the 632 defective images flagged by PatchCore, 529 had a peak inside the anno
 
 PatchCore detected ten of the seventeen smallest cases. Six had a peak hit and four satisfied both criteria. The VAE map had ten peak hits, while each VAE score flagged only two images. Seven of the seventeen cases came from Capsule, seven from Pill, two from Leather and one from Screw. This sample is too small and unevenly distributed to isolate an effect of area.
 
-The type of fault also mattered. PatchCore detected all 42 broken bottles and 18 of the 21 contaminated bottles. On Pill, it detected 15 of 25 color defects and none of the 26 cracks.
+One image moves a proportion based on 17 cases by 5.88 percentage points. The type of fault also mattered. PatchCore detected all 42 broken bottles and 18 of the 21 contaminated bottles. On Pill, it detected 15 of 25 color defects and none of the 26 cracks.
 
 \newpage
 \section{Qualitative analysis}
@@ -201,7 +281,7 @@ Figure~\ref{fig:maps} shows four cases from the test set. We selected the first 
 
 \figblock[0.97]{05_case_maps}{Test images and anomaly maps. Cyan contours show the annotations. Each map is scaled to its own range. The two VAE decisions are given in raw and adjusted order. Images adapted from MVTec AD \cite{mvtec} under \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}.\label{fig:maps}}
 
-On the small bottle break, the two reference scores trigger alarms while both adjusted scores miss the defect. Every map places a maximum inside the annotation. On Carpet, only PatchCore detects the color defect. The VAE map reaches 76.4\% pixel AP on this image despite both VAE scores falling below their thresholds.
+On the small bottle break, CAE Reference and VAE Raw trigger alarms while both adjusted scores miss the defect. Every map places a maximum inside the annotation. On Carpet, only PatchCore detects the color defect. The VAE map reaches 76.4\% pixel AP on this image despite both VAE scores falling below their thresholds.
 
 All five scores miss the broken grid. The CAE and VAE peaks fall inside the mask, whereas the highest PatchCore response is outside it. The normal Leather image triggers all four reconstruction scores. PatchCore correctly leaves it unflagged.
 
@@ -235,37 +315,678 @@ The reference CAE recorded the lowest median latency in all 15 categories. Patch
 PatchCore's memory use varied across categories. The sampled bank contained 3,763 descriptors for Toothbrush and 24,539 for Hazelnut. The corresponding GPU peaks were 61.31 and 278.47\,MiB. The VAE medians agree to three decimals. The measurements from this session provide little evidence of a meaningful median latency difference between the VAE scores.
 
 \newpage
+\section{What the CAE learned to reproduce}\label{sec:cae}
+\subsection{A strong response on an intact rim}
+
+A normal glass rim has narrow reflections. A reconstruction can place the rim correctly while smoothing the reflections. Subtraction then produces a band of high error even though the product is intact. Omar Jebbari's CAE study \cite{omar} used Bottle to ask whether training longer or interpreting the residual differently would help.
+
+Four stride-two convolutions reduce the RGB frame to $128\times14\times14$. A $1\times1$ convolution produces 16 channels. Four stages of bilinear upsampling and convolution return to the input resolution. The network has 279,987 parameters. Adam minimized mean absolute error with batches of 16 and learning rate $10^{-3}$. The extended run allowed 100 epochs with patience 12 and kept the checkpoint with the lowest normal validation loss.
+
+\figblock[0.82]{normal_rim}{Normal Bottle 000 in the separate width experiment (Section~\ref{sec:width}). Both models smooth the rim. Both residuals have bright regions, yet neither image score crosses its cutoff. The color scale is shared across these two maps.\label{fig:pairref}}
+
+\subsection{A check on training duration}
+
+On one Bottle training trajectory, selecting a checkpoint within the first 20 epochs gave an image AUROC of 0.669. Extending the selection window gave 0.665. Both checkpoints detected six of the 21 contaminations. A validation loss on intact products rewards reconstruction accuracy on intact products. It provides no direct incentive to erase a stain on a defective one.
+
+In the extended reference run, the raw detector missed 30 defective bottles and rejected five intact ones. We therefore returned to the saved residuals. If an intact rim often produces a large error, its ordinary error level can be estimated from the fitting images without collecting any defective training examples.
+
+\newpage
+\subsection{Estimating the ordinary error at each location}
+
+For pixel $p$, the raw CAE residual is the channel mean $R(p)=\tfrac{1}{3}\sum_c |x_c(p)-\hat{x}_c(p)|$. The raw score averages the largest $\lceil0.01\times224^2\rceil=502$ residuals. This gives a small defect a chance to influence the score. It also gives a bright reflection the same opportunity.
+
+For each coordinate we collected the residuals of the normal fitting images. Let $m(p)$ be their median and $d(p)$ the median absolute deviation about $m(p)$. The adjusted map is
+\[
+ A(p)=\frac{\max\{R(p)-m(p),0\}}{\max\{1.4826\,d(p),0.01\}}.
+\]
+Subtraction removes error typical of that location. The denominator discounts variable locations, and its floor prevents division by a very small number. We again average the 502 largest values. Both CAE scores use identical reconstructions. Each score has its own cutoff.
+
+\begin{resulttable}{Bottle detections by fault type in the main comparison. The final column counts normal bottles that triggered an alarm.}\label{tab:bottle}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Configuration & Large break & Small break & Contamination & False alarms\\
+\midrule
+CAE Reference & 11/20 & 16/22 & 6/21 & 5/20\\
+CAE Adjusted & 20/20 & 19/22 & 17/21 & 3/20\\
+VAE Raw & 20/20 & 20/22 & 12/21 & 4/20\\
+VAE Adjusted & 19/20 & 20/22 & 19/21 & 2/20\\
+Custom PatchCore & 20/20 & 22/22 & 18/21 & 0/20\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\subsection{Where the additional detections came from}
+
+The adjusted CAE gained 23 detections on Bottle. The counts increased by nine for large breaks, three for small breaks and eleven for contamination. False alarms fell by two. The gain on contamination alone exceeded the number of contaminations the original detector found.
+
+The adjustment assumes some correspondence between locations in different images. This is plausible for a centered bottle. A fixed coordinate on woven material may fall on a different thread in every image. Across the five texture categories the adjusted image AUROC declined in every case. Appendix~\ref{app:cae} gives the criteria for extending each trial.
+
+\subsection{Did clipping remove useful information?}
+
+Setting negative deviations to zero affected 47.11\% of test pixels \cite{omar}. When we retained their signs, every image still had at least 502 nonnegative deviations. The same values therefore determined the top-tail score. Image AUROC was unchanged. Pixel AUROC fell from 67.33\% to 65.06\%, so retaining negative values failed to recover the raw map's pixel ranking.
+
+\newpage
+\subsection{Carpet and the cost of hiding part of the image}
+
+On normal Carpet images the reference reconstruction preserved a median 8.8\% of the input gradient magnitude. On 19 color defects it preserved a median 73.0\% of the contrast between the annotated region and its surrounding ring. The network smoothed the weave but often reproduced the stain. A residual could therefore highlight ordinary threads more strongly than the damaged area.
+
+\plate{inpainting-2.png}{Four complementary masks and the hidden-pixel loss from the Carpet pilot \cite{omar}. The four passes together cover the full image.}
+
+\begin{resulttable}{Carpet pilots from the CAE study. Copying measures the median fraction of defect contrast retained on the 19 color cases. AUROC and AP use the full category test set and range from zero to one.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Training recipe & Image AUROC & Pixel AP & Copying\\
+\midrule
+Original CAE & .324 & .0158 & 73.0\%\\
+Masked inpainting & .342 & .0199 & 5.3\%\\
+Matched 100-epoch L1 control & .30658 & .0162 & 85.0\%\\
+L1 plus structural loss & .29535 & .0187 & 60.8\%\\
+Higher spatial resolution & .285 & .0164 & 91.0\%\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\textbf{Inpainting.} Each pass hid a quarter of the image behind the mean training color. The loss used only hidden pixels. At inference we assembled the hidden regions from four passes. Copying fell to 5.3\%, but normal gradient retention also fell to 1.7\%. The network had lost the evidence it needed to predict ordinary texture.
+
+\textbf{Structural loss.} Adding half the mean structural dissimilarity to L1 raised normal gradient retention from 15.4\% to 54.0\%. The relevant control used the same seed, batch order, architecture and 100-epoch budget. Using the \repo{models/cae/results/structural/comparison.json}{unrounded results}, pixel AP rose by .00250 while image AUROC fell by .01124.
+
+\textbf{Spatial resolution.} Changing the bottleneck to $4\times28\times28$ kept 3,136 activations. Validation L1 fell from .08123 to .06943, yet the network copied 91\% of the color contrast. Strides, channel widths and parameter count changed together.
+
+\newpage
+\subsection{Can denoising prevent the network from copying a fault?}
+
+We trained a spatial CAE on Carpet and Tile with a clean target in every case. Inputs were clean (25\%), locally altered in color (37.5\%) or blended with shifted texture from the same image (37.5\%). Each category had a matched control trained on clean inputs \cite{omar}.
+
+On Carpet the synthetic color-copying measure fell from 83.9\% to 36.7\%. On real defects, image AUROC changed from .2853 to .2817. Tile moved from .6093 to .6172. Both paired bootstrap intervals for the change included zero. The ability to remove a synthetic alteration gave little evidence of better detection on real faults.
+
+\plate[0.92]{latent-5.png}{Carpet and Tile examples from the denoising pilot \cite{omar}. White contours show the labels. Each response map has its own display scale.}
+
+\begin{resulttable}{Three ways of scoring the same denoising checkpoints. The coarse RGB control matches the spatial footprint and interpolation of the latent score.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Category & Metric & Full RGB & Coarse RGB & Latent distance\\
+\midrule
+Carpet & Image AUROC & .282 & .369 & .567\\
+       & Pixel AP & .020 & .067 & .046\\
+Tile   & Image AUROC & .617 & .781 & .733\\
+       & Pixel AP & .095 & .177 & .089\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+The latent score measures Mahalanobis distance from the distribution of four-channel encoder vectors on healthy training patches. On Carpet its image AUROC exceeded the coarse RGB control by .198, but its absolute 95\% bootstrap interval of .450 to .678 included chance. Coarse RGB gave the highest pixel AP on both products. That observation motivated a wider comparison using the original checkpoints.
+
+\newpage
+\subsection{One reconstruction, separate rules for ranking and localization}
+
+With all 15 original CAEs frozen, we averaged RGB errors over a local neighborhood at stride eight and interpolated back to the image grid. This suppresses isolated high errors and can preserve a cluster of moderate ones. A dual output paired the location-adjusted image score with this coarse map. A second experiment blended fine and coarse maps in equal proportions.
+
+\begin{resulttable}{Exploratory scoring results from Jebbari \cite{omar}. All columns are category means on a zero-to-one scale. Only the first two rows entered the shared T4 comparison.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Scoring rule & Image AUROC & Image AP & Pixel AUROC & Pixel AP\\
+\midrule
+Raw RGB & .6312 & .8194 & .7458 & .1397\\
+Location adjustment & .7316 & .8811 & .6733 & .1573\\
+Signed adjustment & .7316 & .8811 & .6506 & .1558\\
+Structural dissimilarity & .5877 & .8102 & .7492 & .1353\\
+Coarse RGB & .6320 & .8226 & .7898 & .2001\\
+Equal blend & .6319 & .8213 & .7759 & .1705\\
+Dual output & .7316 & .8811 & .7898 & .2001\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+Coarse scoring improved pooled pixel AP over raw RGB in every category. Even excluding Carpet and Tile, mean AP rose from .1546 to .2228. Image ranking moved in opposite directions on Leather (+.143) and Screw ($-.142$). Keeping the adjusted image score avoids that trade in the dual output.
+
+\plate[0.73]{combined-5.png}{Effect of adding fine detail to coarse RGB \cite{omar}. Each dot gives the change in median per-image pixel AP for a category in that size band. Diamonds mark the median change across represented categories.}
+
+The positive outlier represents seven tiny Pill defects. Their median per-image AP rose from .064 to .560, yet pooled Pill AP fell by .052. The blend reduced pooled AP relative to coarse RGB in all 15 categories.
+
+On Leather, \repo{models/cae/results/coarse_rgb/comparison.json}{coarse CAE} pixel AP reached 53.44\% versus 44.25\% for PatchCore. On Grid it reached 12.42\% versus 11.12\% for the VAE. These exploratory results qualify the category wins in Section~2. The coarse scorer was outside the matched timing study. A small subgroup can move in the opposite direction from a category-wide result.
+
+\newpage
+\section{What changed with a variational bottleneck}\label{sec:vae}
+
+Rime Khazraoui's study \cite{rime} replaced the spatial code with a distribution over 128 latent values. Five stride-two convolutions reduce each frame to $512\times7\times7$. Two linear heads produce the mean $\mu$ and log variance $\log\sigma^2$. During training the decoder receives $z=\mu+\sigma\odot\epsilon$, with $\epsilon\sim\mathcal{N}(0,I)$. During evaluation it receives $\mu$. This removes sampling noise when comparing two scores on the same image.
+
+\subsection{Training and checkpoint selection}
+
+Each category used its own network. Small random affine changes of up to two degrees and 2\% translation, with mild brightness and contrast variation, were confined to training. The validation and test inputs remained deterministic. The training objective was
+\[
+ \mathcal{L}=\mathcal{L}_1+(1-\mathrm{SSIM})+
+ 0.5\,\mathcal{L}_{\mathrm{Sobel}}+\beta(t)D_{\mathrm{KL}}.
+\]
+The terms measure intensity error, structural disagreement, gradient error and divergence from the latent prior. The Kullback--Leibler (KL) weight increased linearly to .0003 over 25 epochs. AdamW trained for 150 epochs in batches of 16 with an initial learning rate of .0003 and cosine decay. Selection minimized validation L1 plus structural dissimilarity on normal images.
+
+\plate[0.82]{fig_training_curve_bottle.png}{Bottle learning curves from Khazraoui \cite{rime}. The training objective includes gradient and KL penalties that the validation criterion omits. Their vertical separation cannot be read as a generalization gap.}
+
+\subsection{How much information did the decoder use?}
+
+At epoch 150, the reported KL values were 3.39 on Tile and 5.06 on Wood, compared with 22.9 to 299.3 elsewhere. Low KL alone cannot establish that a decoder ignores its latent input. That claim would require a direct check of how reconstructions change when the code is perturbed.
+
+\newpage
+\subsection{Two scores from the same heatmap}
+
+For each reconstruction we combined absolute RGB error (40\%), local structural dissimilarity (40\%) and luminance gradient mismatch (20\%). A $15\times15$ Gaussian filter with $\sigma=2$ smoothed the result. VAE Raw uses the 99.5th percentile of this map. VAE Adjusted applies the training-location reference described in Section~\ref{sec:cae} to the smoothed map and averages the 502 largest adjusted values.
+
+\plate{exhibit_bottle_contamination.png}{Bottle contamination 000 \cite{rime}. Both VAE rules flag this image (raw score .5199), but the shared map peaks outside the mask. The case numbered 014 below shows the converse for the raw score.}
+
+\begin{resulttable}{Effects of the VAE scoring change. The two rightmost columns count detections at each score's own validation cutoff.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Image AUROC (\%)} & \multicolumn{2}{c}{Detected defects}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Category & Raw & Adjusted & Raw & Adjusted\\
+\midrule
+Bottle & 92.54 & 96.51 & 52/63 & 58/63\\
+Cable & 55.25 & 78.35 & 8/92 & 22/92\\
+Grid & 93.23 & 97.83 & 14/57 & 20/57\\
+Hazelnut & 94.82 & 63.75 & 42/70 & 5/70\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\textbf{Hazelnut.} Adjustment lost 37 detections and introduced three false alarms. A spatial reference could be sensitive to changes in object orientation. The runs did not hold orientation fixed or vary it independently, so that explanation remains a hypothesis. The comparison also changes pooling and normalization together.
+
+\textbf{Bottle.} Raw scoring missed nine contaminations and two small breaks. Adjustment increased contamination detections from 12 to 19 but lost one large break. For contamination 014, the raw score missed the defect while the adjusted score of 18.420 exceeded its cutoff of 9.797. Both rows have the same per-image pixel AP of 13.03\% and both place a peak inside the mask.
+
+\textbf{Mask resolution.} The individual study resized labels to $224\times224$ and reported mean pixel AUROC of 85.25\% and AP of 26.34\%. The shared evaluator instead interpolated continuous maps to the native masks and obtained 85.29\% and 26.45\%. Appendix~\ref{app:vae} compares the two grids by product group.
+
+\newpage
+\section{Why nominal scores crossed the cutoff}\label{sec:calibration}
+
+\subsection{Resolving two Bottle detection counts}
+
+The individual VAE notebook and the common evaluation report 53 and 52 detections respectively for the same raw Bottle scores. With 42 sorted normal validation scores, a linearly interpolated 95th percentile falls between observations 39 and 40. The common rule in Section~\ref{sec:threshold} selects observation 41. The difference is visible on a single test image.
+
+\begin{resulttable}{Raw VAE on Bottle. Each row uses the same checkpoint and the same 83 test images. The second row is the rule used in the team comparison.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Validation rule & Cutoff & Detected & False alarms & Contamination 014\\
+\midrule
+Interpolated P95 & .46303 & 53/63 & 4/20 & Alert\\
+Rank 41 of 42 & .46558 & 52/63 & 4/20 & Clear\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+The raw score of .46548 lies between these cutoffs. Both outcomes follow from the recorded scores. We kept the shared rule throughout and did not choose a cutoff by comparing its performance on the test set.
+
+\subsection{Leather and Carpet}
+
+\figblock{normal_scores}{Empirical distributions of raw VAE scores on normal images. The vertical axis gives the fraction at or below each horizontal score. One minus the orange curve at the cutoff is the observed false-alarm rate.}
+
+On Leather, the lowest normal test score (.29892) exceeded the highest validation score (.29671). All 32 normal test images triggered alarms. On Carpet the mean rose from .4680 to .6340 and 12 of 28 normal test scores exceeded .67789. These samples show a change in scores. They cannot identify its physical cause.
+
+\newpage
+\subsection{How sensitive was the threshold to a single image?}
+
+For the two CAEs and PatchCore we removed one normal validation score at a time and recomputed the rank rule on the remaining values. The original threshold stayed in use for all predictions. For a category with validation scores $V$, we measured the largest displacement in units of the original interquartile range (IQR),
+\[
+ D=\frac{\max_{v_i\in V}|\tau(V\setminus\{v_i\})-\tau(V)|}
+ {Q_{.75}(V)-Q_{.25}(V)}.
+\]
+Each removal excludes one observation, including when scores tie. All 45 original IQRs were positive. The notebook records $726\times3=2{,}178$ recalculations across these three configurations \cite{diagnostics}.
+
+\begin{resulttable}{Selected operating points from the common evaluation. A false alarm uses a normal test image. A detection uses a defective test image.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Category & Rule & Validation size & False alarms & Detected\\
+\midrule
+Screw & PatchCore & 64 & 0/41 & 15/119\\
+Screw & CAE Adjusted & 64 & 0/41 & 16/119\\
+Toothbrush & PatchCore & 12 & 3/12 & 25/30\\
+Leather & CAE Reference & 49 & 31/32 & 84/92\\
+Leather & CAE Adjusted & 49 & 31/32 & 84/92\\
+Leather & PatchCore & 49 & 9/32 & 91/92\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\textbf{Screw.} Removing one validation image shifted the PatchCore cutoff by as much as 1.592 IQRs. Yet no normal test screw triggered an alarm. The same cutoff missed 104 defects. Sensitivity to a validation observation, false alarms and missed defects answer three different questions.
+
+\textbf{Toothbrush.} With 12 validation images the rank rule selects the largest value. The normal test median moved by only +.0035 validation IQRs while the interpolated P95 moved by +2.322. With 12 normal test images, one additional false alarm changes the reported rate by 8.33 percentage points.
+
+\textbf{Leather.} Both CAEs flagged 31 of 32 normal images and the two VAE scores flagged all 32. The pattern extends beyond one reconstruction model. The test observations are diagnostic only. A revised threshold would require fresh calibration data and a separate evaluation sample.
+
+\newpage
+\section{Where PatchCore looked}\label{sec:border}
+
+\subsection{Building the reference bank}
+
+Houssam El Mezgueldi's implementation \cite{handoff} stores examples of normal appearance. A frozen ResNet-18 receives the ImageNet-normalized input. At each location we concatenate the 128 channels of layer 2 with the 256 channels of layer 3 after bilinear resizing to $28\times28$. A training image contributes 784 descriptors. Bottle therefore supplies $167\times784=130{,}928$ candidates. Seeded uniform sampling without replacement retains 13,093.
+
+For query descriptor $q_{ij}$ and category bank $B$, the patch score is
+\[
+ d_{ij}=\min_{b\in B}\|q_{ij}-b\|_2,\qquad
+ s(x)=\max_{p}\big[\operatorname{Bilinear}_{224}(d)\big](p).
+\]
+An unusually high distance anywhere in the frame can dominate the decision. In Figure~\ref{fig:maps}, the broken grid has a response near the damage but its strongest response lies elsewhere. We checked whether this was typical of Grid.
+
+\begin{resulttable}{PatchCore frame maxima in three textures. Columns 2 and 3 count maps with at least one maximum on the frame. Column 4 also requires no peak inside the annotated defect at native resolution. The last column counts normal images above the cutoff.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Category & Normal & Defective & Frame and no hit & False alarms\\
+\midrule
+Grid & 21/21 & 54/57 & 53/57 & 1/21\\
+Carpet & 28/28 & 14/89 & 12/89 & 3/28\\
+Tile & 32/33 & 48/84 & 37/84 & 0/33\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\subsection{Does a border maximum imply an alert?}
+
+All 21 normal Grid maps had a maximum on the outermost row or column of the $224\times224$ map. Only one of those scores exceeded its cutoff. On the 57 defective grids, four scores passed the threshold and four maps had a peak hit. The two sets were disjoint. On all four detected grids the maxima fell outside the mask. On the four grids with a peak hit the scores stayed below the threshold.
+
+Carpet shows why location and magnitude must be inspected separately. Every normal image had a frame maximum, but most defective images had only interior maxima. PatchCore still detected 70 of 89 defective carpets. Of the 70 detected defects, 59 also had a peak hit. Nine additional defects had a peak hit but fell below the cutoff. These outcomes contrast with the complete separation between detections and peak hits on Grid.
+
+\subsection{The cost of searching the bank}
+
+Each image generates 784 query descriptors. Comparing each with the sampled bank requires about 2.95 million query--bank distances on Toothbrush and 19.24 million on Hazelnut. These are distance counts computed from the stored bank sizes. The measured allocation peaks in Section~7 also include the feature extractor and intermediate tensors.
+
+\newpage
+\subsection{What happens when several pixels share the maximum?}
+
+A single maximum coordinate can depend on the order in which a program scans the image. We therefore kept the complete set of exactly tied maximum pixels at each resolution. For a map $A$ of height $H$ and width $W$, define
+\[
+ \mathcal{M}=\{(i,j): A_{ij}=\max A\},\qquad
+ d(i,j)=\min\left\{\frac{i}{H-1},\frac{H-1-i}{H-1},
+              \frac{j}{W-1},\frac{W-1-j}{W-1}\right\}.
+\]
+A frame maximum has $\min_{\mathcal{M}}d=0$. The largest distance in the set measures how far the tied response reaches inward. We recomputed the maximum after interpolation for comparison with the native mask. Interpolation can change which pixels are maximal.
+
+\begin{resulttable}{Spatial extent of responses on the stored Grid, Carpet and Tile test maps \cite{diagnostics}. Counts combine normal and defective images.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}
+\toprule
+Observation & Maps & Relevant denominator\\
+\midrule
+Only interior maxima & 115 & 312 test images\\
+At least one frame maximum & 197 & 312 test images\\
+\quad Corner block & 137 & 197 frame responses\\
+\quad Edge strip & 60 & 197 frame responses\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+For all 197 frame responses the tied region extended three pixels inward, or $3/223=1.345\%$ of the span between opposite pixel centers. The repeated shape is consistent with enlarging a $28\times28$ distance grid to $224\times224$. The stored maps cannot explain why a boundary descriptor had the highest distance in the first place.
+
+\subsection{Checking defects that do not touch the frame}
+
+On Grid, 44 annotated defects were wholly inside the frame. Of these, 42 had a frame maximum and no native peak hit. The corresponding counts were 9 of 81 on Carpet and 21 of 43 on Tile. This check excludes one simple explanation for many Grid failures, namely that the annotation itself lay at the edge.
+
+Tile crack 003 illustrates the opposite risk. A border maximum can coincide with actual damage. Discarding a strip around every image might suppress real evidence. We selected these three categories after seeing their results and kept the original maps and thresholds. An edge treatment would need a separate evaluation with both interior and edge defects.
+
+\newpage
+\section{A paired test of bottleneck width on Bottle}\label{sec:width}
+
+\subsection{What changed between the two networks?}
+
+The Carpet spatial pilot changed several architectural choices at once. In a separate Bottle experiment we held the latent grid at $14\times14$ and changed the number of channels from 16 to eight. The narrower code halves the activation count, while the parameter count falls by only 7,944, about 2.84\%. We predicted that a narrower code would discard detail from intact rims and increase false alarms. The primary outcome was the number of alerts on the same 20 normal test bottles.
+
+Both models used the same 167 normal fitting images and 42 normal validation images. We matched the shared initial tensors, used seed 42, batches of 16, a learning rate of .001 and up to 100 epochs with patience 12. Both fits ran on CPU. The lowest validation L1 selected each checkpoint. The saved thresholds were frozen before the 83 test images were scored \cite{pair}.
+
+\figblock{validation}{The two CPU fits. Dots mark the selected validation losses on the left and the fixed order statistics on the right. The number of completed epochs includes the patience window.}
+
+\begin{resulttable}{Width study on normal Bottle images. Each cutoff is the 41st of 42 scores and belongs only to this pair.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Model & Code size & Parameters & Epochs & Best epoch & Best L1 & Cutoff\\
+\midrule
+CAE-16 & 3,136 & 279,987 & 36 & 24 & .025721 & .246189\\
+CAE-8 & 1,568 & 272,043 & 49 & 37 & .024500 & .244411\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+Validation L1 fell from .02572 to .02450. The narrower network trained for 13 more epochs. Its 90th percentile of normal validation scores fell from .24333 to .23451. In Figure~\ref{fig:pairref}, both fits still smooth the reflections on a normal bottle. To understand what the lower loss means for the inspection decision, we next compare the two predictions on each individual test image.
+
+\newpage
+\subsection{The same number of alarms on different bottles}
+
+Both models issued 38 alarms. Of these, 36 were common to both. The two wider-model-only alarms were on healthy bottles. The two narrower-model-only alarms were on actual breaks. This accounts for all four changed decisions among the 83 paired images.
+
+\begin{resulttable}{Results of the separate CPU experiment. Percentage metrics use the same 83 test images. This CAE-16 is a fresh fit with a different cutoff from the reference in Table~\ref{tab:bottle}.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Model & Detected & Missed & False alarms & Image AUROC & Pixel AUROC & $F_1$\\
+\midrule
+CAE-16 & 32/63 & 31/63 & 6/20 & 64.84 & 72.41 & 63.37\\
+CAE-8 & 34/63 & 29/63 & 4/20 & 68.49 & 74.64 & 67.33\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\begin{resulttable}{All four disagreements. Scores are rounded for display. The system compares the unrounded values.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrl@{}}
+\toprule
+Test bottle & CAE-16 & Decision & CAE-8 & Decision\\
+\midrule
+Large break 013 & .2360 & Clear & .2542 & Alert\\
+Small break 009 & .2449 & Clear & .2457 & Alert\\
+Normal 013 & .2613 & Alert & .2419 & Clear\\
+Normal 019 & .2540 & Alert & .2428 & Clear\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\subsection{Reading a live decision}
+
+In the \href{https://youssefbzbz-invisible-defect-demo.static.hf.space/\#lab}{Bottle lab demonstration}, \emph{Alert} means the score exceeded its own cutoff. \emph{Clear} means it did not. On large break 013 the wider model returns Clear because $.2360<.2462$. This is a miss. The narrower model returns Alert because $.2542>.2444$. On normal 013 the wider model raises a false alarm. The annotation only informs the evaluation. Neither network receives it as input.
+
+\subsection{What this pair leaves unresolved}
+
+This pair did not support our prediction. False alarms fell from 6/20 to 4/20, a ten-point drop driven by two bottles. Each width had its own fit, selected epoch and validation cutoff. Both missed the same 15 of 21 contaminations. This single seed cannot establish a general advantage for the narrower code.
+
+\newpage
+\section{Reproducibility and implementation problems}
+
+\subsection{Keeping measurements comparable}
+
+We encountered several points where two files with similar names described different experiments. We used the split, sample ID, model configuration and scoring rule to identify a result. The original Bottle pilot, the full 15-category run and the paired width study remain separate.
+
+\textbf{Export alignment.} The shared split manifests distinguish normal fitting images from validation images even though both come from the same training folders. The evaluator joins scores and maps by sample ID. On Bottle, the PatchCore pilot and the full run agreed on all 125 validation and test scores and maps. The VAE has two image scores per sample and only one map. Counting that map twice would inflate the number of distinct localization results.
+
+\textbf{Checkpoint replay.} We replayed the five configurations on 726 normal validation images. Of the 3,630 decisions, 3,592 agreed with the stored decisions. All 3,555 comparisons away from a saved tie agreed. The other 75 were exactly on the saved cutoff, and 38 of those changed decision under replay. A small numerical change can move an equality across a strict threshold. We kept the original scores and the strict comparison. These are validation checks, separate from test-set accuracy.
+
+\textbf{Interrupted timing.} The first T4 session stopped after 65 of 75 jobs. The replacement session had a different machine fingerprint. We kept the partial run separate and used all 75 jobs from the second session, \texttt{t4-002}, in Table~\ref{tab:time}. The individual CAE report also contains laptop GPU timings. We did not pool them with the T4 measurements.
+
+\textbf{Recalculation from archived predictions.} A second execution of the shared evaluator in a fresh directory verified 23 input hashes. All six output tables agreed, covering 75 image-metric rows, 60 pixel-metric rows, five macro summaries, 8,625 image decisions, 365 defect-type rows and 170 size rows. This tests the repeatability of the computation using the same implementation \cite{review}. It does not quantify variation across newly trained models.
+
+\subsection{What the website reproduces}
+
+The inspection view reads stored predictions for the 1,725 test images. Only Bottle lab runs both width models on a new input. In the browser replay, the 83 saved bottles reproduced the 166 decisions and scores to four decimal places. An uploaded photograph has no validated label or mask. A different camera angle or background could change the score even when the glass is intact.
+
+\newpage
 \section{Discussion and limitations}
 
-\subsection{Comparability of the methods}
+\subsection{How to interpret the comparison}
 
-The CAE and VAE learned from normal images in each product category. PatchCore used a feature extractor pretrained on ImageNet. The comparison therefore includes a difference in prior training. Our implementation also uses random subsampling and a maximum-distance score in place of the coreset selection and reweighting of the original method \cite{patchcore}. The original proposal specified Anomalib. We implemented this variant directly in PyTorch.
+The VAE used light training augmentation and PatchCore used an ImageNet-pretrained feature extractor. Our variant samples descriptors uniformly and takes a maximum distance. The published method uses coreset selection and score reweighting \cite{patchcore}. These comparisons measure complete pipelines, so we cannot attribute the gap to architecture alone.
 
-The VAE achieved 85.25\% mean pixel AUROC on resized masks and 85.29\% on native masks in the common evaluation. A separate CAE study reported 20.01\% mean pixel AP with a coarse residual map versus 13.97\% for the reference. This exploratory variant lies outside the five timed configurations.
+Could a single category account for PatchCore's lead? We omitted each category in turn and recomputed means over the other 14. Its advantage over VAE Adjusted ranged from 6.31 to 11.08 percentage points for image AUROC and from 14.73 to 18.52 for pixel AP. The sign survived every omission. This check measures dependence on the chosen categories. It supplies no confidence interval for unseen products.
 
-In a separate Bottle study, we retrained two CAEs with 16 or 8 channels on the same $14\times14$ latent grid. At their respective validation cutoffs, both flagged 38 of 83 test images. With eight channels, false alarms fell from 6 to 4 among 20 normal bottles and detections rose from 32 to 34 among 63 defective bottles. Both missed 15 of 21 contamination cases. This single-seed result is specific to Bottle.
+Test inspection influenced some variants. A fresh split would be needed to confirm their gains. One fit per recipe leaves seed variability unknown, and three timing passes reuse the same images. Upsampling cannot restore fine detail lost during input resizing.
 
-\subsection{Reproducibility and scope}
+\subsection{What would change an inspection decision?}
 
-Replaying inference on the 726 normal validation images reproduced 3,592 of 3,630 decisions. All 38 differences occurred where the saved score exactly equalled its cutoff. We retained the original scores, strict comparison rule and test results \cite{study}.
+PatchCore raised 661 alarms, of which 632 were correct (95.61\% precision). Its image AP of 93.53\% averages across rankings and categories. The observed precision at one cutoff per category also depends on how often defects occur. Here 72.93\% of test images were defective.
 
-Some scoring variants were developed after examining test results. We therefore interpret the comparison as exploratory. A single split and a single fitted run per recipe cannot quantify training variability. Repeated timing passes reuse the same images. Resizing the inputs may also remove fine detail that interpolation of the anomaly maps cannot restore.
+Consider a hypothetical batch of 10,000 products with 1\% defective. If the pooled detection rate ($632/1{,}258$) and false-alarm rate ($29/467$) held, we would expect about 50 true alerts and 615 false alerts. Only about 7.6\% of alarms would identify a defect. This illustration assumes stable error rates. A factory would need its own prevalence estimate, acceptable error costs, separate calibration and independent testing.
 
 \section{Conclusion}
 
-Custom PatchCore ranked first in mean image AUROC and mean pixel AP. The reference CAE was the fastest method. Even PatchCore missed 626 defective images at the validation cutoffs. An inspection system would require product-specific limits on misses and false alarms, followed by an independent evaluation under operating conditions.
+PatchCore led on image and pixel AUROC (86.85\% and 94.65\%) and pixel AP (43.32\%). It took 7.46\,ms per prepared image against 2.14\,ms for the reference CAE. It missed 626 of 1,258 defects. Among the 17 smallest cases, only four triggered an alarm with a peak inside the mask.
 
-On Grid, a maximum of the PatchCore map touched the image border in 54 of 57 defective images. In 53 of these, no maximum fell inside the mask. One follow-up experiment would compare the original scoring rule with a predefined treatment of edge responses on new data, including real defects near the border.
+On Grid, none of the four detected defects had a PatchCore peak in the annotation. On Bottle, narrowing the CAE reduced false alarms from six to four, contrary to our prediction. For inspection, we would report missed faults, correctly located alerts and rejected normal products together before choosing a model.
+
+\newpage
+\appendix
+\section{Decisions for every product}\label{sec:appendix}
+
+Read each model entry as \emph{detected defects / false alarms}. The two numbers use different denominators. Divide the first by column $D$ to obtain recall and the second by column $N$ to obtain the false-alarm rate. For example, the PatchCore entry on Carpet means 70 of 89 defects detected and three of 28 intact products flagged.
+
+\begin{resulttable}{All 75 operating points from the frozen image metrics. $D$ and $N$ count defective and normal test images. Ref. and adj. denote reference and adjusted scores.}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{CAE} & \multicolumn{2}{c}{VAE} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Product & $D$ & $N$ & Ref. & Adj. & Raw & Adj. & PatchCore\\
+\midrule
+\categoryrows
+\midrule
+Total & 1,258 & 467 & 247 / 43 & 334 / 47 & 418 / 64 & 414 / 53 & 632 / 29\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\subsection*{A useful comparison across categories}
+
+On Toothbrush the adjusted VAE detected 23 of 30 defects without a false alarm. PatchCore detected two more and raised three false alarms among 12 normal toothbrushes. On Transistor the adjusted VAE found 16 of 40 defects with no false alarm, while PatchCore found 11 with three false alarms. The average ranking alone does not tell an inspector which trade is being made on a given product.
+
+The \href{https://github.com/youssefbouzine20/the-invisible-defect/tree/afb9ab4/outputs/comparison/all15}{archived comparison} includes the score, threshold, mask fraction and peak-hit indicator for tracing a decision back to its image.
+
+\newpage
+\section{CAE experiments and decision criteria}\label{app:cae}
+\subsection{Could a different error map recover texture defects?}
+
+Omar Jebbari first changed how the team scored an existing reconstruction \cite{omar}. This isolates a question that retraining would obscure. If the decoder has already softened the weave of an intact carpet, can a comparison of local structure distinguish that loss of detail from an actual defect?
+
+For each frozen reconstruction, the \repo{models/cae/ssim_scoring.py}{structural scorer} computed $1-\mathrm{SSIM}$ separately in each RGB channel over $11\times11$ Gaussian windows ($\sigma=1.5$) with reflection padding. It averaged the three maps and pooled the largest 502 values, just as for the RGB residual. In Section~8.6, by contrast, SSIM also entered the training loss.
+
+\plate[0.94]{ssim-4.png}{Two outcomes of changing the map on the frozen CAEs \cite{omar}. The left panel measures pixel average precision on five textures. The right panel measures image ranking on Carpet alone. The horizontal line marks chance ranking.}
+
+\begin{resulttable}{Native-mask pixel AP in percent on the same test images. The last column subtracts adjusted AP from structural AP in percentage points. Differences use unrounded values.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Texture & Raw RGB & Adjusted & Structural & Difference\\
+\midrule
+Carpet  & 1.58 & 1.49 & 1.50 & $+0.02$\\
+Grid    & 5.14 & 6.06 & 7.34 & $+1.29$\\
+Leather & 28.16 & 27.97 & 23.73 & $-4.24$\\
+Tile    & 7.07 & 7.00 & 7.05 & $+0.06$\\
+Wood    & 10.94 & 10.48 & 9.24 & $-1.23$\\
+\midrule
+Mean & 10.58 & 10.60 & 9.78 & $-0.82$\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+The \repo{models/cae/SSIM_EXPERIMENT.md}{experiment plan} required gains on at least three textures and a two-point mean gain over the stronger baseline. Adjustment had the higher baseline mean. The structural map won on three textures, yet the loss on Leather alone outweighed all three gains. Mean AP fell by 0.82 points.
+
+Carpet image AUROC rose from 31.18\% with adjustment to 51.69\% with structural scoring. That result explains the interest in SSIM, but it gives little reason to expect accurate pixel localization.
+
+\newpage
+\subsection{Which changes justified a second trial?}
+
+The next pilots changed the reconstruction itself. A convincing result had to preserve normal structure while suppressing a fault. Each row below records what would have justified extending that particular trial. These were engineering decisions made during exploration of the same official test set.
+
+\begin{resulttable}{Decisions from the Carpet and Tile pilots \cite{omar}. AUROC and AP in this table are fractions. Section~8 reports the corresponding reconstructions and scores.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{.19\linewidth}p{.35\linewidth}p{.38\linewidth}@{}}
+\toprule
+Intervention & Requirement & Observed limitation\\
+\midrule
+\repo{models/cae/INPAINTING_PILOT.md}{Hide pixels} &
+Carpet image AUROC at least .567 and pixel AP above .01582. &
+AP reached .01987. Image AUROC reached only .342 despite four passes per image.\\[5pt]
+\repo{models/cae/STRUCTURAL_LOSS_PILOT.md}{Change loss} &
+Beat the matched L1 control and the previous Carpet bests of .51685 AUROC and .01987 AP. &
+AP rose .00250 against the control while AUROC fell .01124. Neither previous best improved.\\[5pt]
+\repo{models/cae/SPATIAL_PILOT.md}{Finer latent grid} &
+Beat both previous bests and the matched control on each measure. &
+AP rose .00018 and AUROC fell .02127. The lower validation error did not predict better ranking.\\[5pt]
+\repo{models/cae/DENOISING_PILOT.md}{Denoising} &
+Improve both metrics on real defects in each of Carpet and Tile against clean controls. &
+Tile met both targets. Carpet AP rose .00349 while AUROC fell .00361.\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\subsection{Did the latent representation add information?}
+
+The \repo{models/cae/LATENT_SCORING.md}{latent experiment} compared the distance of an encoder vector from the normal training distribution with two RGB controls. One control matched the latent grid spacing. This matters because averaging alone can change which images rank highest.
+
+\begin{resulttable}{Latent minus RGB image AUROC in percentage points. Each interval uses 5,000 paired, class-stratified image resamples from the same category \cite{omar}.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Category & Comparator & Difference & 95\% bootstrap interval\\
+\midrule
+Carpet & Full RGB & $+28.5$ & $[+16.7,+40.3]$\\
+Carpet & Coarse RGB & $+19.8$ & $[+8.3,+31.1]$\\
+Tile & Full RGB & $+11.5$ & $[-1.0,+24.0]$\\
+Tile & Coarse RGB & $-4.9$ & $[-15.8,+6.7]$\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+Both lower bounds were positive on Carpet. The separate interval for latent AUROC itself was 45.0--67.8\%, which includes 50\%. A method can improve reliably on two weak controls while its ability to rank above chance remains uncertain. Neither comparison on Tile ruled out zero improvement. These intervals describe image sampling for the fitted models and omit training variation.
+
+\newpage
+\subsection{Why keep two outputs from one reconstruction?}
+
+The coarse control in the preceding experiment used denoising checkpoints. Jebbari then applied spatial averaging to the original 15 CAEs. This distinction matters on Tile. The 78.1\% coarse image AUROC in Table~8 belongs to the denoising study. With the original Tile checkpoint the same type of averaging gave 58.55\%.
+
+\plate[0.87]{coarse-rgb-8.png}{The first defective image in filename order for Carpet and Tile in the transfer study \cite{omar}. White outlines mark the annotations. Both error maps in a row use the same display scale. On Tile the crack remains visible after averaging. On Carpet the stain has a weak response in both maps.}
+
+The \repo{models/cae/coarse_scoring.py}{coarse filter} takes samples eight pixels apart. Along each axis, seven central pixels each receive weight $1/8$ and the two endpoints each receive $1/16$. The implementation repeats boundary pixels, interpolates between centers at $0,8,\ldots,216$ and extends the last center to pixel 223. This alignment keeps the two maps on the same input coordinates.
+
+\begin{resulttable}{Selected original checkpoints from the \repo{models/cae/results/coarse_rgb/comparison.json}{transfer comparison}. Each pair compares raw and coarse RGB on exactly the same reconstructions. Values are percentages.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Image AUROC} & \multicolumn{2}{c}{Pixel AP}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Category & Raw & Coarse & Raw & Coarse\\
+\midrule
+Carpet & 32.38 & 38.92 & 1.58 & 2.21\\
+Tile & 57.65 & 58.55 & 7.07 & 8.27\\
+Leather & 73.64 & 87.94 & 28.16 & 53.44\\
+Screw & 94.94 & 80.71 & 4.61 & 8.07\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+On Screw, averaging improved pixel AP while weakening image ranking. A single pooled score would force a choice between the two outcomes. The dual rule retained the adjusted decision score and displayed the coarse map even for an image below threshold.
+
+\newpage
+\subsection{From saved residuals to a live CAE prediction}
+
+Let $R$ be the raw residual, $A(R)$ the location adjustment in Section~8.3, $C(R)$ the coarse filter and $T$ the mean of the largest 502 pixels. The \repo{models/cae/combined_scoring.py}{two implementations} each return an image score and a map.
+\[
+  \mathrm{Dual}(R) = \big(T(A(R)), C(R)\big), \qquad
+  \mathrm{Blend}(R) = \big(T(F), F\big), \quad F=\tfrac12(R+C(R)).
+\]
+The dual export retained the archived adjusted scores and their exact ranking. The blend can change both outputs. The main benchmark keeps its original five configurations.
+
+\textbf{Replay check.} The \repo{models/cae/combined_experiment.py}{replay code} compared the dual score with the archived adjusted score and the map with the archived coarse map across 726 validation and 1,725 test images. The \repo{models/cae/results/combined/parity.json}{largest absolute differences} were $7.63\times10^{-6}$ for a score and $4.17\times10^{-7}$ for a map value. The comparison allowed both absolute and relative tolerance of $10^{-6}$. A score difference above the absolute tolerance alone can therefore pass.
+
+Only two images per category also went through a fresh reconstruction. The largest recorded residual difference on these 30 checks was zero. This narrower check does not establish bitwise reproducibility of every reconstruction on other devices.
+
+\subsection{How much did the second output cost?}
+
+\begin{resulttable}{Omar Jebbari's \repo{models/cae/results/combined/benchmarks.json}{RTX 4050 Laptop measurements} \cite{omar}. The time columns give the median of 15 category medians and the median of 15 category 95th percentiles. Memory columns give the largest process and GPU peaks across categories.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Scoring rule & Median (ms) & P95 (ms) & Host (MiB) & GPU (MiB)\\
+\midrule
+Location adjustment & 1.453 & 1.860 & 1,213.1 & 20.51\\
+Coarse RGB & 1.546 & 1.990 & 1,269.5 & 20.13\\
+Dual output & 1.654 & 2.058 & 1,269.6 & 20.51\\
+Equal blend & 1.624 & 2.040 & 1,268.6 & 20.13\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+Each rule ran in a fresh process per category with ten warm-ups and three synchronized passes over the test images. This gave 5,175 timed calls per rule. The clock started with a prepared CPU image and stopped when the score and map were available in CPU memory. Host memory includes the prepared images. Reconstruction allowed cuDNN TF32, while the coarse filter used full single precision.
+
+The difference between the dual and adjusted median summaries was about 0.20\,ms. It estimates the extra cost in this laptop setup. The Tesla T4 study in Section~7 used a different device and pooled individual calls. Only that shared study supports timing comparisons among the five team configurations.
+
+\newpage
+\section{ConvVAE errors and evaluation protocols}\label{app:vae}
+\subsection{Identical detection counts can hide different mistakes}
+
+Rime Khazraoui's Bottle study \cite{rime} identified contamination as the main source of missed defects. To see what changed under adjustment, we paired the \repo{outputs/comparison/all15/per_image.csv}{team decisions} by full image path. The raw cutoff was .46558 and the adjusted cutoff was 9.79712. These are two score scales for one reconstruction. Both rules use the same localization map.
+
+\plate[0.75]{fig_score_by_defect_bottle.png}{Raw image scores on the 83 test bottles from Khazraoui \cite{rime}. The contamination group extends into the range of normal scores. The plots use one score per image.}
+
+\begin{resulttable}{Which rule raised an alert? Each row counts unique images. An alert on the last row is a false alarm. The first three rows use genuine defects.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Test group & Both & Raw only & Adjusted only & Neither & Total\\
+\midrule
+Large break & 19 & 1 & 0 & 0 & 20\\
+Small break & 19 & 1 & 1 & 1 & 22\\
+Contamination & 11 & 1 & 8 & 1 & 21\\
+Normal & 0 & 4 & 2 & 14 & 20\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+Adjustment recovered nine defects and lost three, giving six more detections overall. The change from four false alarms to two also hides a complete change in identity. All four original false alarms disappeared, while normal samples 007 and 012 triggered two new ones.
+
+\plate{exhibit_bottle_broken_small.png}{Small break 000 from the VAE study \cite{rime}. The raw score of .5076 triggered an alert. The adjusted score of 7.544 fell below its cutoff even though the shared map has a maximum inside the annotation.}
+
+Of 22 small breaks, both rules caught 19. Adjustment alone caught 015. Neither caught 005.
+
+\newpage
+\subsection{Why did objects and textures rank differently?}
+
+The five textures are Carpet, Grid, Leather, Tile and Wood. The remaining ten categories are objects. We recomputed equal-weight category means for both groups. The \repo{outputs/vae/run-all15/run.json}{individual export} used nearest-neighbor resizing of binary masks to $224\times224$. The \repo{outputs/comparison/all15/pixel_metrics.csv}{joint evaluation} interpolated continuous heatmaps to the original annotation grid. The two procedures can treat small regions differently.
+
+\begin{resulttable}{VAE results by product group, in percent. Both image scores share one map. The first two columns measure image AUROC. Each pair of pixel columns uses its own evaluation grid.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Image AUROC}&\multicolumn{2}{c}{Pixels at $224^2$}&\multicolumn{2}{c}{Native pixels}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Group & Raw & Adjusted & AUROC & AP & AUROC & AP\\
+\midrule
+Objects (10) & 72.28 & 77.81 & 91.39 & 31.30 & 91.43 & 31.40\\
+Textures (5) & 77.93 & 80.25 & 72.99 & 16.42 & 73.03 & 16.53\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+\figblock[0.98]{vae_groups}{Image and pixel ranking in Khazraoui's export \cite{rime}, redrawn from the individual category results. A long line indicates that ranking defective images and ranking defective pixels gave very different AUROCs. Table~25 gives both mask protocols.}
+
+\textbf{How much does Tile matter?} On Tile the adjusted score reached 76.98\% image AUROC while the map had only 37.33\% native pixel AUROC. Omitting Tile for diagnosis raises the other four textures' mean pixel AUROC to 81.95\%, still below the object mean. We retained Tile in every headline result.
+
+\textbf{What the gap tells us.} Textures had better average image ranking under both rules, yet poorer pixel ranking on both grids. These groups contain different products, defect sizes and backgrounds. The observations alone cannot tell us whether object geometry caused the difference.
+
+\newpage
+\subsection{Why are there two Tesla T4 latency figures?}
+
+The individual \repo{models/vae/vae_mvtec_all15_pipeline.ipynb}{ConvVAE notebook} asked how quickly a fitted model could score a repeated input. The \repo{outputs/benchmarks/t4-002/overall.csv}{joint benchmark} asked how quickly each configuration could score the entire test set. Both used prepared images, a batch size of one and synchronized GPU execution. They sampled inputs and summarized calls differently.
+
+\plate[0.92]{fig_latency.png}{Category medians and 95th percentiles from the individual T4 run \cite{rime}. The fastest median was 4.567\,ms on Metal nut. Bottle had the largest median at 5.034\,ms, while Tile had the largest 95th percentile at 8.195\,ms.}
+
+\begin{resulttable}{Timing of the raw VAE score. The individual values come from the benchmark records in the \repo{outputs/vae/run-all15/run.json}{VAE export}. The shared column uses the same 5,175 calls as Table~5.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Quantity & Individual study & Shared study\\
+\midrule
+Distinct test inputs & One per category & All 1,725 images\\
+Repetitions & 50 per input & Three passes\\
+Timed calls & 750 & 5,175\\
+Latency summary & Mean of category medians & Pooled median\\
+Reported time & 4.724\,ms & 7.871\,ms\\
+GPU allocation peak & 142.47\,MiB & 74.50\,MiB\\
+\bottomrule
+\end{tabular*}
+\end{resulttable}
+
+The difference between 4.724 and 7.871\,ms does not measure a change in model speed. The input mix, implementation and summary statistic changed together. We used the pooled median when comparing the VAE with the CAE and PatchCore.
+
+\textbf{Memory accounting.} The individual run traced Python allocations during the measurement and recorded a maximum of 0.818\,MiB. The shared run measured peak resident process memory, including prepared inputs, and recorded 1,542.15\,MiB for VAE Raw. These instruments count different allocations. Neither number alone measures the memory occupied by model weights.
+
+\textbf{Tracing a decision.} Start with the full sample ID in the \repo{outputs/vae/run-all15/predictions.csv}{VAE export}. Match the category and score rule to the \repo{outputs/comparison/all15/image_metrics.csv}{frozen threshold}. An alert requires the unrounded score to exceed that threshold. Check the decision against the per-image table. The score can change between rules while the localization map stays identical.
+
+\newpage
+\section{Evidence and attribution}
+Youssef Bouzine prepared the data and common evaluation. Omar Jebbari developed the CAE experiments, Rime Khazraoui the ConvVAE study and Houssam El Mezgueldi the custom PatchCore implementation.
+
+\subsection*{Sources for the experiment figures}
+The inpainting, denoising, fusion, SSIM and coarse RGB figures come from Jebbari's CAE experiments \cite{omar}. The VAE learning curves, Bottle examples, score distributions and timing chart come from Khazraoui's report \cite{rime}. The paired Bottle figures use the archived CPU run \cite{pair}. We drew Figures~13 and~19 from the VAE export and compiled the decision tables from the common evaluation.
+
+Images of products, annotations and their adapted panels use MVTec AD, \copyright~2019 MVTec Software GmbH \cite{mvtec}, under \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}. The cited project files link to fixed revisions. The VAE weights are supplied separately for inference. Reading the archived results does not require those weights.
 
 \begingroup\small
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \setlength{\itemsep}{2pt}
 \bibitem{mvtec} P. Bergmann, M. Fauser, D. Sattlegger and C. Steger.
-\href{https://www.mvtec.com/research-teaching/datasets/mvtec-ad}{MVTec AD -- A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection}. \emph{CVPR}, 2019.
+\href{https://openaccess.thecvf.com/content_CVPR_2019/html/Bergmann_MVTec_AD_--_A_Comprehensive_Real-World_Dataset_for_Unsupervised_Anomaly_CVPR_2019_paper.html}{MVTec AD -- A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection}. \emph{CVPR}, 2019.
 \bibitem{patchcore} K. Roth, L. Pemula, J. Zepeda, B. Schölkopf, T. Brox and P. Gehler.
 \href{https://openaccess.thecvf.com/content/CVPR2022/papers/Roth_Towards_Total_Recall_in_Industrial_Anomaly_Detection_CVPR_2022_paper.pdf}{Towards Total Recall in Industrial Anomaly Detection}. \emph{CVPR}, 2022.
-\bibitem{study} Y. Bouzine, O. Jebbari, R. Khazraoui and H. El Mezgueldi.
-\href{https://github.com/youssefbouzine20/the-invisible-defect/tree/abf55a8b86fddd45db4c7f7bcbc74b061c179eda}{The Invisible Defect. Code, scores and timing records}. ENSA Tétouan, 2026. Commit \texttt{abf55a8}.
+\bibitem{vae} D. P. Kingma and M. Welling. \href{https://arxiv.org/abs/1312.6114}{Auto-Encoding Variational Bayes}. \emph{ICLR}, 2014.
+\bibitem{ssim} Z. Wang, A. C. Bovik, H. R. Sheikh and E. P. Simoncelli. \href{https://doi.org/10.1109/TIP.2003.819861}{Image quality assessment: From error visibility to structural similarity}. \emph{IEEE Transactions on Image Processing}, 13(4), 600--612, 2004.
+\bibitem{transfer} O. Jebbari and team. \repo{models/cae/SCORING_TRANSFER.md}{Location-adjusted CAE scoring across MVTec AD}. Experiment design and transfer results, 2026.
+\bibitem{omar} O. Jebbari. \repo{docs/cae-paper/cae-paper.pdf}{Detecting and localizing industrial defects with a convolutional autoencoder}. ENSA Tétouan, 2026, pp.~4--11 and supplementary figures on pp.~12--20.
+\bibitem{rime} R. Khazraoui. \repo{models/vae/REPORT_VAE.pdf}{Detecting and localizing industrial defects with a convolutional variational autoencoder}. ENSA Tétouan, 2026, pp.~1--7 and notebook figures on pp.~8--16.
+\bibitem{handoff} H. El Mezgueldi and team. \repo{models/patchcore/README.md}{PatchCore handoff and inference protocol}. See also the \repo{outputs/patchcore/all-001/run.json}{15-category export manifest}.
+\bibitem{study} Y. Bouzine, O. Jebbari, R. Khazraoui and H. El Mezgueldi. \repo{notebooks/all15_comparison.ipynb}{The Invisible Defect. Shared comparison} and \repo{notebooks/gpu_benchmark.ipynb}{T4 benchmark}. ENSA Tétouan, 2026.
+\bibitem{diagnostics} Project team. \repo{notebooks/cae_vs_patchcore.ipynb}{CAE and PatchCore diagnostics}, Sections 6--7. Calibration sensitivity and spatial extent of tied maxima.
+\bibitem{pair} Project team. \repo{notebooks/cae_bottleneck_bottle.ipynb}{Bottle width experiment} and \repo{outputs/bottle-width-demo/paired_decisions.csv}{paired decisions}, 2026.
+\bibitem{review} Project team. \repo{docs/final_review.md}{Final review and checks} and \repo{data_tools/verify_comparison.py}{comparison verification script}, 2026.
 \end{thebibliography}
 \endgroup
 \end{document}

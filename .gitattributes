@@ -12,3 +12,6 @@
 
 # Keep the split bytes used by the common evaluation stable on Windows.
 /splits/*.json text eol=lf
+
+# Preserve PDF byte offsets even when a figure contains only ASCII data.
+/docs/synthesis/**/*.pdf binary

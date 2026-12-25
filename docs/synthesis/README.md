@@ -2,6 +2,13 @@
 
 [Report PDF](synthesis.pdf) · [LaTeX source](synthesis.tex)
 
+The 35-page report starts with the joint comparison. Sections 8–12 cover the CAE pilots, the VAE, normal-score distributions, PatchCore border effects and the paired Bottle study. Appendix A lists detection and false-alarm counts for all 75 operating points. Appendices B and C give the evidence behind individual experiments. Appendix D credits the original studies and links to the full reports.
+
+### Technical appendices
+
+- **B · CAE experiments and decision criteria** (PDF pages 28–31). [Omar’s study](../cae-paper/cae-paper.pdf) provides the [frozen SSIM comparison](../../models/cae/SSIM_EXPERIMENT.md), pilot criteria, [paired latent intervals](../../models/cae/LATENT_SCORING.md), [coarse maps](../../models/cae/results/coarse_rgb/comparison.json) and [dual-output checks](../../models/cae/results/combined/parity.json). Table 23 uses [60 RTX 4050 jobs](../../models/cae/results/combined/benchmarks.json). It summarizes median and P95 across category summaries separately.
+- **C · ConvVAE errors and evaluation protocols** (PDF pages 32–34). For Table 24, pair the two Bottle scores in [per_image.csv](../../outputs/comparison/all15/per_image.csv) by full sample ID and count both, raw only, adjusted only and neither within each defect type. Table 25 averages the categories in each group from [Rime’s export](../../outputs/vae/run-all15/run.json) and [native pixel metrics](../../outputs/comparison/all15/pixel_metrics.csv). Table 26 separates the [individual notebook](../../models/vae/vae_mvtec_all15_pipeline.ipynb) from the [shared T4 benchmark](../../outputs/benchmarks/t4-002/overall.csv).
+
 **Youssef Bouzine, Omar Jebbari, Rime Khazraoui and Houssam El Mezgueldi**
 
 ENSA Tétouan  /  Deep Learning  /  MVTec AD  /  December 2026
@@ -94,13 +101,23 @@ On Leather, every normal test image exceeded the adjusted VAE cutoff. The scores
 
 The adjusted VAE produced 11 fewer false alarms than the raw VAE, but also detected four fewer defects overall. Its higher macro recall reflects the equal weight assigned to small and large categories.
 
+### Table 3. Which defects did only one rule detect?
+
+| Pair (A vs B) | Both | A only | B only | Neither |
+| --- | ---: | ---: | ---: | ---: |
+| PatchCore vs VAE Adjusted | 329 | 303 | 85 | 541 |
+| VAE Adjusted vs VAE Raw | 319 | 95 | 99 | 745 |
+| CAE Adjusted vs CAE Reference | 227 | 107 | 20 | 904 |
+
+Each row covers the same 1,258 defective images matched by full path. Section 4.1 also compares false alarms on the 467 normal images. All five rules missed 481 defects, including 93 on Pill, 80 on Screw and 77 on Capsule. The two CAE scores share a reconstruction and the two VAE scores share a map, so five matching decisions do not constitute independent confirmation.
+
 ## Small defects and the location of the peak
 
 ![Detection and peak-hit rates within each native mask area band](figures/04_defect_size.png)
 
 *Figure 4. Each marker uses all defective images in that band as its denominator. A peak hit means at least one pixel tied for the global maximum lies in the native mask. An alert and a peak hit can occur on different images. The connecting line shows their rate difference.*
 
-### Table 3. How often did both conditions hold?
+### Table 4. How often did both conditions hold?
 
 | Configuration | Under 0.1% | 0.1% to under 1% | 1% or more | All defects |
 | --- | ---: | ---: | ---: | ---: |
@@ -140,7 +157,7 @@ PatchCore detected all 42 broken bottles and 18 of 21 contaminated bottles. In P
 
 *Figure 6. Tesla T4, FP32, batch one. Each latency summary pools three passes over 1,725 test images. GPU memory is the highest peak allocation tracked by PyTorch across 15 categories.*
 
-### Table 4. Timing and memory under the shared protocol
+### Table 5. Timing and memory under the shared protocol
 
 | Configuration | Median ms | P95 ms | Images/s | GPU MiB | RAM MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -199,14 +216,18 @@ The common evaluation and timing records come from [project snapshot abf55a8](ht
 | Material | Evidence |
 | --- | --- |
 | Table 1 and Figures 1-2 | [Macro results](../../outputs/comparison/all15/macro.csv), [image scores by category](../../outputs/comparison/all15/image_metrics.csv), [pixel metrics](../../outputs/comparison/all15/pixel_metrics.csv) |
-| Figure 3 and Table 2 | [All decisions](../../outputs/comparison/all15/per_image.csv), [VAE validation scores](../../outputs/vae/run-all15/predictions.csv), [CAE validation scores](../../outputs/cae/adjusted-cae16/predictions.csv) |
-| Figure 4 and Table 3 | [Size bands](../../outputs/comparison/all15/by_size.csv), [defect types](../../outputs/comparison/all15/by_defect.csv), [per-image records](../../outputs/comparison/all15/per_image.csv). Count each defective row where both alert and peak_hit are true for a given configuration. |
+| Figure 3 and Tables 2–3 | [All decisions](../../outputs/comparison/all15/per_image.csv), [VAE validation scores](../../outputs/vae/run-all15/predictions.csv), [CAE validation scores](../../outputs/cae/adjusted-cae16/predictions.csv) |
+| Figure 4 and Table 4 | [Size bands](../../outputs/comparison/all15/by_size.csv), [defect types](../../outputs/comparison/all15/by_defect.csv), [per-image records](../../outputs/comparison/all15/per_image.csv). Count each defective row where both alert and peak_hit are true for a given configuration. |
 | Figure 5 | [Export folders and mask protocol](../../docs/experiment_protocol.md), [visual examples](figures/05_case_maps.pdf) and [border diagnostics](../../outputs/comparison/cae_vs_patchcore/boundary.csv). Test folders are bottle/broken_small, carpet/color, grid/broken and leather/good. |
-| Figure 6 and Table 4 | [Overall timing](../../outputs/benchmarks/t4-002/overall.csv), [category timings](../../outputs/benchmarks/t4-002/by_category.csv), [runtime settings](../../outputs/benchmarks/t4-002/protocol.json) |
+| Figure 6 and Table 5 | [Overall timing](../../outputs/benchmarks/t4-002/overall.csv), [category timings](../../outputs/benchmarks/t4-002/by_category.csv), [runtime settings](../../outputs/benchmarks/t4-002/protocol.json) |
 | Team evidence | [Omar's CAE study, pp. 5 and 7-8](../cae-paper/cae-paper.pdf), [Rime's VAE study, pp. 1-4](../../models/vae/REPORT_VAE.pdf), [VAE mask processing](../../models/vae/dataset.py), [Houssam's PatchCore design](../../models/patchcore/README.md) |
 
-To rebuild the report, run `tectonic synthesis.tex` from `docs/synthesis/` or compile twice with XeLaTeX. Keep the six PDF figures in `figures/` and the [ENSA Tétouan logo](https://ensate.uae.ac.ma/wp-content/uploads/2025/10/logo.png) beside the TeX file. The instructor and academic year follow the [Deep Learning course page](https://anassbelcaid.github.io/deeplearning-course/index.html).
+To rebuild the report, run `tectonic synthesis.tex` from `docs/synthesis/` or compile twice with XeLaTeX. Keep `category_rows.tex`, the PDF and PNG exhibits in `figures/`, and the [ENSA Tétouan logo](https://ensate.uae.ac.ma/wp-content/uploads/2025/10/logo.png) beside the TeX file. The instructor and academic year follow the [Deep Learning course page](https://anassbelcaid.github.io/deeplearning-course/index.html).
 
 From the project root, run `python docs/synthesis/figures.py` in the existing environment to regenerate the [PNG and PDF figures](figures/). The script only reads saved study results and images. It replaces the six matching figure pairs.
+
+Run `python docs/synthesis/diagnostics.py` from the repository root with ReportLab installed to regenerate Figures 13 and 19 and the rows for Table 3 and Appendix A in `category_rows.tex`. It checks the 8,625 saved decisions against the 75 fixed cutoffs and prints the category omission analysis from Section 14.1. No training or recalibration is involved.
+
+Figures 7 and 14 are archived [Bottle width exhibits](../../outputs/bottle-width-demo/). Figures 8–10 reproduce [Omar’s inpainting, latent and fusion plots](../cae-paper/figures/). Figures 11–12 reproduce [Rime’s Bottle training curve and contamination example](../../models/vae/figures/). Figures 15–16 reproduce Omar’s SSIM and coarse RGB comparisons. Figures 17, 18 and 20 reproduce Rime’s Bottle scores, small break and per-category timing. Figure 19 redraws her image and pixel AUROCs by category using the original resized-mask values. The [CAE and PatchCore notebook](../../notebooks/cae_vs_patchcore.ipynb) documents the leave-one-out and border diagnostics.
 
 Figure 5 uses images from Bergmann et al., [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad), 2019. The composites add mask outlines, maps and decision labels. The dataset and adapted image panels are distributed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
