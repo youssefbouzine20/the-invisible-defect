@@ -1,10 +1,10 @@
 # The Invisible Defect project progress
 
-Updated 25 December 2026
+Updated 26 December 2026
 
 ## Current status
 
-### Delivery checklist · 25 December 2026
+### Delivery checklist · 26 December 2026
 
 | Status | Evidence or remaining action |
 | --- | --- |
@@ -13,6 +13,7 @@ Updated 25 December 2026
 | Verified previously | The owner reported 28 passing tests. The [comparison repeat](final_review.md) matched all 23 input hashes and six output tables. These checks predate the separate Bottle width study. |
 | Complete | [T4 timing](../outputs/benchmarks/t4-002/overall.csv) covers 75 jobs and 25,875 calls. The validation replay agreed on 3,592 of 3,630 decisions. The 38 differences involved exact cutoff ties. |
 | Published | The [Bottle width comparison](final_review.md#bottle-cae-width-study) used a fresh CPU pair. All 270 extracted files matched the ZIP. On 83 images, CAE-8 corrected four decisions. Keep this result separate from the main study. |
+| Branch names | 26 December 2026 - Use `main` for the default branch, `integration` for the shared work and `mvtec-data` for the dataset branch. Before renaming, the two release branches matched at [cef3613](https://github.com/youssefbouzine20/the-invisible-defect/commit/cef361322367e6389a7063796b844846119a0e20). The local dataset tip `5cc8fc6` included four commits beyond the remote tip `1019bfc`, all already on `main`. A verified local Git bundle preserves the original branches and stash. |
 | Final report | 25 December 2026 - The [35-page report](synthesis/synthesis.pdf) expands the [published nine-page version](https://github.com/youssefbouzine20/the-invisible-defect/blob/afb9ab4/docs/synthesis/synthesis.pdf). Sections 8-12 cover the CAE pilots, VAE thresholds, normal scores, PatchCore borders and Bottle widths. The 20 figures and 26 numbered tables include a new normal-score plot and an appendix of all 75 operating points. |
 | Release check | 25 December 2026 - Both local branches and both GitHub heads matched at [afb9ab4](https://github.com/youssefbouzine20/the-invisible-defect/commit/afb9ab4) before the report update. The [source](synthesis/synthesis.tex), [generated tables](synthesis/category_rows.tex), logo and 20 figures support a standalone build. Git treats the report PDFs as binary to preserve byte offsets on Windows. The archived nine-page version remains available at that revision. |
 | Technical appendices | 25 December 2026 - Appendix B (PDF pp. 28–31) traces the CAE pilots, paired intervals, dual-output checks and 60 laptop jobs. Structural scoring improved three textures but reduced mean pixel AP from 10.60% to 9.78% relative to adjustment. Appendix C (PDF pp. 32–34) pairs the VAE Bottle decisions, compares two mask grids and separates timing protocols. Adjustment gained nine detections and lost three. The full studies remain linked in Appendix D. |
@@ -23,7 +24,7 @@ Updated 25 December 2026
 | Defense materials | The [speaker guide](presentation/README.md) pairs the 13 slides with a proposed ten-minute schedule and a five-minute alternative. Large break 013 shows a miss by CAE-16 and an alert by CAE-8. The release includes the local viewer and static site source. |
 | Published | On 25 December 2026, the atomic push of [b83898e](https://github.com/youssefbouzine20/the-invisible-defect/commit/b83898e93b66f9443914019a34643036130e48ae) added the website and defense materials. Both local branches and both GitHub heads matched. The [hosted demo](https://youssefbzbz-invisible-defect-demo.static.hf.space/) returned HTTP 200. The separate VAE checkpoints and local archives remain outside Git. |
 | Deferred | Confirm the submission format, time limit and any other instructor requirements when presentation work resumes. Rehearse the handoffs, projection and offline fallback with the team. |
-| Published | On 24 December, `git ls-remote` confirmed [eaebaae](https://github.com/youssefbouzine20/the-invisible-defect/commit/eaebaae2a5f2a0a7088cba0b4d4e30e0f95490ea) on both `main` and `codex/integration` after the atomic push. After a local fast-forward, `git branch -vv` showed both local branches at the same commit. |
+| Published | On 24 December, `git ls-remote` confirmed [eaebaae](https://github.com/youssefbouzine20/the-invisible-defect/commit/eaebaae2a5f2a0a7088cba0b4d4e30e0f95490ea) on both `main` and the integration branch after the atomic push. After a local fast-forward, `git branch -vv` showed both local branches at the same commit. |
 
 We evaluated all 15 categories of MVTec AD from the saved CAE, VAE and custom PatchCore exports. [Open the comparison](../notebooks/all15_comparison.ipynb) · [See the protocol](experiment_protocol.md)
 
@@ -56,7 +57,7 @@ The initial review identified unsafe repeat commands and a CAE split line-ending
 See the delivery checklist above for current priorities. The dated entries below record each step as it happened.
 
 - [x] 24 December 2026 - The six shared dependency versions in the local .venv match requirements.txt.
-- [x] 24 December 2026 — Youssef ran `python -m unittest -v data_tools.test_evaluate data_tools.test_compare` on `codex/integration`. All 9 tests passed in 0.354 s. This covers the evaluator on controlled inputs.
+- [x] 24 December 2026 — Youssef ran `python -m unittest -v data_tools.test_evaluate data_tools.test_compare` on the integration branch. All 9 tests passed in 0.354 s. This covers the evaluator on controlled inputs.
 - [x] 24 December 2026 — Reconciled the [VAE report](../models/vae/REPORT_VAE.md) and its PDF builder. Reviewed all 16 rendered pages. The standalone pixel AUROC and AP at 224 × 224 are 85.25% and 26.34%. The shared native-mask results in Table 5 are 85.29% and 26.45%.
 - [x] 24 December 2026 — Youssef ran `python -m data_tools.verify_comparison`. All 23 input hashes agreed. The new evaluation in `outputs/_local/review-_gj3cj8v/comparison/` read 9,804 maps. All six tables agreed, covering 75 image rows, 60 pixel rows, 5 macro rows, 8,625 decisions, 365 defect groups and 170 size groups. The original results remain unchanged.
 - [x] 24 December 2026 — Youssef ran `python -m unittest -v models.cae.test_split_manifest`. All 4 tests passed in 0.079 s. Both archived CAE runs match all 15 shared manifests. The [checker](../models/cae/split_manifest.py) accepts uniform LF or CRLF and rejects changed contents, ordering and irregular endings.
@@ -64,8 +65,8 @@ See the delivery checklist above for current priorities. The dated entries below
 - [x] 24 December 2026 — Youssef confirmed 7/7 tests passed with `python -m unittest -v models.vae.test_handoff`. These CPU checks cover destinations, category names, required inputs and split coverage. The revised training and notebook sources have not been executed.
 - [x] 24 December 2026 — Reviewed both [PatchCore runs](../models/patchcore/README.md). The manifests record the same Bottle bank digest, 130,928 fitting patches and 13,093 retained. The [fixed-threshold results](../outputs/comparison/all15/image_metrics.csv) show 60/63 detections on Bottle and 4/57 on Grid. Future exports reserve a fresh directory for the whole invocation. No original outputs, score functions, thresholds or benchmark records changed.
 - [x] 24 December 2026 — Youssef confirmed all 8 tests passed with `python -m unittest -v models.patchcore.test_handoff`. Both archived runs passed the map, score and memory bank checks. The 125 Bottle pairs agreed. The write tests used temporary folders. This check used existing predictions and ran no new inference.
-- [x] 24 December 2026 — Reviewed all 47 staged paths on `codex/integration` at `abf55a8`. There were 25 additions, 22 modifications and no deletions. Before this log entry, 38 files matched the local backup byte for byte and nine CAE text files differed only in line endings. `git diff --cached --check` reported no issues. No dataset, split or frozen export was staged.
-- [x] 24 December 2026 — Confirmed the [reviewed version on GitHub](https://github.com/youssefbouzine20/the-invisible-defect/commit/0819edfed47904d0da08044f2c6e53ccb53155b5). Local and remote `codex/integration` both pointed to `0819edf`. The default branch at `fc98789` was an ancestor, 12 commits behind. The comparison showed no deleted files and no changes to raw images or shared splits. The [report at this revision](https://github.com/youssefbouzine20/the-invisible-defect/blob/0819edfed47904d0da08044f2c6e53ccb53155b5/docs/synthesis/synthesis.pdf) remains available independently of the default branch.
+- [x] 24 December 2026 — Reviewed all 47 staged paths on the integration branch at `abf55a8`. There were 25 additions, 22 modifications and no deletions. Before this log entry, 38 files matched the local backup byte for byte and nine CAE text files differed only in line endings. `git diff --cached --check` reported no issues. No dataset, split or frozen export was staged.
+- [x] 24 December 2026 — Confirmed the [reviewed version on GitHub](https://github.com/youssefbouzine20/the-invisible-defect/commit/0819edfed47904d0da08044f2c6e53ccb53155b5). The local and remote integration branches both pointed to `0819edf`. The default branch at `fc98789` was an ancestor, 12 commits behind. The comparison showed no deleted files and no changes to raw images or shared splits. The [report at this revision](https://github.com/youssefbouzine20/the-invisible-defect/blob/0819edfed47904d0da08044f2c6e53ccb53155b5/docs/synthesis/synthesis.pdf) remains available independently of the default branch.
 - [x] 24 December 2026 — Verified the [published revision](https://github.com/youssefbouzine20/the-invisible-defect/tree/06aec6a457547b7ed3ca7b4b3230003dcca4fadc) on both GitHub branches. The local branches also reached `06aec6a`.
 - [x] 24 December 2026 — Compared the approved public summary, team YAML, course pages and saved evidence in the [proposal review](final_review.md#2-evidence-against-the-approved-plan). The main comparison is ready for writing. State the custom PatchCore implementation and exploratory use of the test set. Both Carpet bottlenecks contain 3,136 values, so their shape comparison does not answer the planned capacity question.
 
@@ -79,7 +80,7 @@ See the delivery checklist above for current priorities. The dated entries below
 - [x] Verify the t4-002 summary export and review latency and memory across all five configurations.
 - [x] Import and verify the t4-002 benchmark archive locally.
 - [x] 24 December 2026 - Reviewed the 86 staged paths. All 78 benchmark files matched the ZIP byte for byte and the two Python modules matched the run protocol. Aligned the local benchmark notebook defaults with the completed run, `t4-002`.
-- [x] 24 December 2026 - Verified [commit abf55a8](https://github.com/youssefbouzine20/the-invisible-defect/commit/abf55a8b86fddd45db4c7f7bcbc74b061c179eda) on the live `codex/integration` branch. The commit includes the updated notebooks and all 78 benchmark files. At verification, the default branch `main` was 11 commits behind at `fc98789`.
+- [x] 24 December 2026 - Verified [commit abf55a8](https://github.com/youssefbouzine20/the-invisible-defect/commit/abf55a8b86fddd45db4c7f7bcbc74b061c179eda) on the live integration branch. The commit includes the updated notebooks and all 78 benchmark files. At verification, the default branch `main` was 11 commits behind at `fc98789`.
 - [x] Prepared and visually reviewed the joint results, figures, example decisions and limitations.
 - [x] 24 December 2026 — Compiled and visually reviewed the A4 LaTeX report with the ENSA Tétouan logo, four authors and course instructor. The six original figures and underlying results are unchanged. Rebuild with `cd docs/synthesis && tectonic synthesis.tex`.
 - [x] 24 December 2026 — Prepared the [Bottle width study](../notebooks/cae_bottleneck_bottle.ipynb) locally against revision `06aec6a`. Notebook schema and syntax of all 11 code cells checked. No training or evaluation has run. The notebook uses a fresh Drive folder and leaves the five published configurations unchanged.
@@ -199,7 +200,7 @@ Each pooled median and P95 uses 5,175 calls (three passes over 1,725 images). Th
 
 **2026-12-24 - Local benchmark import.** All 78 supplied files matched the downloaded ZIP byte for byte. The [run folder](../outputs/benchmarks/t4-002/) holds the protocol, 75 timing records and two CSVs at its root. Checked the Colab module hashes, revision, test IDs against the full comparison and 750 warm-up entries against the validation splits and saved scores. Recomputing from 25,875 nanosecond durations reproduced all 75 category rows and five pooled rows within numerical precision. The recheck used the recorded memory peaks. It did not repeat GPU inference. Archive SHA-256 `e44c97e5476cae025db2381c0dc85d26667d85c9fdf8c05b691be499a2b22b40`.
 
-The [README](../README.md#inference-on-a-tesla-t4) gives the latency and memory results. Only this completed run is included. Publication on `codex/integration` is confirmed above.
+The [README](../README.md#inference-on-a-tesla-t4) gives the latency and memory results. Only this completed run is included. Publication on the integration branch is confirmed above.
 
 ### Shared inference preparation — 23 December 2026
 
