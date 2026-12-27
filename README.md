@@ -6,7 +6,7 @@ How well can a model trained on normal products detect and locate a defect it ha
 
 ## Results
 
-[Read the scientific synthesis](docs/synthesis/synthesis.pdf) · [Tables, methods and limitations](docs/synthesis/README.md) · [Downloadable figures](docs/synthesis/figures/)
+[Full report (72 pages)](docs/synthesis/revised/The-Invisible-Defect-Revised.pdf) · [Scientific synthesis (36 pages)](docs/synthesis/synthesis.pdf) · [Methods and reproduction](docs/synthesis/README.md) · [Downloadable figures](docs/synthesis/figures/)
 
 Each category contributes equally to these averages. The five image scores use four sets of localization maps. Both VAE scores use the same exported map.
 

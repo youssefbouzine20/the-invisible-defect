@@ -167,3 +167,39 @@ This comparison can reveal changed outputs. It reuses the same metric implementa
 The 20-page CAE report, 16-page VAE report and the original nine-page synthesis all rendered without blank pages. For the joint presentation, use the six figures from [the synthesis](synthesis/figures/). Keep the independent CAE and VAE experiments labeled with their original protocols.
 
 On 25 December 2026 the [extended synthesis](synthesis/synthesis.pdf) grew to 35 pages with technical appendices for both autoencoders. We checked the frozen SSIM and coarse RGB results, all four laptop timing summaries, both VAE image AUROCs across 15 categories, paired Bottle decisions and pixel metrics by product group against the saved exports. The standalone LaTeX archive compiled independently with matching text on every page. Table 3 uses the same frozen decisions as Table 2.
+
+## Training histories and cross-checks · 26 December 2026
+
+Appendix D of the [report](synthesis/synthesis.pdf) shows the train and validation losses at the first minimum of validation loss. The [30 selections](synthesis/selected_losses.csv) match the saved CAE and VAE checkpoints. The [histories](synthesis/loss_history.csv) include 1,242 CAE epochs and 2,250 VAE epochs. Both CAE rules use identical checkpoint files for each category. The VAE scores share a fit. The PatchCore feature extractor is frozen.
+
+- The main Bottle CAE reached validation L1 of 0.024478 at epoch 43 of 55. The independent CPU width experiment reached 0.025721 at epoch 24 for CAE-16 and 0.024500 at epoch 37 for CAE-8.
+- On every VAE epoch, reconstruction plus weighted KL matched training loss within a relative error of 0.00000005. The largest first-epoch losses on Toothbrush and Leather include large KL contributions. Validation omits both KL and Sobel. A difference between the two curves alone cannot establish overfitting.
+- Four precision fields are empty because no image triggered an alert. Both CAE rules on Carpet and CAE Reference on Grid and Toothbrush have zero recall and zero F1. Section 1.5 explains these cases.
+- All 23 input hashes, 75 validation cutoffs, image rankings, 8,625 test decisions, 365 defect groups, 170 size groups and five macro rows agreed with the exports. The 60 saved pixel rows supplied the macro checks. The earlier full pixel recomputation remains the independent check on the maps.
+- All 75 T4 records and their protocol passed digest checks. The 25,875 timed calls reproduced the five timing summaries. The standalone source archive rebuilt all 36 pages with matching text. No fitting, inference or threshold changes were needed.
+
+## Revised report · 26 December 2026
+
+The first review of the [72-page report](synthesis/revised/The-Invisible-Defect-Revised.pdf) produced two edits on 26 December. On PDF page 19, the pixel AP gap is 16.88 percentage points using the unrounded means. On page 69 the example joins the distance tensors with `torch.cat(distances)` before reshaping, as in [the implementation](../models/patchcore/patchcore.py). The original source PDF and the 36-page synthesis kept their previous hashes.
+
+The original companion files were unavailable. The [independent implementation](synthesis/revised/study_analysis.py) reproduces Table 7 and redraws Figures 4 and 7 from the archived scores and mask fractions. Two executions produced the same [64-row CSV](synthesis/revised/paired-intervals.csv). The four macro differences and confidence limits match the report at two decimals. The intervals quantify sampling uncertainty for fixed scores within the 15 categories.
+
+The review covered the rendered pages, 260 internal links and 45 project paths at their cited Git revisions. The 23 input hashes, split counts, 75 image AUROCs and cutoffs, 8,625 decisions, group summaries, paired counts, size groups, T4 table and all 365 detections by defect type agreed with the saved records. Appendix D matched the 30 selected losses and epochs at display precision. Pixel summaries use the saved category metrics. This review did not retrain models or rerun the GPU benchmark.
+
+The 2,451 VAE and 2,451 PatchCore arrays were finite 224 × 224 float32 maps. All 15 bank digests matched. PatchCore scores agreed with the stored map maxima to within 0.0000001. The 125 Bottle pilot scores and arrays agreed with the main export. On Grid, Carpet and Tile the 312 maps reproduced Table 21 with 137 corner blocks, 60 edge strips and 115 interior maxima.
+
+## Submission review · 27 December 2026
+
+Figure 1 on PDF page 8 misplaced the test count under fitting. The corrected diagram shows 2,903 healthy fitting images, 726 healthy calibration images and 1,725 test images, consistent with Table 1. Page 22 now separates the 14-category image transfer check from the pixel changes across all 15 categories.
+
+| Comparison | Gained detections | Lost detections | Net change |
+| --- | ---: | ---: | ---: |
+| Bottle, adjusted vs reference CAE | 24 | 1 | +23 |
+| Hazelnut, adjusted vs raw VAE | 2 | 39 | −37 |
+| Cable, adjusted vs raw VAE | 20 | 6 | +14 |
+
+Pages 31–32 clarify input sampling and the dual scoring trade-off. Pages 44 and 49 distinguish a proposed explanation for Carpet from the measured peak criterion. Of 632 PatchCore detections, 529 had at least one native maximum inside the defect. Other tied maxima may fall outside. Pages 47, 65–66 and 71 distinguish refitting, replay, dependencies, training references and the separate checkpoint archive.
+
+All 260 internal link destinations and 45 cited repository paths resolved in the final check. The supplement contains the script, intervals, two archived input tables, a README and dependency pins. Executing it from the extracted folder reproduced the CSV byte for byte and regenerated Figures 4 and 7. No live inference or training weights are bundled. The 72-page submission PDF including the epigraph on page 2 has SHA-256 `ccb4b259bd7a069c643e9d4d742ba81396e763a64ec9759a60cf32d1bd08c9f1`.
+
+An anonymous Chrome session loaded the public repository, the demo, Bottle and Grid maps, and the results for 1,725 test images. Live browser inference reproduced the saved decisions for Bottle large break 013 (CAE-16 clear at 0.2360 and CAE-8 alert at 0.2542). Opening the normal Bottle 000 file produced two clear decisions at 0.2055 and 0.2084. These checks cover the browser workflow on two known samples. The [report guide](synthesis/README.md) includes alternative sources for three references that did not display in the private session.

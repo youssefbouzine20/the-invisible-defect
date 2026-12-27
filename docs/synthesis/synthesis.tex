@@ -78,7 +78,7 @@ Houssam El Mezgueldi\par}
 \tableofcontents
 \bigskip
 \subsection*{Reading the results}
-Sections 1--7 compare five scoring rules on the same images. Section~\ref{sec:paired} shows where they disagree. Sections 8--12 investigate their failures and document the separate Bottle experiment. Section 13 explains which results we could reproduce. Appendix A lists alarm counts. Appendices~\ref{app:cae} and~\ref{app:vae} examine the CAE trials and the ConvVAE study in detail.
+Sections 1--7 compare five scoring rules on the same images. Section~\ref{sec:paired} shows where they disagree. Sections 8--12 investigate their failures and document the separate Bottle experiment. Section 13 explains which results we could reproduce. Appendix A lists alarm counts. Appendices B and C examine the autoencoders. Appendix~\ref{app:loss} gives their losses and selected epochs.
 
 We use \emph{detection} for a decision about a whole image and \emph{localization} for the position of suspicious pixels. A high anomaly score is evidence for an alert under a particular rule. Its numerical value is not a probability of damage.
 \newpage
@@ -141,7 +141,9 @@ For a fixed cutoff, a true positive (TP) is a defective image that triggers an a
  \mathrm{FPR}=\frac{\mathrm{FP}}{\mathrm{FP}+\mathrm{TN}},\quad
  F_1=\frac{2\mathrm{TP}}{2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}.
 \]
-At image level, AUROC gives the fraction of defective--normal pairs that the model orders correctly, with half credit for a tie. At pixel level the positives are annotated pixels. Background often dominates the pixel count, which makes precision particularly useful. Category pixel AP pools all pixels before ranking. A median of per-image AP values instead gives each defective image one entry.
+Precision is the fraction of alerts that identify a defect. With no alerts it is undefined. Four entries are blank in the export, both CAE scores on Carpet and CAE Reference on Grid and Toothbrush. Recall and $F_1$ are zero in these cases.
+
+Image AUROC is the fraction of correctly ordered defective--normal pairs, giving ties half credit. Pixel AP pools all pixels within a category. Median per-image AP gives each defective image one entry.
 
 \newpage
 \section{Detection and localization}
@@ -320,7 +322,7 @@ PatchCore's memory use varied across categories. The sampled bank contained 3,76
 
 A normal glass rim has narrow reflections. A reconstruction can place the rim correctly while smoothing the reflections. Subtraction then produces a band of high error even though the product is intact. Omar Jebbari's CAE study \cite{omar} used Bottle to ask whether training longer or interpreting the residual differently would help.
 
-Four stride-two convolutions reduce the RGB frame to $128\times14\times14$. A $1\times1$ convolution produces 16 channels. Four stages of bilinear upsampling and convolution return to the input resolution. The network has 279,987 parameters. Adam minimized mean absolute error with batches of 16 and learning rate $10^{-3}$. The extended run allowed 100 epochs with patience 12 and kept the checkpoint with the lowest normal validation loss.
+Four stride-two convolutions reduce the RGB frame to $128\times14\times14$. A $1\times1$ convolution produces 16 channels. Four stages of bilinear upsampling and convolution return to the input resolution. The network has 279,987 parameters. Adam minimized mean absolute error with batches of 16 and learning rate $10^{-3}$. Training ran for up to 100 epochs with patience 12. Appendix~\ref{app:loss} gives the selected checkpoints.
 
 \figblock[0.82]{normal_rim}{Normal Bottle 000 in the separate width experiment (Section~\ref{sec:width}). Both models smooth the rim. Both residuals have bright regions, yet neither image score crosses its cutoff. The color scale is shared across these two maps.\label{fig:pairref}}
 
@@ -457,7 +459,7 @@ Each category used its own network. Small random affine changes of up to two deg
  \mathcal{L}=\mathcal{L}_1+(1-\mathrm{SSIM})+
  0.5\,\mathcal{L}_{\mathrm{Sobel}}+\beta(t)D_{\mathrm{KL}}.
 \]
-The terms measure intensity error, structural disagreement, gradient error and divergence from the latent prior. The Kullback--Leibler (KL) weight increased linearly to .0003 over 25 epochs. AdamW trained for 150 epochs in batches of 16 with an initial learning rate of .0003 and cosine decay. Selection minimized validation L1 plus structural dissimilarity on normal images.
+The terms measure intensity error, structural disagreement, gradient error and divergence from the latent prior. The Kullback--Leibler (KL) weight increased linearly to .0003 over 25 epochs. AdamW trained for 150 epochs in batches of 16 with an initial learning rate of .0003 and cosine decay. Validation used L1 plus structural dissimilarity on normal images (Appendix~\ref{app:loss}).
 
 \plate[0.82]{fig_training_curve_bottle.png}{Bottle learning curves from Khazraoui \cite{rime}. The training objective includes gradient and KL penalties that the validation criterion omits. Their vertical separation cannot be read as a generalization gap.}
 
@@ -960,6 +962,17 @@ The difference between 4.724 and 7.871\,ms does not measure a change in model sp
 \textbf{Memory accounting.} The individual run traced Python allocations during the measurement and recorded a maximum of 0.818\,MiB. The shared run measured peak resident process memory, including prepared inputs, and recorded 1,542.15\,MiB for VAE Raw. These instruments count different allocations. Neither number alone measures the memory occupied by model weights.
 
 \textbf{Tracing a decision.} Start with the full sample ID in the \repo{outputs/vae/run-all15/predictions.csv}{VAE export}. Match the category and score rule to the \repo{outputs/comparison/all15/image_metrics.csv}{frozen threshold}. An alert requires the unrounded score to exceed that threshold. Check the decision against the per-image table. The score can change between rules while the localization map stays identical.
+
+\newpage
+\section{Training convergence and validation loss}\label{app:loss}
+
+We selected the first epoch with the lowest loss on normal validation images. Training loss comes from that same epoch. Both scoring rules for each network use the same checkpoint.
+
+\figblock{convergence}{Losses for the principal runs. Best / run gives the selected epoch and the number completed. Each curve uses every logged epoch and ends when training stopped. The vertical scales are logarithmic, from .01 to .4 for the CAE and .05 to 160 for the VAE. Means weight the 15 categories equally. Values are rounded to six decimals.\label{fig:convergence}}
+
+\textbf{What each curve measures.} The CAE uses mean absolute error for both curves. The VAE training objective in Section~9.1 includes Sobel and KL penalties, whereas validation uses only L1 and $1-\mathrm{SSIM}$. The weighted KL term accounts for most of the first-epoch spikes on Leather (47.48) and Toothbrush (141.42). The two objectives have different scales.
+
+\textbf{Which Bottle run?} The main CAE reached its minimum at 43/55. Section~\ref{sec:width} uses a separate CPU fit. PatchCore has no category training loss.
 
 \newpage
 \section{Evidence and attribution}

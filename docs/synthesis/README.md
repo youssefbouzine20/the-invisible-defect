@@ -1,13 +1,35 @@
 # The Invisible Defect: Beyond Reconstruction
 
+### Full report · 72 pages
+
+[Revised PDF](revised/The-Invisible-Defect-Revised.pdf) · [Analysis script](revised/study_analysis.py) · [Paired intervals](revised/paired-intervals.csv)
+
+If the publisher links in the bibliography are unavailable, these copies cover the [MVTec AD dataset (Bergmann et al., 2019)](https://www.mvtec.com/fileadmin/Redaktion/mvtec.com/05_research_teaching/datasets/mvtec_ad.pdf), [PatchCore (Roth et al., 2022)](https://arxiv.org/abs/2106.08265) and [structural similarity (Wang et al., 2004)](https://www.cns.nyu.edu/pub/lcv/wang03-reprint.pdf).
+
+Section 5.2 (PDF page 21) compares image AUROC on the same test images. Table 7 reports the mean difference across the 15 categories. For PatchCore minus VAE Adjusted the difference is +8.23 percentage points with a 95% percentile interval of 5.49 to 11.07. This interval describes image sampling within the observed classes and categories. It excludes variation across training runs. Appendix D (PDF page 58) shows training histories. Appendix F (pages 62–64) lists detections for each of the 73 product and defect combinations.
+
+From the repository root, with the packages in `requirements.txt`, run
+
+```bash
+python docs/synthesis/revised/study_analysis.py
+```
+
+The script reads the fixed `outputs/comparison/all15/` tables. It checks all 75 image AUROCs, regenerates 64 comparisons and checks them against the companion CSV. Each row subtracts the second model from the first. The four macro rows average the 15 paired differences within each replicate before computing percentiles. To reproduce the draws, use NumPy 2.3.3 with seed 42, sorted categories and sample IDs, then 5,000 multinomial resamples of defective images followed by healthy images in each category. The same image weights apply to all five scores.
+
+The script creates a new folder under `outputs/_local/` containing `paired-intervals.csv` and redraws of Figures 4 and 7 (`defect-area.pdf` and `paired-auroc.pdf`). Use `--out` to choose a new directory. The script and CSV were independently reconstructed from the archived scores and the published method. The editable LaTeX below belongs to the shorter synthesis.
+
+### Scientific synthesis · 36 pages
+
 [Report PDF](synthesis.pdf) · [LaTeX source](synthesis.tex)
 
-The 35-page report starts with the joint comparison. Sections 8–12 cover the CAE pilots, the VAE, normal-score distributions, PatchCore border effects and the paired Bottle study. Appendix A lists detection and false-alarm counts for all 75 operating points. Appendices B and C give the evidence behind individual experiments. Appendix D credits the original studies and links to the full reports.
+The 36-page report starts with the joint comparison. Sections 8–12 cover the CAE pilots, the VAE, normal-score distributions, PatchCore border effects and the paired Bottle study. Appendix A lists detection and false-alarm counts for all 75 operating points. Appendices B and C give the evidence behind individual experiments. Appendix D compares training histories. Appendix E credits the original studies and links to the full reports.
 
 ### Technical appendices
 
 - **B · CAE experiments and decision criteria** (PDF pages 28–31). [Omar’s study](../cae-paper/cae-paper.pdf) provides the [frozen SSIM comparison](../../models/cae/SSIM_EXPERIMENT.md), pilot criteria, [paired latent intervals](../../models/cae/LATENT_SCORING.md), [coarse maps](../../models/cae/results/coarse_rgb/comparison.json) and [dual-output checks](../../models/cae/results/combined/parity.json). Table 23 uses [60 RTX 4050 jobs](../../models/cae/results/combined/benchmarks.json). It summarizes median and P95 across category summaries separately.
 - **C · ConvVAE errors and evaluation protocols** (PDF pages 32–34). For Table 24, pair the two Bottle scores in [per_image.csv](../../outputs/comparison/all15/per_image.csv) by full sample ID and count both, raw only, adjusted only and neither within each defect type. Table 25 averages the categories in each group from [Rime’s export](../../outputs/vae/run-all15/run.json) and [native pixel metrics](../../outputs/comparison/all15/pixel_metrics.csv). Table 26 separates the [individual notebook](../../models/vae/vae_mvtec_all15_pipeline.ipynb) from the [shared T4 benchmark](../../outputs/benchmarks/t4-002/overall.csv).
+
+- **D · Training convergence and validation loss** (PDF page 35, printed page 33). Figure 21 plots all 3,492 epochs. The [30 selected checkpoints](selected_losses.csv) and [epoch histories](loss_history.csv) retain the original numeric precision. Read training and validation loss at the same epoch. The separate CPU fit on Bottle belongs to Section 12.
 
 **Youssef Bouzine, Omar Jebbari, Rime Khazraoui and Houssam El Mezgueldi**
 
@@ -37,7 +59,7 @@ Relative to the adjusted VAE, custom PatchCore gained 8.23 percentage points in 
 
 ### Study population
 
-The 5,354 images included 2,903 normal training images, 726 normal validation images and 1,725 official test images. Of the test images, 467 were normal and 1,258 defective. The five scores produced 8,625 decisions on these same images. We used the full 15-category runs throughout, including for Bottle.
+The 5,354 images included 2,903 normal training images, 726 normal validation images and 1,725 official test images. Of the test images, 467 were normal and 1,258 defective. The five scores produced 8,625 decisions on these same images. The five-way comparison uses the full 15-category runs, including for Bottle.
 
 ## Which method led on each product?
 
@@ -187,7 +209,7 @@ The GPU figures also depend on the category. The sampled bank stores 3,763 descr
 
 For each category we split normal training IDs about 80/20 with seed 42. All methods used the full frame at 224 x 224. For n validation scores the one-based cutoff rank was min(n, ceil(0.95 x (n + 1))). Only scores strictly above the cutoff triggered an alert. Calibration scores also determined the cutoff, so their exceedance rate cannot independently estimate test false alarms.
 
-Youssef aligned the exported predictions by image ID. The common evaluator resized each continuous heatmap bilinearly to the original mask resolution and pooled all test pixels within category, including normal images. The VAE-only export instead evaluates resized masks. This synthesis uses the common evaluator throughout. The VAE pixel AUROC is 85.29% here and 85.25% in the individual study.
+Youssef aligned the exported predictions by image ID. The common evaluator resized each continuous heatmap bilinearly to the original mask resolution and pooled all test pixels within category, including normal images. The VAE-only export instead evaluates resized masks. The main comparison uses native masks. Appendix C compares both protocols. VAE pixel AUROC is 85.29% on native masks and 85.25% in the individual study.
 
 ### Scope of the three methods
 
@@ -229,5 +251,7 @@ From the project root, run `python docs/synthesis/figures.py` in the existing en
 Run `python docs/synthesis/diagnostics.py` from the repository root with ReportLab installed to regenerate Figures 13 and 19 and the rows for Table 3 and Appendix A in `category_rows.tex`. It checks the 8,625 saved decisions against the 75 fixed cutoffs and prints the category omission analysis from Section 14.1. No training or recalibration is involved.
 
 Figures 7 and 14 are archived [Bottle width exhibits](../../outputs/bottle-width-demo/). Figures 8–10 reproduce [Omar’s inpainting, latent and fusion plots](../cae-paper/figures/). Figures 11–12 reproduce [Rime’s Bottle training curve and contamination example](../../models/vae/figures/). Figures 15–16 reproduce Omar’s SSIM and coarse RGB comparisons. Figures 17, 18 and 20 reproduce Rime’s Bottle scores, small break and per-category timing. Figure 19 redraws her image and pixel AUROCs by category using the original resized-mask values. The [CAE and PatchCore notebook](../../notebooks/cae_vs_patchcore.ipynb) documents the leave-one-out and border diagnostics.
+
+Run `python docs/synthesis/convergence.py` from the project root with ReportLab to rebuild [Figure 21](figures/convergence.pdf) and the checkpoint summary from the history CSV. [The script](convergence.py) selects the first minimum validation loss per network and category. To recover the history CSV from scratch, use `python docs/synthesis/convergence.py --extract` first. This optional step requires PyTorch, both CAE checkpoint folders and the local VAE weights and histories in `checkpoints/vae/run-all15/<category>/`. The CSV is sufficient for a public rebuild.
 
 Figure 5 uses images from Bergmann et al., [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad), 2019. The composites add mask outlines, maps and decision labels. The dataset and adapted image panels are distributed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
